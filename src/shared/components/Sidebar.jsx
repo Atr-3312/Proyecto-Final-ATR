@@ -47,37 +47,25 @@ export default function Sidebar({ currentModule }) {
   return (
     <aside
       className={`${
-        isCollapsed ? 'w-20' : 'w-64'
-      } px-3 py-6 shrink-0 bg-white border-r border-slate-200 hidden md:flex flex-col justify-between h-screen sticky top-0 select-none transition-[width] duration-500 ease-in-out motion-reduce:transition-none`}
+        isCollapsed ? 'w-20 p-3' : 'w-64 p-6'
+      } shrink-0 bg-white border-r border-slate-200 hidden md:flex flex-col justify-between h-screen sticky top-0 select-none transition-[width,padding] duration-200`}
     >
       <div>
-        <div className="mb-10 flex min-h-9 items-center justify-between">
-          <div
-            className={`flex min-w-0 items-center transition-[gap] duration-300 ease-in-out motion-reduce:transition-none ${
-              isCollapsed ? 'gap-0' : 'gap-3'
-            }`}
-          >
+        <div className={`mb-10 flex ${isCollapsed ? 'flex-col items-center gap-5' : 'items-center justify-between'}`}>
+          <div className="flex items-center gap-3">
             <img
               src={logoImg}
               alt="Logo ATR"
-              aria-hidden={isCollapsed}
-              className={`shrink-0 object-contain transition-[width,height,opacity] duration-300 ease-in-out motion-reduce:transition-none ${
-                isCollapsed ? 'h-0 w-0 opacity-0' : 'h-8 w-8 opacity-100'
-              }`}
+              className="w-8 h-8 object-contain"
             />
-            <div
-              aria-hidden={isCollapsed}
-              className={`overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-in-out motion-reduce:transition-none ${
-                isCollapsed ? 'pointer-events-none max-w-0 opacity-0' : 'max-w-40 opacity-100'
-              }`}
-            >
+            {!isCollapsed && <div>
               <h1 className="text-lg font-extrabold tracking-tight leading-none text-verde-oscuro">
                 ATR
               </h1>
               <p className="text-[10px] text-slate-500 font-semibold tracking-wide mt-0.5">
                 Control Industrial
               </p>
-            </div>
+            </div>}
           </div>
           <button
             type="button"
@@ -92,9 +80,7 @@ export default function Sidebar({ currentModule }) {
             aria-expanded={!isCollapsed}
             aria-controls="sidebar-navigation"
             title={isCollapsed ? 'Expandir menú' : 'Contraer menú'}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-verde-claro hover:text-verde-oscuro transition-colors duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-verde-oscuro ${
-              isCollapsed ? 'mx-auto' : ''
-            }`}
+            className="flex items-center justify-center w-9 h-9 rounded-lg text-slate-500 hover:bg-verde-claro hover:text-verde-oscuro transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
           >
             {isCollapsed
               ? <FiChevronRight aria-hidden="true" />
@@ -113,26 +99,16 @@ export default function Sidebar({ currentModule }) {
                 aria-label={item.label}
                 aria-current={isSelected ? 'page' : undefined}
                 title={isCollapsed ? item.label : undefined}
-                className={`relative flex w-full items-center py-2.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer ${
+                className={`w-full flex items-center ${
+                  isCollapsed ? 'justify-center px-0' : 'gap-3 px-3.5'
+                } py-2.5 rounded-xl text-xs font-semibold transition-colors duration-200 cursor-pointer ${
                   isSelected
                     ? 'bg-verde-claro text-verde-oscuro border border-verde-oscuro/10'
                     : 'text-slate-600 hover:bg-verde-claro/60 hover:text-verde-oscuro'
                 }`}
               >
-                <span
-                  className="absolute left-3.5 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center"
-                  aria-hidden="true"
-                >
-                  <item.icon className="text-base shrink-0" />
-                </span>
-                <span
-                  aria-hidden={isCollapsed}
-                  className={`ml-10 block overflow-hidden whitespace-nowrap transition-[max-width,opacity] duration-300 ease-in-out motion-reduce:transition-none ${
-                    isCollapsed ? 'max-w-0 opacity-0' : 'max-w-40 opacity-100'
-                  }`}
-                >
-                  {item.label}
-                </span>
+                <item.icon className="text-base shrink-0" aria-hidden="true" />
+                {!isCollapsed && <span>{item.label}</span>}
               </button>
             );
           })}
