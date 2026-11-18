@@ -8,3 +8,7 @@ export { default as Notificacion } from './Notificacion';
 export { default as Tarjeta } from './Tarjeta';
 export { default as CountUp } from './CountUp';
 export { default as OrbitImages } from './OrbitImages';
+export { default as StatusBadge } from './StatusBadge';
+export { default as ProgressBar } from './ProgressBar';
+export { default as CampoDato } from './CampoDato';
+export { default as CampoBooleano } from './CampoBooleano';
