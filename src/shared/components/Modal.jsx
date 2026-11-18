@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 
 // Ancho del panel por tamaño. El valor por defecto mantiene el modal original.
 const MAX_WIDTHS = {
@@ -11,6 +11,9 @@ const MAX_WIDTHS = {
   '4xl': 'max-w-4xl',
 };
 
+const BASE_CLASS_NAME =
+  'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain rounded-2xl border-0 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+
 export default function Modal({
   isOpen,
   onClose,
@@ -19,11 +22,17 @@ export default function Modal({
   children,
   footer,
   size = '2xl',
+  headerClassName = 'sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5',
+  titleClassName = 'text-lg font-bold text-verde-oscuro',
+  bodyClassName = 'px-4 py-4 sm:px-6 sm:py-5',
+  footerClassName = 'sticky bottom-0 z-10 flex justify-end gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-4',
+  className = '',
 }) {
   const dialogRef = useRef(null);
   const titleId = useId();
+  const widthClassName = MAX_WIDTHS[size] ?? MAX_WIDTHS['2xl'];
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
 
     if (!dialog) return;
@@ -40,7 +49,7 @@ export default function Modal({
     if (!isOpen) return undefined;
 
     const anterior = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow = 'hidden';
 
     return () => {
       document.body.style.overflow = anterior;
@@ -51,18 +60,17 @@ export default function Modal({
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      style={!isOpen ? { display: 'none' } : undefined}
       onCancel={(event) => {
         event.preventDefault();
       }}
       onClose={() => {
         if (isOpen) onClose();
       }}
-      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] ${
-        MAX_WIDTHS[size] ?? MAX_WIDTHS['2xl']
-      } overflow-y-auto overscroll-contain rounded-2xl border-0 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
+      className={`${BASE_CLASS_NAME} ${widthClassName} ${className}`}
     >
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5">
-        <h2 id={titleId} className="text-lg font-bold text-verde-oscuro">
+      <header className={headerClassName}>
+        <h2 id={titleId} className={titleClassName}>
           {title}
         </h2>
         {description && (
@@ -70,13 +78,10 @@ export default function Modal({
         )}
       </header>
 
-      <div className="px-4 py-4 sm:px-6 sm:py-5">{children}</div>
+      <div className={bodyClassName}>{children}</div>
 
-      {footer && (
-        <footer className="sticky bottom-0 z-10 flex justify-end gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-4">
-          {footer}
-        </footer>
-      )}
+      {footer && <footer className={footerClassName}>{footer}</footer>}
     </dialog>
   );
 }
+
