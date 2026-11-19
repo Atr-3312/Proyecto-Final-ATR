@@ -21,3 +21,26 @@ body::-webkit-scrollbar {
   display: none;
 }
 
+.agenda-form-modal header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: white;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.agenda-form-modal > div {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+.agenda-form-modal footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: white;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+

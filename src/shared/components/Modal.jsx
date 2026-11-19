@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 
-export default function Modal({ isOpen, onClose, title, children, footer }) {
+export default function Modal({ isOpen, onClose, title, children, footer, className = '' }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -26,7 +26,7 @@ export default function Modal({ isOpen, onClose, title, children, footer }) {
       onClose={() => {
         if (isOpen) onClose();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border-0 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50"
+      className={`m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border-0 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 ${className}`}
     >
       <header className="border-b border-slate-200 px-6 py-5">
         <h2 id={titleId} className="text-lg font-bold text-verde-oscuro">

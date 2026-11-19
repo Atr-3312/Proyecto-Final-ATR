@@ -62,9 +62,12 @@ export default function useAgenda() {
     .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)),
   [appointments, search, statusFilter, dateFilter]);
 
-  const openCreate = () => {
+  const openCreate = (date) => {
     setSelectedId(null);
-    setDraft(emptyAppointment);
+    setDraft({
+      ...emptyAppointment,
+      date: date || '',
+    });
     setIsFormOpen(true);
   };
 
@@ -126,6 +129,15 @@ export default function useAgenda() {
     notify(appointment ? `Cita "${appointment.title}" eliminada.` : 'Cita eliminada.');
   };
 
+  const cancelAppointment = (appointment) => {
+    const nextAppointments = appointments.map((item) => (
+      item.id === appointment.id ? { ...item, status: 'Cancelada' } : item
+    ));
+    persist(nextAppointments);
+    setIsViewOpen(false);
+    notify(`Cita "${appointment.title}" cancelada.`);
+  };
+
   const clearFilters = () => {
     setSearch('');
     setStatusFilter('');
@@ -160,5 +172,6 @@ export default function useAgenda() {
     updateDraft,
     saveAppointment,
     deleteAppointment,
+    cancelAppointment,
   };
 }

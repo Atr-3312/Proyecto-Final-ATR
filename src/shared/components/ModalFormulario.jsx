@@ -9,6 +9,7 @@ export default function ModalFormulario({
   title,
   children,
   isSaving = false,
+  className = '',
 }) {
   const formId = useId();
 
@@ -22,6 +23,7 @@ export default function ModalFormulario({
       isOpen={isOpen}
       onClose={onClose}
       title={title}
+      className={className}
       footer={
         <>
           <Boton type="submit" form={formId} disabled={isSaving}>
