@@ -12,6 +12,9 @@ import RepuestosPage from "./features/repuestos/pages/RepuestosPage";
 import RolesPage from "./features/roles/pages/RolesPage";
 import UsuariosPage from "./features/usuarios/pages/UsuariosPage";
 import VentasPage from "./features/ventas/pages/VentasPage";
+import CategoriaRespuestoPage from "./features/categoria_respuesto/pages/CategoriaRespuestoPage";
+import CategoriaServicioPage from "./features/categoria_servicio/pages/CategoriaServicioPage";
+import ServiciosPage from "./features/servicios/pages/ServiciosPage";
 
 // La landing (motion + SVG) se carga en un chunk aparte para no engordar el bundle principal.
 const LandingPage = lazy(() => import("./features/landing/pages/LandingPage"));
@@ -50,6 +53,9 @@ export default function AppRoutes() {
         <Route path="/empleados" element={<EmpleadosPage />} />
         <Route path="/entradas" element={<EntradasPage />} />
         <Route path="/garantias" element={<GarantiasPage />} />
+        <Route path="/servicios" element={<ServiciosPage />} />
+        <Route path="/cate_Servicios" element={<CategoriaServicioPage/>} />
+        <Route path="/cate_respuestos" element={<CategoriaRespuestoPage/>} />
 
       </Routes>
     </BrowserRouter>
