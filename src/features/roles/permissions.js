@@ -106,12 +106,16 @@ export const rolePermissionGroups = [
   },
 ];
 
-export function createDefaultPermissions(roleName) {
-  const permissions = Object.fromEntries(
+export function createEmptyPermissions() {
+  return Object.fromEntries(
     rolePermissionGroups.flatMap((group) =>
       group.permissions.map(({ key }) => [key, false]),
     ),
   );
+}
+
+export function createDefaultPermissions(roleName) {
+  const permissions = createEmptyPermissions();
 
   if (roleName === 'Administrador') {
     return Object.fromEntries(
@@ -132,4 +136,15 @@ export function createDefaultPermissions(roleName) {
   }
 
   return permissions;
+}
+
+export function countGrantedPermissions(permissions = {}) {
+  return Object.values(permissions).filter(Boolean).length;
+}
+
+export function getTotalPermissions() {
+  return rolePermissionGroups.reduce(
+    (total, group) => total + group.permissions.length,
+    0,
+  );
 }
