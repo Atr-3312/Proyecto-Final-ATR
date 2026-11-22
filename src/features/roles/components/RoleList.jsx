@@ -23,7 +23,7 @@ function RoleStatusSelect({ role, disabled, title, onChange }) {
         disabled={disabled}
         aria-label={`Estado de ${role.name}`}
         title={title}
-        className={`cursor-pointer appearance-none rounded px-2 py-0.5 pr-5 text-[10px] font-extrabold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-verde-oscuro focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`min-w-[5.5rem] cursor-pointer appearance-none rounded px-2 py-0.5 pr-5 text-[10px] font-extrabold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-verde-oscuro focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-60 ${
           role.status === 'ACTIVO'
             ? 'bg-green-100 text-green-800'
             : 'bg-rose-100 text-rose-800'
@@ -60,7 +60,9 @@ export default function RoleList({
   return (
     <section
       aria-label="Roles disponibles"
-      className="grid items-start gap-5 lg:grid-cols-2"
+      className={`grid gap-5 xl:grid-cols-2 ${
+        selectedRoleId ? 'items-start' : 'items-stretch'
+      }`}
     >
       {roles.map((role) => {
         const isSelected = selectedRoleId === role.id;
@@ -95,27 +97,25 @@ export default function RoleList({
               </span>
 
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => onSelectRole(role.id)}
-                    aria-expanded={isSelected}
-                    aria-controls={
-                      isSelected ? `role-permissions-${role.id}` : undefined
-                    }
-                    className="flex min-w-0 items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-verde-oscuro"
-                  >
-                    <span className="font-bold text-slate-900">
-                      {role.name}
-                    </span>
-                    <FiChevronDown
-                      aria-hidden="true"
-                      className={`h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 ${
-                        isSelected ? 'rotate-180 text-verde-oscuro' : ''
-                      }`}
-                    />
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => onSelectRole(role.id)}
+                  aria-expanded={isSelected}
+                  aria-controls={
+                    isSelected ? `role-permissions-${role.id}` : undefined
+                  }
+                  className="flex min-w-0 items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-verde-oscuro"
+                >
+                  <span className="font-bold text-slate-900">{role.name}</span>
+                  <FiChevronDown
+                    aria-hidden="true"
+                    className={`h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200 ${
+                      isSelected ? 'rotate-180 text-verde-oscuro' : ''
+                    }`}
+                  />
+                </button>
 
+                <div className="mt-1 flex flex-wrap items-center gap-2">
                   <RoleStatusSelect
                     role={role}
                     disabled={Boolean(statusBlockReason)}
