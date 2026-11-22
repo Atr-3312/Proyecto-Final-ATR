@@ -45,6 +45,71 @@ function FormField({ id, label, required = false, error, children }) {
   );
 }
 
+function DetailCard({
+  label,
+  valueClassName = '',
+  className = '',
+  title,
+  children,
+}) {
+  return (
+    <div
+      className={`rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 shadow-sm ${className}`}
+    >
+      <dt className="text-sm font-semibold text-slate-700">{label}</dt>
+      <dd
+        title={title}
+        className={`mt-1 text-sm text-slate-800 ${valueClassName}`}
+      >
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+function RoleViewDetails({ role }) {
+  const isSystem = isSystemRole(role);
+  const isLocked = Boolean(role.locked);
+  const grantedPermissions = countGrantedPermissions(role.permissions);
+  const totalPermissions = getTotalPermissions();
+
+  return (
+    <div className="space-y-2.5 text-sm text-slate-700">
+      <dl className="grid grid-cols-2 gap-2">
+        <DetailCard label="Nombre" valueClassName="font-semibold">
+          {role.name}
+        </DetailCard>
+        <DetailCard label="Estado">{role.status}</DetailCard>
+        <DetailCard label="Tipo">
+          {isSystem ? 'Del sistema' : 'Personalizado'}
+        </DetailCard>
+        <DetailCard label="Permisos">
+          <span className="font-semibold">{grantedPermissions}</span> de{' '}
+          {totalPermissions} asignados
+        </DetailCard>
+        <DetailCard
+          label="Descripción"
+          className="col-span-2"
+          valueClassName="leading-5 line-clamp-2"
+          title={role.description || undefined}
+        >
+          {role.description || 'Sin descripción.'}
+        </DetailCard>
+      </dl>
+
+      {isLocked && (
+        <p className="flex items-start gap-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] leading-4 text-amber-800">
+          <FiLock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            Rol bloqueado: solo lectura. Desbloquéalo desde la tarjeta para
+            editarlo.
+          </span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function RolesModales({
   modalMode,
   selectedRole,
@@ -59,8 +124,6 @@ export default function RolesModales({
   onCancelDiscard,
 }) {
   const isFormOpen = modalMode === 'create' || modalMode === 'edit';
-  const isSystem = isSystemRole(selectedRole);
-  const isLocked = Boolean(selectedRole?.locked);
 
   return (
     <>
@@ -149,52 +212,7 @@ export default function RolesModales({
         onClose={onClose}
         title="Detalles del rol"
       >
-        {selectedRole && (
-          <div className="space-y-4 text-sm text-slate-700">
-            <dl className="space-y-2">
-              <div>
-                <dt className="inline font-semibold">Nombre: </dt>
-                <dd className="inline">{selectedRole.name}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold">Descripción: </dt>
-                <dd className="inline">
-                  {selectedRole.description || 'Sin descripción.'}
-                </dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold">Estado: </dt>
-                <dd className="inline">{selectedRole.status}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold">Tipo: </dt>
-                <dd className="inline">
-                  {isSystem ? 'Del sistema' : 'Personalizado'}
-                </dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold">Permisos: </dt>
-                <dd className="inline">
-                  {countGrantedPermissions(selectedRole.permissions)} de{' '}
-                  {getTotalPermissions()} asignados
-                </dd>
-              </div>
-            </dl>
-
-            {isLocked && (
-              <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
-                <FiLock
-                  className="mt-0.5 h-4 w-4 shrink-0"
-                  aria-hidden="true"
-                />
-                <span>
-                  Rol bloqueado: solo lectura. Desbloquéalo desde la tarjeta
-                  para editarlo, cambiar su estado o eliminarlo.
-                </span>
-              </p>
-            )}
-          </div>
-        )}
+        {selectedRole && <RoleViewDetails role={selectedRole} />}
       </ModalVer>
 
       <ModalEliminar
