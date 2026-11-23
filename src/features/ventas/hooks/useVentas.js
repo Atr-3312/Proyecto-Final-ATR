@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { initialSales } from '../services/ventasService';
+import { initialSales, saleStatuses } from '../services/ventasService';
 
 const STORAGE_KEY = 'atr-sales';
 
@@ -33,6 +33,7 @@ export default function useVentas() {
   const [dateFilter, setDateFilter] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const [draft, setDraft] = useState(emptySale);
   const [notification, setNotification] = useState(null);
@@ -104,7 +105,7 @@ export default function useVentas() {
     event.preventDefault();
     if (!draft.date || !draft.client.trim() || !draft.service.trim()
       || !draft.technician.trim() || Number(draft.quantity) <= 0
-      || Number(draft.unitPrice) < 0) {
+      || draft.unitPrice === '' || Number(draft.unitPrice) < 0) {
       notify('Completa los campos obligatorios y verifica los valores.', 'error');
       return;
     }
@@ -118,6 +119,11 @@ export default function useVentas() {
     };
 
     if (selectedId) {
+      const existingSale = sales.find((sale) => sale.id === selectedId);
+      if (existingSale?.status === 'Pagada' && normalized.status === 'Anulada') {
+        notify('No se puede eliminar una venta pagada.', 'error');
+        return;
+      }
       persist(sales.map((sale) => (
         sale.id === selectedId ? { ...normalized, id: selectedId } : sale
       )));
@@ -131,6 +137,60 @@ export default function useVentas() {
     }
     setIsSaving(false);
     setIsFormOpen(false);
+  };
+
+  const changeSaleStatus = (saleId, status) => {
+    if (!saleStatuses.includes(status) || status === 'Anulada') {
+      notify('El estado seleccionado no es válido.', 'error');
+      return;
+    }
+
+    const sale = sales.find((item) => item.id === saleId);
+    if (!sale) {
+      notify('No se puede cambiar el estado de esta venta.', 'error');
+      return;
+    }
+    if (sale.status === 'Anulada' && status !== 'Pendiente') {
+      notify('Una venta anulada solo se puede restaurar como pendiente.', 'error');
+      return;
+    }
+
+    persist(sales.map((item) => (
+      item.id === saleId ? { ...item, status } : item
+    )));
+    notify('Estado de venta actualizado correctamente.');
+  };
+
+  const cancelSale = (saleId) => {
+    const sale = sales.find((item) => item.id === saleId);
+    if (!sale || sale.status === 'Anulada') {
+      notify('No se puede cancelar esta venta.', 'error');
+      return;
+    }
+    if (sale.status === 'Pagada') {
+      notify('No se puede eliminar una venta pagada.', 'error');
+      return;
+    }
+
+    persist(sales.map((item) => (
+      item.id === saleId ? { ...item, status: 'Anulada' } : item
+    )));
+    setIsCancelOpen(false);
+    notify('Venta anulada correctamente.');
+  };
+
+  const requestCancelSale = (sale) => {
+    if (sale.status === 'Anulada') {
+      notify('Esta venta ya se encuentra anulada.', 'error');
+      return;
+    }
+    if (sale.status === 'Pagada') {
+      notify('No se puede eliminar una venta pagada.', 'error');
+      return;
+    }
+    setSelectedId(sale.id);
+    setDraft({ ...sale });
+    setIsCancelOpen(true);
   };
 
   const clearFilters = () => {
@@ -194,6 +254,8 @@ export default function useVentas() {
     setIsFormOpen,
     isViewOpen,
     setIsViewOpen,
+    isCancelOpen,
+    setIsCancelOpen,
     draft,
     selectedId,
     isSaving,
@@ -204,6 +266,9 @@ export default function useVentas() {
     openView,
     updateDraft,
     saveSale,
+    changeSaleStatus,
+    cancelSale,
+    requestCancelSale,
     exportCsv,
   };
 }

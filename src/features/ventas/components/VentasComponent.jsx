@@ -3,6 +3,7 @@ import {
   FiDownload,
   FiEdit2,
   FiEye,
+  FiChevronDown,
   FiSearch,
   FiTrash2,
   FiX,
@@ -10,6 +11,7 @@ import {
 import {
   Boton,
   BotonCrear,
+  ModalEliminar,
   ModalFormulario,
   ModalVer,
   Notificacion,
@@ -43,9 +45,6 @@ const formatDate = (date) => date
 export default function VentasComponent() {
   const ventas = useVentas();
   const { draft, notification } = ventas;
-  const saleTotal = draft.quantity && draft.unitPrice
-    ? Number(draft.quantity) * Number(draft.unitPrice)
-    : 0;
 
   return (
     <>
@@ -144,8 +143,25 @@ export default function VentasComponent() {
                     </div>
                     <div>
                       <p className="font-extrabold text-slate-900">{formatCurrency(total)}</p>
-                      <span className={`mt-1 inline-block rounded-full px-2 py-1 text-[10px] font-extrabold ${statusStyles[sale.status] || 'bg-slate-100 text-slate-700'}`}>
-                        {sale.status}
+                      <span className="relative mt-1 inline-flex items-center">
+                        <select
+                          aria-label={`Cambiar estado de venta ${sale.id}`}
+                          value={sale.status}
+                          onChange={(event) => ventas.changeSaleStatus(sale.id, event.target.value)}
+                          className={`appearance-none rounded-full py-1 pl-2 pr-6 text-[10px] font-extrabold focus:outline-none focus:ring-2 focus:ring-verde-oscuro disabled:cursor-not-allowed ${statusStyles[sale.status] || 'bg-slate-100 text-slate-700'}`}
+                        >
+                          {sale.status === 'Anulada' ? (
+                            <>
+                              <option value="Anulada">Anulada</option>
+                              <option value="Pendiente">Restaurar como pendiente</option>
+                            </>
+                          ) : (
+                            saleStatuses.filter((status) => status !== 'Anulada').map((status) => (
+                              <option key={status} value={status}>{status}</option>
+                            ))
+                          )}
+                        </select>
+                        <FiChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3" aria-hidden="true" />
                       </span>
                     </div>
                     <div className="flex justify-end gap-1">
@@ -155,8 +171,16 @@ export default function VentasComponent() {
                       <button type="button" onClick={() => ventas.openEdit(sale)} aria-label={`Editar venta ${sale.id}`} title="Editar" className="rounded-lg p-2 text-slate-500 hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
                         <FiEdit2 aria-hidden="true" />
                       </button>
-                      <button type="button" disabled aria-label={`No se puede eliminar la venta ${sale.id}`} title="Las ventas no se pueden eliminar." className="cursor-not-allowed rounded-lg p-2 text-slate-300">
+                      <button
+                        type="button"
+                        onClick={() => ventas.requestCancelSale(sale)}
+                        disabled={sale.status === 'Anulada'}
+                        aria-label={`Eliminar venta ${sale.id}`}
+                        title={sale.status === 'Anulada' ? 'Venta anulada' : 'Eliminar venta'}
+                        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600 disabled:cursor-not-allowed disabled:text-slate-300"
+                      >
                         <FiTrash2 aria-hidden="true" />
+                        <span>Eliminar</span>
                       </button>
                     </div>
                   </article>
@@ -173,8 +197,9 @@ export default function VentasComponent() {
         onSubmit={ventas.saveSale}
         title={ventas.selectedId ? 'Editar venta' : 'Nueva venta'}
         isSaving={ventas.isSaving}
+        className="!max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] !max-w-5xl"
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <label className="text-xs font-bold text-slate-700">
             Fecha *
             <input type="date" name="date" value={draft.date} onChange={ventas.updateDraft} required className={inputClassName} />
@@ -205,7 +230,7 @@ export default function VentasComponent() {
               ))}
             </datalist>
           </label>
-          <label className="text-xs font-bold text-slate-700 sm:col-span-2">
+          <label className="text-xs font-bold text-slate-700 lg:col-span-2">
             Servicio *
             <input name="service" value={draft.service} onChange={ventas.updateDraft} list="sales-services" required placeholder="Tipo de servicio" className={inputClassName} />
             <datalist id="sales-services">
@@ -234,18 +259,14 @@ export default function VentasComponent() {
               ))}
             </select>
           </label>
-          <label className="text-xs font-bold text-slate-700 sm:col-span-2">
+          <label className="text-xs font-bold text-slate-700 lg:col-span-2">
             Descripción
             <input name="description" value={draft.description} onChange={ventas.updateDraft} placeholder="Descripción de la venta" className={inputClassName} />
           </label>
-          <label className="text-xs font-bold text-slate-700 sm:col-span-2">
+          <label className="text-xs font-bold text-slate-700 lg:col-span-2">
             Observaciones
             <textarea name="notes" value={draft.notes} onChange={ventas.updateDraft} rows="3" placeholder="Notas adicionales" className={inputClassName} />
           </label>
-          <div className="sm:col-span-2 rounded-xl bg-verde-claro px-4 py-3">
-            <p className="text-xs font-bold text-verde-oscuro">Total de la venta</p>
-            <p className="mt-1 text-lg font-extrabold text-slate-900">{formatCurrency(saleTotal)}</p>
-          </div>
         </div>
       </ModalFormulario>
 
@@ -268,6 +289,18 @@ export default function VentasComponent() {
           <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-400">Observaciones</dt><dd className="mt-1 whitespace-pre-wrap text-slate-700">{draft.notes || 'Sin observaciones'}</dd></div>
         </dl>
       </ModalVer>
+
+      <ModalEliminar
+        isOpen={ventas.isCancelOpen}
+        onClose={() => ventas.setIsCancelOpen(false)}
+        onConfirm={() => ventas.cancelSale(selectedId)}
+        title="Confirmar eliminación"
+      >
+        <p className="text-sm text-slate-600">
+          ¿Deseas eliminar la venta <strong className="text-slate-900">{draft.id}</strong>?
+          {' '}Al confirmarla, quedará anulada.
+        </p>
+      </ModalEliminar>
 
       <Notificacion
         key={notification?.id}

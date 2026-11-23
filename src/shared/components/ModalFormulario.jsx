@@ -39,7 +39,7 @@ export default function ModalFormulario({
         </>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} className="space-y-4">
+      <form id={formId} onSubmit={handleSubmit} noValidate className="space-y-4">
         {children}
       </form>
     </Modal>

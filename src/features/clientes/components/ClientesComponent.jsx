@@ -1,5 +1,4 @@
 import {
-  FiDownload,
   FiEdit2,
   FiEye,
   FiMail,
@@ -45,10 +44,6 @@ export default function ClientesComponent() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Boton variant="secundario" onClick={clientes.exportCsv}>
-              <FiDownload className="mr-2" aria-hidden="true" />
-              Exportar CSV
-            </Boton>
             <BotonCrear entidad="cliente" onClick={clientes.openCreate} />
           </div>
         </div>
@@ -104,9 +99,15 @@ export default function ClientesComponent() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="truncate font-bold text-slate-900">{client.name}</h2>
-                      <span className={`rounded-full px-2 py-1 text-[10px] font-extrabold ${statusStyles[client.status] || 'bg-slate-100 text-slate-700'}`}>
+                      <button
+                        type="button"
+                        onClick={() => clientes.toggleClientStatus(client)}
+                        aria-label={`Cambiar estado del cliente ${client.name}`}
+                        title={`Cambiar a ${client.status === 'Activo' ? 'inactivo' : 'activo'}`}
+                        className={`cursor-pointer rounded-full px-2 py-1 text-[10px] font-extrabold hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-verde-oscuro focus:ring-offset-1 ${statusStyles[client.status] || 'bg-slate-100 text-slate-700'}`}
+                      >
                         {client.status}
-                      </span>
+                      </button>
                     </div>
                     <p className="mt-1 text-xs text-slate-400">{client.id}</p>
                   </div>
