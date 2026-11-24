@@ -5,7 +5,7 @@ import {
   ModalFormulario,
   ModalVer,
 } from "../../../shared/components";
-import { ESTADOS_USUARIO, ROLES_USUARIO } from "../services/usuariosService";
+import { ROLES_USUARIO } from "../services/usuariosService";
 
 function FormField({ id, label, required = false, children }) {
   return (
@@ -212,27 +212,6 @@ export default function UsuariosModales({
             ))}
           </select>
         </FormField>
-        {modalMode === "edit" && (
-          <FormField id="usuario-estado" label="Estado" required>
-            <select
-              id="usuario-estado"
-              value={formData.status}
-              required
-              aria-required="true"
-              onChange={(event) =>
-                setFormData({ ...formData, status: event.target.value })
-              }
-              className={`${inputClassName} cursor-pointer`}
-            >
-              {ESTADOS_USUARIO.map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
-          </FormField>
-        )}
-
         {modalMode === "create" && (
           <FormField id="usuario-password" label="Contraseña" required>
             <PasswordInput
