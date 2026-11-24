@@ -12,7 +12,6 @@ const createEmptyForm = () => ({
   name: "",
   email: "",
   role: "Técnico",
-  status: "Activo",
   temporaryPassword: "",
 });
 
@@ -93,7 +92,6 @@ export default function useUsuarios() {
       name: user.name,
       email: user.email,
       role: user.role,
-      status: user.status,
       temporaryPassword: "",
     });
     setModalMode("edit");
@@ -114,12 +112,17 @@ export default function useUsuarios() {
     const email = formData.email.trim();
     const temporaryPassword = (formData.temporaryPassword ?? "").trim();
     const isCreate = modalMode === "create";
+    const currentUser = selectedUser
+      ? users.find((user) => user.id === selectedUser.id)
+      : null;
+    // El estado se administra desde la tabla; al editar se conserva el actual.
+    const status = isCreate ? "Activo" : currentUser?.status;
 
     if (
       !name ||
       !email ||
       !ROLES_USUARIO.includes(formData.role) ||
-      !ESTADOS_USUARIO.includes(formData.status) ||
+      !ESTADOS_USUARIO.includes(status) ||
       (isCreate && temporaryPassword.length < 8)
     ) {
       return;
@@ -129,7 +132,7 @@ export default function useUsuarios() {
       name,
       email,
       role: formData.role,
-      status: isCreate ? "Activo" : formData.status,
+      status,
     };
 
     if (isCreate) {
