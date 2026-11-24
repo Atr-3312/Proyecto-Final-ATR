@@ -31,6 +31,7 @@ export default function UsuariosComponent() {
     closeModal,
     saveUser,
     deleteUser,
+    changeUserStatus,
   } = useUsuarios();
 
   return (
@@ -61,6 +62,7 @@ export default function UsuariosComponent() {
           onStatusChange={setFilterStatus}
           filterRole={filterRole}
           onRoleChange={setFilterRole}
+          onUserStatusChange={changeUserStatus}
           onView={openView}
           onEdit={openEdit}
           onDelete={openDelete}

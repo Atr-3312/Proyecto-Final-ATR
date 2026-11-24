@@ -6,7 +6,6 @@ const initialUsers = [
     id: 1,
     name: "Miguel Rodríguez",
     email: "miguel.r@artefrio.com",
-    identifier: "T-1",
     role: "Técnico",
     status: "Activo",
   },
@@ -14,7 +13,6 @@ const initialUsers = [
     id: 2,
     name: "Elena Vega",
     email: "elena.v@artefrio.com",
-    identifier: "T-2",
     role: "Técnico",
     status: "Activo",
   },
@@ -22,7 +20,6 @@ const initialUsers = [
     id: 3,
     name: "Carlos Gómez",
     email: "carlos.g@artefrio.com",
-    identifier: "T-3",
     role: "Técnico",
     status: "Inactivo",
   },
@@ -30,7 +27,6 @@ const initialUsers = [
     id: 4,
     name: "Laura Martínez",
     email: "laura.m@artefrio.com",
-    identifier: "A-4",
     role: "Administrador",
     status: "Activo",
   },
@@ -50,19 +46,11 @@ export function getUserInitials(name) {
     .slice(0, 2);
 }
 
-export function getNextUserIdentifier(role, users) {
-  const nextNumber =
-    users.reduce((highestNumber, user) => {
-      const match = user.identifier.match(/-(\d+)$/);
-      return match ? Math.max(highestNumber, Number(match[1])) : highestNumber;
-    }, 0) + 1;
+export function getNextUserId(users) {
+  const highestId = users.reduce(
+    (currentHighestId, user) => Math.max(currentHighestId, Number(user.id) || 0),
+    0,
+  );
 
-  return `${role === "Administrador" ? "A" : "T"}-${nextNumber}`;
-}
-
-export function getUserIdentifierForRole(role, identifier) {
-  const number = identifier.match(/-(\d+)$/)?.[1];
-  if (!number) return identifier;
-
-  return `${role === "Administrador" ? "A" : "T"}-${number}`;
+  return highestId + 1;
 }
