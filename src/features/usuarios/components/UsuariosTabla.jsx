@@ -92,9 +92,10 @@ export default function UsuariosTabla({
         </div>
 
         <div className="flex w-full flex-wrap items-center gap-3 text-sm text-slate-600 md:w-auto md:justify-end">
-          <label htmlFor="usuarios-filtro-estado">Filtrar por:</label>
+          <span>Filtrar por:</span>
           <select
             id="usuarios-filtro-estado"
+            aria-label="Filtrar por estado"
             value={filterStatus}
             onChange={(event) => onStatusChange(event.target.value)}
             className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
@@ -108,6 +109,7 @@ export default function UsuariosTabla({
           </select>
           <select
             id="usuarios-filtro-rol"
+            aria-label="Filtrar por rol"
             value={filterRole}
             onChange={(event) => onRoleChange(event.target.value)}
             className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
