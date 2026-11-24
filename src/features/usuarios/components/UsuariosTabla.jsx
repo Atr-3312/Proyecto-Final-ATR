@@ -153,7 +153,7 @@ export default function UsuariosTabla({
                     <div className="flex items-center gap-3">
                       <span
                         aria-hidden="true"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-verde-claro text-xs font-bold text-verde-oscuro"
+                        className="flex h-9 w-9 shrink-0 cursor-default select-none items-center justify-center rounded-xl bg-verde-claro text-xs font-bold text-verde-oscuro"
                       >
                         {getUserInitials(user.name)}
                       </span>
