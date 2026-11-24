@@ -30,26 +30,35 @@ export default function ModalVer({
   description,
   details = [],
   children,
+  className,
+  bodyClassName,
+  headerClassName,
+  titleClassName,
+  footerClassName,
+  footer,
 }) {
   const hasDetails = details.length > 0;
-
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={title}
+      description={description}
+      className={className}
+      bodyClassName={bodyClassName}
+      headerClassName={headerClassName}
+      titleClassName={titleClassName}
+      footerClassName={footerClassName}
       footer={
-        <Boton variant="secundario" onClick={onClose}>
-          Cerrar
-        </Boton>
+        footer || (
+          <Boton variant="secundario" onClick={onClose}>
+            Cerrar
+          </Boton>
+        )
       }
     >
-      <div className="space-y-3 text-sm text-slate-700">
-        {description && (
-          <p className="text-sm leading-6 text-slate-600">{description}</p>
-        )}
-
-        {hasDetails && (
+      {hasDetails ? (
+        <div className="space-y-3 text-sm text-slate-700">
           <dl className="grid gap-2 sm:grid-cols-2">
             {details.map(
               (
@@ -74,10 +83,11 @@ export default function ModalVer({
               ),
             )}
           </dl>
-        )}
-
-        {children}
-      </div>
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </Modal>
   );
 }
