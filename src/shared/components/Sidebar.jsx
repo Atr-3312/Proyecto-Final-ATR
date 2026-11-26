@@ -1,4 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   FiChevronDown,
@@ -83,6 +90,14 @@ const NAV_ENTRIES = [
   },
 ];
 
+function SidebarTooltip({ label }) {
+  return (
+    <span className="pointer-events-none absolute left-full top-1/2 z-[70] ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg bg-verde-oscuro px-3 py-1.5 text-[11px] font-semibold text-white opacity-0 shadow-xl ring-1 ring-white/15 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+      {label}
+    </span>
+  );
+}
+
 function NavButton({ item, isCollapsed, isSelected, nested = false, onNavigate }) {
   const Icono = item.icon;
 
@@ -92,26 +107,187 @@ function NavButton({ item, isCollapsed, isSelected, nested = false, onNavigate }
       onClick={() => onNavigate(item.path)}
       aria-label={item.label}
       aria-current={isSelected ? 'page' : undefined}
-      className={`group relative flex w-full items-center rounded-xl text-xs font-semibold transition-colors duration-200 ${
-        isCollapsed
-          ? 'justify-center px-0 py-2.5'
-          : nested
-            ? 'gap-3 py-2.5 pl-9 pr-3.5'
-            : 'gap-3 px-3.5 py-2.5'
+      className={`group relative flex w-full items-center gap-3 rounded-xl text-xs font-semibold transition-colors duration-200 ${
+        nested ? 'py-2 pl-3 pr-3' : 'py-2.5 pl-4 pr-3'
       } ${
         isSelected
-          ? 'border border-white/20 bg-verde-claro text-verde-oscuro shadow-sm'
+          ? 'bg-verde-claro text-verde-oscuro shadow-sm ring-1 ring-white/20'
           : 'text-white/80 hover:bg-white/10 hover:text-white'
       }`}
     >
-      <Icono className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span className="flex w-6 shrink-0 items-center justify-center" aria-hidden="true">
+        <Icono className="h-4 w-4" />
+      </span>
       {!isCollapsed && <span className="truncate">{item.label}</span>}
-      {isCollapsed && (
-        <span className="pointer-events-none absolute left-full top-1/2 z-[70] ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg bg-verde-oscuro px-3 py-1.5 text-[11px] font-semibold text-white opacity-0 shadow-xl ring-1 ring-white/15 transition-opacity duration-150 group-hover:opacity-100">
-          {item.label}
-        </span>
-      )}
+      {isCollapsed && <SidebarTooltip label={item.label} />}
     </button>
+  );
+}
+
+function NavGroup({ entry, isCollapsed, currentModule, onNavigate }) {
+  const IconoGrupo = entry.icon;
+  const [abierto, setAbierto] = useState(false);
+  const [panelPosition, setPanelPosition] = useState({ top: 0, left: 0 });
+  const buttonRef = useRef(null);
+  const panelRef = useRef(null);
+  const activo = entry.items.some((item) => item.id === currentModule);
+
+  const actualizarPosicion = useCallback(() => {
+    const button = buttonRef.current;
+
+    if (!button) return;
+
+    const rect = button.getBoundingClientRect();
+    const panelHeight = panelRef.current?.offsetHeight ?? 132;
+    const panelWidth = panelRef.current?.offsetWidth ?? 224;
+
+    setPanelPosition({
+      top: Math.max(12, Math.min(rect.top, window.innerHeight - panelHeight - 12)),
+      left: Math.min(rect.right + 8, window.innerWidth - panelWidth - 12),
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (abierto) actualizarPosicion();
+  }, [abierto, isCollapsed, actualizarPosicion]);
+
+  useEffect(() => {
+    if (!abierto) return;
+
+    panelRef.current?.querySelector('button')?.focus({ preventScroll: true });
+  }, [abierto]);
+
+  useEffect(() => {
+    setAbierto(false);
+  }, [currentModule, isCollapsed]);
+
+  useEffect(() => {
+    if (!abierto) return undefined;
+
+    const cerrarSiEsFuera = (event) => {
+      if (buttonRef.current?.contains(event.target)) return;
+      if (panelRef.current?.contains(event.target)) return;
+      setAbierto(false);
+    };
+
+    const cerrarConEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      setAbierto(false);
+      buttonRef.current?.focus();
+    };
+
+    document.addEventListener('pointerdown', cerrarSiEsFuera);
+    document.addEventListener('keydown', cerrarConEscape);
+    window.addEventListener('resize', actualizarPosicion);
+    window.addEventListener('scroll', actualizarPosicion, true);
+
+    return () => {
+      document.removeEventListener('pointerdown', cerrarSiEsFuera);
+      document.removeEventListener('keydown', cerrarConEscape);
+      window.removeEventListener('resize', actualizarPosicion);
+      window.removeEventListener('scroll', actualizarPosicion, true);
+    };
+  }, [abierto, actualizarPosicion]);
+
+  const irA = (path) => {
+    setAbierto(false);
+    onNavigate(path);
+  };
+
+  const manejarTecladoPanel = (event) => {
+    const items = Array.from(panelRef.current?.querySelectorAll('button') ?? []);
+    const indice = items.indexOf(document.activeElement);
+
+    if (indice === -1) return;
+
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const siguiente =
+        event.key === 'ArrowDown'
+          ? (indice + 1) % items.length
+          : (indice - 1 + items.length) % items.length;
+      items[siguiente]?.focus();
+      return;
+    }
+
+    const estaEnElBorde = event.shiftKey ? indice === 0 : indice === items.length - 1;
+
+    if (event.key === 'Tab' && estaEnElBorde) {
+      event.preventDefault();
+      setAbierto(false);
+      buttonRef.current?.focus();
+    }
+  };
+
+  return (
+    <div className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => {
+          if (abierto) {
+            setAbierto(false);
+            return;
+          }
+
+          actualizarPosicion();
+          setAbierto(true);
+        }}
+        aria-label={entry.label}
+        aria-expanded={abierto}
+        aria-controls={`sidebar-group-${entry.id}`}
+        className={`group relative flex w-full items-center gap-3 rounded-xl py-2.5 pl-4 pr-3 text-xs font-semibold transition-colors duration-200 ${
+          activo
+            ? 'bg-verde-claro text-verde-oscuro shadow-sm ring-1 ring-white/20'
+            : 'text-white/80 hover:bg-white/10 hover:text-white'
+        }`}
+      >
+        <span className="flex w-6 shrink-0 items-center justify-center" aria-hidden="true">
+          <IconoGrupo className="h-4 w-4" />
+        </span>
+        {!isCollapsed && (
+          <span className="min-w-0 flex-1 truncate text-left">{entry.label}</span>
+        )}
+        {!isCollapsed && (
+          <FiChevronDown
+            className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
+              activo ? 'text-verde-oscuro' : 'text-white/50'
+            } ${abierto ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        )}
+        {isCollapsed && !abierto && <SidebarTooltip label={entry.label} />}
+      </button>
+
+      {abierto &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={panelRef}
+            id={`sidebar-group-${entry.id}`}
+            style={{ top: panelPosition.top, left: panelPosition.left }}
+            onKeyDown={manejarTecladoPanel}
+            className="fixed z-[70] w-60 overflow-hidden rounded-xl border border-white/15 bg-verde-oscuro p-1.5 text-white shadow-2xl ring-1 ring-black/10"
+          >
+            <p className="px-3 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
+              {entry.label}
+            </p>
+            <div className="space-y-1">
+              {entry.items.map((item) => (
+                <NavButton
+                  key={item.id}
+                  item={item}
+                  isCollapsed={false}
+                  nested
+                  isSelected={currentModule === item.id}
+                  onNavigate={irA}
+                />
+              ))}
+            </div>
+          </div>,
+          document.body,
+        )}
+    </div>
   );
 }
 
@@ -120,50 +296,6 @@ export default function Sidebar({ currentModule }) {
   const [isCollapsed, setIsCollapsed] = useState(
     () => localStorage.getItem('atr-sidebar-collapsed') === 'true',
   );
-  const flatItems = NAV_ENTRIES.flatMap((entry) =>
-    entry.type === 'group' ? entry.items : [entry],
-  );
-  const activeGroupId = NAV_ENTRIES.find(
-    (entry) =>
-      entry.type === 'group' && entry.items.some((item) => item.id === currentModule),
-  )?.id;
-
-  const [openGroups, setOpenGroups] = useState(() => {
-    const guardado = localStorage.getItem('atr-sidebar-groups-v4');
-
-    if (guardado) {
-      try {
-        return JSON.parse(guardado);
-      } catch {
-        // Si el valor no es válido, se abre solo el grupo activo.
-      }
-    }
-
-    return {
-      servicios: activeGroupId === 'servicios',
-      repuestos: activeGroupId === 'repuestos',
-    };
-  });
-
-  useEffect(() => {
-    if (!activeGroupId) return;
-
-    setOpenGroups((prev) => {
-      if (prev[activeGroupId]) return prev;
-
-      const next = { ...prev, [activeGroupId]: true };
-      localStorage.setItem('atr-sidebar-groups-v4', JSON.stringify(next));
-      return next;
-    });
-  }, [activeGroupId]);
-
-  const toggleGroup = (groupId) => {
-    setOpenGroups((prev) => {
-      const next = { ...prev, [groupId]: !prev[groupId] };
-      localStorage.setItem('atr-sidebar-groups-v4', JSON.stringify(next));
-      return next;
-    });
-  };
 
   const toggleCollapsed = () => {
     setIsCollapsed((prev) => {
@@ -175,18 +307,14 @@ export default function Sidebar({ currentModule }) {
 
   return (
     <aside
-      className={`${
-        isCollapsed ? 'w-20 p-3' : 'w-64 p-6'
-      } sticky top-0 z-40 hidden h-screen shrink-0 select-none flex-col border-r border-white/10 bg-verde-oscuro text-white transition-[width,padding] duration-200 motion-reduce:transition-none md:flex ${
-        isCollapsed ? 'overflow-visible' : 'overflow-hidden'
+      className={`sticky top-0 z-40 hidden h-screen shrink-0 select-none flex-col border-r border-white/10 bg-verde-oscuro text-white transition-[width] duration-[350ms] ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none md:flex ${
+        isCollapsed ? 'w-20 overflow-visible' : 'w-64 overflow-hidden'
       }`}
     >
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col p-3">
         <div
-          className={`mb-10 flex shrink-0 ${
-            isCollapsed
-              ? 'flex-col items-center gap-5'
-              : 'items-center justify-between'
+          className={`mb-10 flex h-8 shrink-0 items-center ${
+            isCollapsed ? 'pl-3' : 'justify-between'
           }`}
         >
           {!isCollapsed && (
@@ -235,84 +363,27 @@ export default function Sidebar({ currentModule }) {
               : 'space-y-1.5 overflow-y-auto overscroll-contain'
           }`}
         >
-          {isCollapsed ? (
-            <div className="space-y-1.5">
-              {flatItems.map((item) => (
+          <div className="space-y-1.5">
+            {NAV_ENTRIES.map((entry) =>
+              entry.type === 'item' ? (
                 <NavButton
-                  key={item.id}
-                  item={item}
-                  isCollapsed
-                  isSelected={currentModule === item.id}
+                  key={entry.id}
+                  item={entry}
+                  isCollapsed={isCollapsed}
+                  isSelected={currentModule === entry.id}
                   onNavigate={navigate}
                 />
-              ))}
-            </div>
-          ) : null}
-
-          {!isCollapsed && (
-            <div className="space-y-1.5">
-              {NAV_ENTRIES.map((entry) => {
-                if (entry.type === 'item') {
-                  return (
-                    <NavButton
-                      key={entry.id}
-                      item={entry}
-                      isCollapsed={false}
-                      isSelected={currentModule === entry.id}
-                      onNavigate={navigate}
-                    />
-                  );
-                }
-
-                const IconoGrupo = entry.icon;
-                const abierto = openGroups[entry.id] ?? false;
-                const activo = entry.items.some((item) => item.id === currentModule);
-
-                return (
-                  <div key={entry.id}>
-                    <button
-                      type="button"
-                      onClick={() => toggleGroup(entry.id)}
-                      aria-expanded={abierto}
-                      aria-controls={`sidebar-group-${entry.id}`}
-                      className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors duration-200 ${
-                        activo
-                          ? 'border border-white/20 bg-verde-claro text-verde-oscuro shadow-sm'
-                          : 'text-white/80 hover:bg-white/10 hover:text-white'
-                      }`}
-                    >
-                      <IconoGrupo className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate text-left">
-                        {entry.label}
-                      </span>
-                      <FiChevronDown
-                        className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${
-                          activo ? 'text-verde-oscuro' : 'text-white/50'
-                        } ${abierto ? 'rotate-180' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-
-                    <div
-                      id={`sidebar-group-${entry.id}`}
-                      className={abierto ? 'mt-1.5 space-y-1.5' : 'hidden'}
-                    >
-                      {entry.items.map((item) => (
-                        <NavButton
-                          key={item.id}
-                          item={item}
-                          isCollapsed={false}
-                          nested
-                          isSelected={currentModule === item.id}
-                          onNavigate={navigate}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+              ) : (
+                <NavGroup
+                  key={entry.id}
+                  entry={entry}
+                  isCollapsed={isCollapsed}
+                  currentModule={currentModule}
+                  onNavigate={navigate}
+                />
+              ),
+            )}
+          </div>
         </nav>
       </div>
     </aside>
