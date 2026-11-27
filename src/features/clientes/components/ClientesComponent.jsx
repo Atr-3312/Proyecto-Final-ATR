@@ -16,14 +16,10 @@ import {
   ModalFormulario,
   ModalVer,
   Notificacion,
+  StatusBadge,
 } from '../../../shared/components';
 import useClientes from '../hooks/useClientes';
 import { clientStatuses } from '../services/clientesService';
-
-const statusStyles = {
-  Activo: 'bg-green-100 text-green-800',
-  Inactivo: 'bg-slate-100 text-slate-600',
-};
 
 const inputClassName = 'mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-verde-oscuro focus:ring-2 focus:ring-verde-oscuro/20';
 
@@ -86,59 +82,89 @@ export default function ClientesComponent() {
         </section>
 
         <section aria-label="Clientes registrados" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          {clientes.filteredClients.length === 0 ? (
-            <div className="px-6 py-16 text-center">
-              <FiUser className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-              <p className="mt-3 font-bold text-slate-700">No hay clientes para mostrar</p>
-              <p className="mt-1 text-sm text-slate-500">Ajusta los filtros o registra un nuevo cliente.</p>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
+                  <th scope="col" className="px-4 py-3">Cliente</th>
+                  <th scope="col" className="px-4 py-3">Contacto</th>
+                  <th scope="col" className="px-4 py-3">Teléfono / dirección</th>
+                  <th scope="col" className="px-4 py-3">Estado</th>
+                  <th scope="col" className="px-4 py-3 text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {clientes.filteredClients.length > 0 ? (
+                  clientes.filteredClients.map((client) => (
+                    <tr key={client.id} className="transition-colors hover:bg-verde-claro/40">
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-slate-800">{client.name}</p>
+                        <p className="font-mono text-[11px] text-slate-400">{client.id}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-medium text-slate-700">{client.contact || 'Sin contacto registrado'}</p>
+                        <p className="text-xs text-slate-500">{client.email || 'Sin correo registrado'}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <p className="font-medium text-slate-700">{client.phone || 'Sin teléfono registrado'}</p>
+                        <p className="text-xs text-slate-500">{client.address || 'Sin dirección registrada'}</p>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3">
+                        <button
+                          type="button"
+                          onClick={() => clientes.toggleClientStatus(client)}
+                          aria-label={`Cambiar estado del cliente ${client.name}`}
+                          title={`Cambiar a ${client.status === 'Activo' ? 'inactivo' : 'activo'}`}
+                          className="cursor-pointer rounded-full focus:outline-none focus:ring-2 focus:ring-verde-oscuro focus:ring-offset-1"
+                        >
+                          <StatusBadge status={client.status} dot />
+                        </button>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => clientes.openView(client)}
+                            aria-label={`Ver cliente ${client.name}`}
+                            title="Ver detalle"
+                            className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+                          >
+                            <FiEye aria-hidden="true" className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => clientes.openEdit(client)}
+                            aria-label={`Editar cliente ${client.name}`}
+                            title="Editar"
+                            className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+                          >
+                            <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => clientes.openDelete(client)}
+                            aria-label={`Eliminar cliente ${client.name}`}
+                            title="Eliminar"
+                            className="rounded-lg p-2 text-rose-500 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+                          >
+                            <FiTrash2 aria-hidden="true" className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={5} className="px-6 py-16 text-center">
+                      <FiUser className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
+                      <p className="mt-3 font-bold text-slate-700">No hay clientes para mostrar</p>
+                      <p className="mt-1 text-sm text-slate-500">Ajusta los filtros o registra un nuevo cliente.</p>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
             </div>
-          ) : (
-            <div className="divide-y divide-slate-100">
-              {clientes.filteredClients.map((client) => (
-                <article key={client.id} className="grid gap-4 p-5 transition-colors hover:bg-slate-50/70 md:grid-cols-[minmax(220px,1.3fr)_minmax(180px,1fr)_minmax(180px,1fr)_auto] md:items-center">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate font-bold text-slate-900">{client.name}</h2>
-                      <button
-                        type="button"
-                        onClick={() => clientes.toggleClientStatus(client)}
-                        aria-label={`Cambiar estado del cliente ${client.name}`}
-                        title={`Cambiar a ${client.status === 'Activo' ? 'inactivo' : 'activo'}`}
-                        className={`cursor-pointer rounded-full px-2 py-1 text-[10px] font-extrabold hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-verde-oscuro focus:ring-offset-1 ${statusStyles[client.status] || 'bg-slate-100 text-slate-700'}`}
-                      >
-                        {client.status}
-                      </button>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-400">{client.id}</p>
-                  </div>
-
-                  <div className="space-y-1 text-sm text-slate-600">
-                    {client.contact && <p className="flex items-center gap-2"><FiUser className="shrink-0 text-verde-oscuro" aria-hidden="true" />{client.contact}</p>}
-                    {client.email && <p className="flex min-w-0 items-center gap-2"><FiMail className="shrink-0 text-verde-oscuro" aria-hidden="true" /><span className="truncate">{client.email}</span></p>}
-                    {!client.contact && !client.email && <p className="text-slate-400">Sin contacto registrado</p>}
-                  </div>
-
-                  <div className="space-y-1 text-sm text-slate-600">
-                    {client.phone && <p className="flex items-center gap-2"><FiPhone className="shrink-0 text-verde-oscuro" aria-hidden="true" />{client.phone}</p>}
-                    {client.address && <p className="flex min-w-0 items-center gap-2"><FiMapPin className="shrink-0 text-verde-oscuro" aria-hidden="true" /><span className="truncate">{client.address}</span></p>}
-                    {!client.phone && !client.address && <p className="text-slate-400">Sin teléfono ni dirección</p>}
-                  </div>
-
-                  <div className="flex justify-end gap-1">
-                    <button type="button" onClick={() => clientes.openView(client)} aria-label={`Ver cliente ${client.name}`} title="Ver detalle" className="rounded-lg p-2 text-slate-500 hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
-                      <FiEye aria-hidden="true" />
-                    </button>
-                    <button type="button" onClick={() => clientes.openEdit(client)} aria-label={`Editar cliente ${client.name}`} title="Editar" className="rounded-lg p-2 text-slate-500 hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
-                      <FiEdit2 aria-hidden="true" />
-                    </button>
-                    <button type="button" onClick={() => clientes.openDelete(client)} aria-label={`Eliminar cliente ${client.name}`} title="Eliminar" className="rounded-lg p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600">
-                      <FiTrash2 aria-hidden="true" />
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
         </section>
       </main>
 
@@ -197,7 +223,7 @@ export default function ClientesComponent() {
             <dd className="mt-1 text-xs text-slate-400">{draft.id}</dd>
           </div>
           <div><dt className="text-xs font-bold text-slate-400">Persona de contacto</dt><dd className="mt-1 text-slate-700">{draft.contact || 'No registrada'}</dd></div>
-          <div><dt className="text-xs font-bold text-slate-400">Estado</dt><dd className="mt-1"><span className={`rounded-full px-2 py-1 text-xs font-bold ${statusStyles[draft.status]}`}>{draft.status}</span></dd></div>
+          <div><dt className="text-xs font-bold text-slate-400">Estado</dt><dd className="mt-1"><StatusBadge status={draft.status} dot /></dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Correo electrónico</dt><dd className="mt-1 break-all text-slate-700">{draft.email || 'No registrado'}</dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Teléfono</dt><dd className="mt-1 text-slate-700">{draft.phone || 'No registrado'}</dd></div>
           <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-400">Dirección</dt><dd className="mt-1 text-slate-700">{draft.address || 'No registrada'}</dd></div>

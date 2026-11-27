@@ -122,70 +122,90 @@ export default function VentasComponent() {
               <p className="mt-1 text-sm text-slate-500">Ajusta los filtros o registra una nueva venta.</p>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
-              {ventas.filteredSales.map((sale) => {
-                const total = sale.status === 'Anulada'
-                  ? 0
-                  : Number(sale.quantity) * Number(sale.unitPrice);
-                return (
-                  <article key={sale.id} className="grid gap-4 p-5 transition-colors hover:bg-slate-50/70 md:grid-cols-[150px_minmax(220px,1.4fr)_minmax(160px,1fr)_150px_auto] md:items-center">
-                    <div>
-                      <p className="font-bold text-slate-900">{sale.id}</p>
-                      <p className="mt-1 text-xs text-slate-500">{formatDate(sale.date)}</p>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-900">{sale.client}</p>
-                      <p className="mt-1 truncate text-sm text-slate-500">{sale.service}</p>
-                    </div>
-                    <div className="text-sm">
-                      <p className="font-semibold text-slate-700">{sale.technician}</p>
-                      <p className="mt-1 text-xs text-slate-500">{sale.paymentMethod}</p>
-                    </div>
-                    <div>
-                      <p className="font-extrabold text-slate-900">{formatCurrency(total)}</p>
-                      <span className="relative mt-1 inline-flex items-center">
-                        <select
-                          aria-label={`Cambiar estado de venta ${sale.id}`}
-                          value={sale.status}
-                          onChange={(event) => ventas.changeSaleStatus(sale.id, event.target.value)}
-                          className={`appearance-none rounded-full py-1 pl-2 pr-6 text-[10px] font-extrabold focus:outline-none focus:ring-2 focus:ring-verde-oscuro disabled:cursor-not-allowed ${statusStyles[sale.status] || 'bg-slate-100 text-slate-700'}`}
-                        >
-                          {sale.status === 'Anulada' ? (
-                            <>
-                              <option value="Anulada">Anulada</option>
-                              <option value="Pendiente">Restaurar como pendiente</option>
-                            </>
-                          ) : (
-                            saleStatuses.filter((status) => status !== 'Anulada').map((status) => (
-                              <option key={status} value={status}>{status}</option>
-                            ))
-                          )}
-                        </select>
-                        <FiChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3" aria-hidden="true" />
-                      </span>
-                    </div>
-                    <div className="flex justify-end gap-1">
-                      <button type="button" onClick={() => ventas.openView(sale)} aria-label={`Ver venta ${sale.id}`} title="Ver detalle" className="rounded-lg p-2 text-slate-500 hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
-                        <FiEye aria-hidden="true" />
-                      </button>
-                      <button type="button" onClick={() => ventas.openEdit(sale)} aria-label={`Editar venta ${sale.id}`} title="Editar" className="rounded-lg p-2 text-slate-500 hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
-                        <FiEdit2 aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => ventas.requestCancelSale(sale)}
-                        disabled={sale.status === 'Anulada'}
-                        aria-label={`Eliminar venta ${sale.id}`}
-                        title={sale.status === 'Anulada' ? 'Venta anulada' : 'Eliminar venta'}
-                        className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600 disabled:cursor-not-allowed disabled:text-slate-300"
-                      >
-                        <FiTrash2 aria-hidden="true" />
-                        <span>Eliminar</span>
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[1050px] table-fixed border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
+                    <th scope="col" className="w-[12%] px-4 py-3">Factura</th>
+                    <th scope="col" className="w-[27%] px-4 py-3">Cliente / servicio</th>
+                    <th scope="col" className="w-[15%] px-4 py-3">Técnico</th>
+                    <th scope="col" className="w-[14%] px-4 py-3">Método de pago</th>
+                    <th scope="col" className="w-[12%] px-4 py-3">Total</th>
+                    <th scope="col" className="w-[12%] px-4 py-3">Estado</th>
+                    <th scope="col" className="w-[8%] px-4 py-3 text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {ventas.filteredSales.map((sale) => {
+                    const total = sale.status === 'Anulada'
+                      ? 0
+                      : Number(sale.quantity) * Number(sale.unitPrice);
+                    return (
+                      <tr key={sale.id} className="transition-colors hover:bg-verde-claro/40">
+                        <td className="px-4 py-3 align-middle">
+                          <p className="font-bold text-slate-900">{sale.id}</p>
+                          <p className="mt-1 whitespace-nowrap text-xs text-slate-500">{formatDate(sale.date)}</p>
+                        </td>
+                        <td className="px-4 py-3 align-middle">
+                          <p className="truncate font-bold text-slate-900" title={sale.client}>{sale.client}</p>
+                          <p className="mt-1 truncate text-sm text-slate-500" title={sale.service}>{sale.service}</p>
+                        </td>
+                        <td className="px-4 py-3 align-middle">
+                          <p className="truncate font-semibold text-slate-700" title={sale.technician}>{sale.technician}</p>
+                        </td>
+                        <td className="px-4 py-3 align-middle">
+                          <p className="truncate font-medium text-slate-700" title={sale.paymentMethod}>{sale.paymentMethod}</p>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 align-middle">
+                          <p className="font-extrabold text-slate-900">{formatCurrency(total)}</p>
+                        </td>
+                        <td className="px-4 py-3 align-middle">
+                          <span className="relative inline-flex items-center">
+                            <select
+                              aria-label={`Cambiar estado de venta ${sale.id}`}
+                              value={sale.status}
+                              onChange={(event) => ventas.changeSaleStatus(sale.id, event.target.value)}
+                              className={`appearance-none rounded-full py-1 pl-2 pr-6 text-[10px] font-extrabold focus:outline-none focus:ring-2 focus:ring-verde-oscuro ${statusStyles[sale.status] || 'bg-slate-100 text-slate-700'}`}
+                            >
+                              {sale.status === 'Anulada' ? (
+                                <>
+                                  <option value="Anulada">Anulada</option>
+                                  <option value="Pendiente">Restaurar como pendiente</option>
+                                </>
+                              ) : (
+                                saleStatuses.filter((status) => status !== 'Anulada').map((status) => (
+                                  <option key={status} value={status}>{status}</option>
+                                ))
+                              )}
+                            </select>
+                            <FiChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3" aria-hidden="true" />
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 align-middle">
+                          <div className="flex items-center justify-center gap-1">
+                            <button type="button" onClick={() => ventas.openView(sale)} aria-label={`Ver venta ${sale.id}`} title="Ver detalle" className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
+                              <FiEye aria-hidden="true" className="h-4 w-4" />
+                            </button>
+                            <button type="button" onClick={() => ventas.openEdit(sale)} aria-label={`Editar venta ${sale.id}`} title="Editar" className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
+                              <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => ventas.requestCancelSale(sale)}
+                              disabled={sale.status === 'Anulada'}
+                              aria-label={`Eliminar venta ${sale.id}`}
+                              title={sale.status === 'Anulada' ? 'Venta anulada' : 'Eliminar venta'}
+                              className="rounded-lg p-2 text-rose-500 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
+                            >
+                              <FiTrash2 aria-hidden="true" className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
           )}
         </section>
@@ -293,7 +313,7 @@ export default function VentasComponent() {
       <ModalEliminar
         isOpen={ventas.isCancelOpen}
         onClose={() => ventas.setIsCancelOpen(false)}
-        onConfirm={() => ventas.cancelSale(selectedId)}
+        onConfirm={() => ventas.cancelSale(ventas.selectedId)}
         title="Confirmar eliminación"
       >
         <p className="text-sm text-slate-600">
