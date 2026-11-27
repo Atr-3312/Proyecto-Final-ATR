@@ -56,7 +56,16 @@ export default function useClientes() {
       ].some((value) => String(value || '').toLowerCase().includes(term));
       return matchesSearch && (!statusFilter || client.status === statusFilter);
     })
-    .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    .sort((a, b) => {
+      const statusOrder = { Activo: 0, Inactivo: 1 };
+      const statusComparison = (statusOrder[a.status] ?? 2) - (statusOrder[b.status] ?? 2);
+
+      if (statusComparison !== 0) {
+        return statusComparison;
+      }
+
+      return a.name.localeCompare(b.name, 'es');
+    }),
   [clients, search, statusFilter]);
 
   const openCreate = () => {
