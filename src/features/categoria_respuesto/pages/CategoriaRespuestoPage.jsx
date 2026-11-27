@@ -1,11 +1,16 @@
-import React from 'react'
+import DashboardHeader from "../../dashboard/components/DashboardHeader";
+import Sidebar from "../../../shared/components/Sidebar";
+import CategoriaRespuestoComponent from "../components/CategoriaRespuestoComponent";
 
-const CategoriaRespuestoPage = () => {
+export default function CategoriaRespuestoPage() {
   return (
-    <div>
+    <div className="min-h-screen bg-slate-100 md:flex">
+      <Sidebar currentModule="Categoria_Repuestos" />
 
+      <div className="min-w-0 flex-1 bg-white">
+        <DashboardHeader />
+        <CategoriaRespuestoComponent />
+      </div>
     </div>
-  )
+  );
 }
-
-export default CategoriaRespuestoPage
