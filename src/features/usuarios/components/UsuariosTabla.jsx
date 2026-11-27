@@ -1,9 +1,43 @@
-import { FiEdit2, FiEye, FiSearch, FiTrash2 } from "react-icons/fi";
+import {
+  FiChevronDown,
+  FiEdit2,
+  FiEye,
+  FiSearch,
+  FiTrash2,
+} from "react-icons/fi";
 import {
   ESTADOS_USUARIO,
   getUserInitials,
   ROLES_USUARIO,
 } from "../services/usuariosService";
+
+function UserStatusSelect({ user, onChange }) {
+  const isActive = user.status === "Activo";
+
+  return (
+    <span className="relative inline-flex shrink-0 items-center">
+      <select
+        value={user.status}
+        onChange={(event) => onChange(user.id, event.target.value)}
+        aria-label={`Estado de ${user.name}`}
+        title={`Cambiar estado de ${user.name}`}
+        className={`min-w-[5.5rem] cursor-pointer appearance-none rounded px-2 py-0.5 pr-5 text-[10px] font-extrabold uppercase tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-verde-oscuro focus:ring-offset-1 ${
+          isActive ? "bg-green-100 text-green-800" : "bg-rose-100 text-rose-800"
+        }`}
+      >
+        {ESTADOS_USUARIO.map((status) => (
+          <option key={status} value={status}>
+            {status}
+          </option>
+        ))}
+      </select>
+      <FiChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute right-1 h-3 w-3"
+      />
+    </span>
+  );
+}
 
 export default function UsuariosTabla({
   users,
@@ -18,6 +52,7 @@ export default function UsuariosTabla({
   onStatusChange,
   filterRole,
   onRoleChange,
+  onUserStatusChange,
   onView,
   onEdit,
   onDelete,
@@ -50,16 +85,17 @@ export default function UsuariosTabla({
             type="search"
             value={searchTerm}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Buscar por nombre, correo o ID..."
+            placeholder="Buscar por nombre o correo..."
             aria-label="Buscar usuarios"
             className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-800 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
           />
         </div>
 
         <div className="flex w-full flex-wrap items-center gap-3 text-sm text-slate-600 md:w-auto md:justify-end">
-          <label htmlFor="usuarios-filtro-estado">Filtrar por:</label>
+          <span>Filtrar por:</span>
           <select
             id="usuarios-filtro-estado"
+            aria-label="Filtrar por estado"
             value={filterStatus}
             onChange={(event) => onStatusChange(event.target.value)}
             className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
@@ -73,6 +109,7 @@ export default function UsuariosTabla({
           </select>
           <select
             id="usuarios-filtro-rol"
+            aria-label="Filtrar por rol"
             value={filterRole}
             onChange={(event) => onRoleChange(event.target.value)}
             className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
@@ -93,9 +130,6 @@ export default function UsuariosTabla({
             <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
               <th scope="col" className="px-4 py-3">
                 Usuario
-              </th>
-              <th scope="col" className="px-4 py-3">
-                ID
               </th>
               <th scope="col" className="px-4 py-3">
                 Rol
@@ -119,7 +153,7 @@ export default function UsuariosTabla({
                     <div className="flex items-center gap-3">
                       <span
                         aria-hidden="true"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-verde-claro text-xs font-bold text-verde-oscuro"
+                        className="flex h-9 w-9 shrink-0 cursor-default select-none items-center justify-center rounded-xl bg-verde-claro text-xs font-bold text-verde-oscuro"
                       >
                         {getUserInitials(user.name)}
                       </span>
@@ -133,31 +167,16 @@ export default function UsuariosTabla({
                       </span>
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3.5 font-mono text-slate-500">
-                    {user.identifier}
-                  </td>
                   <td className="whitespace-nowrap px-4 py-3.5">
                     <span className="inline-flex rounded-lg border border-verde-oscuro/10 bg-verde-claro px-3 py-1 text-xs font-medium text-verde-oscuro">
                       {user.role}
                     </span>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3.5">
-                    <span
-                      className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
-                        user.status === "Activo"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-slate-100 text-slate-500"
-                      }`}
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          user.status === "Activo"
-                            ? "bg-green-700"
-                            : "bg-slate-400"
-                        }`}
-                      />
-                      {user.status}
-                    </span>
+                    <UserStatusSelect
+                      user={user}
+                      onChange={onUserStatusChange}
+                    />
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-center justify-center gap-2">
@@ -192,7 +211,7 @@ export default function UsuariosTabla({
             ) : (
               <tr>
                 <td
-                  colSpan={5}
+                  colSpan={4}
                   className="px-4 py-8 text-center text-sm text-slate-500"
                 >
                   No se encontraron usuarios que coincidan con los filtros.

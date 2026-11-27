@@ -1,11 +1,13 @@
-import React from 'react'
+import Sidebar from '../../../shared/components/Sidebar';
+import ClientesComponent from '../components/ClientesComponent';
 
-const ClientesPage = () => {
+export default function ClientesPage() {
   return (
-    <div>
-      
+    <div className="min-h-screen bg-slate-100 md:flex">
+      <Sidebar currentModule="clientes" />
+      <div className="min-w-0 flex-1 bg-white">
+        <ClientesComponent />
+      </div>
     </div>
-  )
+  );
 }
-
-export default ClientesPage

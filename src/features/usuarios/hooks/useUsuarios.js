@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import {
+  ESTADOS_USUARIO,
   getInitialUsers,
-  getNextUserIdentifier,
-  getUserIdentifierForRole,
+  getNextUserId,
+  ROLES_USUARIO,
 } from "../services/usuariosService";
 
 const USERS_PER_PAGE = 10;
@@ -10,9 +11,8 @@ const USERS_PER_PAGE = 10;
 const createEmptyForm = () => ({
   name: "",
   email: "",
-  identifier: "",
   role: "Técnico",
-  status: "Activo",
+  temporaryPassword: "",
 });
 
 export default function useUsuarios() {
@@ -30,8 +30,8 @@ export default function useUsuarios() {
     const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
 
     return users.filter((user) => {
-      const matchesSearch = [user.name, user.email, user.identifier].some(
-        (value) => value.toLocaleLowerCase().includes(normalizedSearch),
+      const matchesSearch = [user.name, user.email].some((value) =>
+        value.toLocaleLowerCase().includes(normalizedSearch),
       );
       const matchesStatus =
         filterStatus === "Todos" || user.status === filterStatus;
@@ -76,9 +76,7 @@ export default function useUsuarios() {
   };
 
   const openCreate = () => {
-    const newForm = createEmptyForm();
-    newForm.identifier = getNextUserIdentifier(newForm.role, users);
-    setFormData(newForm);
+    setFormData(createEmptyForm());
     setSelectedUser(null);
     setModalMode("create");
   };
@@ -93,9 +91,8 @@ export default function useUsuarios() {
     setFormData({
       name: user.name,
       email: user.email,
-      identifier: user.identifier,
       role: user.role,
-      status: user.status,
+      temporaryPassword: "",
     });
     setModalMode("edit");
   };
@@ -106,41 +103,47 @@ export default function useUsuarios() {
   };
 
   const updateFormRole = (role) => {
-    setFormData((currentForm) => ({
-      ...currentForm,
-      role,
-      identifier:
-        modalMode === "edit"
-          ? getUserIdentifierForRole(role, currentForm.identifier)
-          : getNextUserIdentifier(role, users),
-    }));
+    setFormData((currentForm) => ({ ...currentForm, role }));
   };
 
   const saveUser = (event) => {
     event.preventDefault();
-    const normalizedUser = {
-      ...formData,
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      identifier: formData.identifier.trim(),
-    };
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const temporaryPassword = (formData.temporaryPassword ?? "").trim();
+    const isCreate = modalMode === "create";
+    const currentUser = selectedUser
+      ? users.find((user) => user.id === selectedUser.id)
+      : null;
+    // El estado se administra desde la tabla; al editar se conserva el actual.
+    const status = isCreate ? "Activo" : currentUser?.status;
 
     if (
-      !normalizedUser.name ||
-      !normalizedUser.email ||
-      !normalizedUser.identifier
+      !name ||
+      !email ||
+      !ROLES_USUARIO.includes(formData.role) ||
+      !ESTADOS_USUARIO.includes(status) ||
+      (isCreate && temporaryPassword.length < 8)
     ) {
       return;
     }
 
-    if (modalMode === "create") {
+    const normalizedUser = {
+      name,
+      email,
+      role: formData.role,
+      status,
+    };
+
+    if (isCreate) {
       const newUser = {
-        id: Date.now(),
+        id: getNextUserId(users),
         ...normalizedUser,
+        temporaryPassword,
       };
       setUsers((currentUsers) => [newUser, ...currentUsers]);
       setRequestedPage(1);
-      setNotification(`Usuario ${newUser.name} registrado correctamente.`);
+      setNotification(`Usuario ${newUser.name} registrado.`);
     } else if (modalMode === "edit" && selectedUser) {
       setUsers((currentUsers) =>
         currentUsers.map((user) =>
@@ -151,6 +154,22 @@ export default function useUsuarios() {
     }
 
     closeModal();
+  };
+
+  const changeUserStatus = (userId, status) => {
+    if (!ESTADOS_USUARIO.includes(status)) return;
+
+    const targetUser = users.find((user) => user.id === userId);
+    if (!targetUser || targetUser.status === status) return;
+
+    setUsers((currentUsers) =>
+      currentUsers.map((user) =>
+        user.id === userId ? { ...user, status } : user,
+      ),
+    );
+    setNotification(
+      `Estado de ${targetUser.name} actualizado a ${status.toLowerCase()}.`,
+    );
   };
 
   const deleteUser = () => {
@@ -191,5 +210,6 @@ export default function useUsuarios() {
     closeModal,
     saveUser,
     deleteUser,
+    changeUserStatus,
   };
 }
