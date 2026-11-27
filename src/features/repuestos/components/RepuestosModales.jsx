@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   ModalEliminar,
   ModalFormulario,
@@ -29,6 +30,16 @@ export default function RepuestosModales({
   onDelete,
 }) {
   const isFormOpen = modalMode === "create" || modalMode === "edit";
+  const descriptionRef = useRef(null);
+
+  useEffect(() => {
+    const textarea = descriptionRef.current;
+
+    if (!textarea) return;
+
+    textarea.style.height = "auto";
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }, [formData.description, modalMode]);
 
   return (
     <>
@@ -77,12 +88,13 @@ export default function RepuestosModales({
         </FormField>
         <FormField id="repuesto-descripcion" label="Descripción">
           <textarea
+            ref={descriptionRef}
             id="repuesto-descripcion"
             rows={3}
             value={formData.description}
             onChange={(event) => setFormData({ ...formData, description: event.target.value })}
             placeholder="Detalles técnicos del repuesto..."
-            className={`${inputClassName} resize-y`}
+            className={`${inputClassName} min-h-[7rem] resize-none overflow-hidden`}
           />
         </FormField>
         <FormField id="repuesto-imagen" label="URL de la imagen (opcional)">
