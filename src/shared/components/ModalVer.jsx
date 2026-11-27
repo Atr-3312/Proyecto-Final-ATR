@@ -37,7 +37,8 @@ export default function ModalVer({
   footerClassName,
   footer,
 }) {
-  const hasDetails = details.length > 0;
+  const detailItems = Array.isArray(details) ? details : [];
+  const hasDetails = detailItems.length > 0;
   return (
     <Modal
       isOpen={isOpen}
@@ -60,7 +61,7 @@ export default function ModalVer({
       {hasDetails ? (
         <div className="space-y-3 text-sm text-slate-700">
           <dl className="grid gap-2 sm:grid-cols-2">
-            {details.map(
+            {detailItems.map(
               (
                 {
                   label,
