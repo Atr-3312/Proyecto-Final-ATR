@@ -113,39 +113,53 @@ export default function RepuestosModales({
         isOpen={modalMode === "view" && Boolean(selectedRepuesto)}
         onClose={onClose}
         title="Detalles del repuesto"
-      >
-        {selectedRepuesto && (
-          <div className="space-y-4 text-sm text-slate-700">
-            {selectedRepuesto.image && (
-              <img
-                src={selectedRepuesto.image}
-                alt={selectedRepuesto.name}
-                className="h-36 w-full rounded-xl border border-slate-100 bg-slate-50 object-contain p-2"
-              />
-            )}
-            <dl className="space-y-3">
-              <div>
-                <dt className="inline font-semibold">Nombre: </dt>
-                <dd className="inline">{selectedRepuesto.name}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold">Referencia: </dt>
-                <dd className="inline font-mono">{selectedRepuesto.ref}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold">Categoría: </dt>
-                <dd className="inline">{selectedRepuesto.category}</dd>
-              </div>
-              <div>
-                <dt className="inline font-semibold">Descripción: </dt>
-                <dd className="inline">
-                  {selectedRepuesto.description || "Sin descripción adicional."}
-                </dd>
-              </div>
-            </dl>
-          </div>
-        )}
-      </ModalVer>
+        details={
+          selectedRepuesto
+            ? [
+                {
+                  label: "Nombre",
+                  value: selectedRepuesto.name,
+                  valueClassName: "font-semibold",
+                },
+                {
+                  label: "Referencia",
+                  value: selectedRepuesto.ref,
+                  valueClassName: "font-mono",
+                },
+                {
+                  label: "Categoría",
+                  value: (
+                    <span className="inline-flex rounded-full border border-verde-oscuro/10 bg-verde-claro px-2.5 py-1 text-xs font-semibold text-verde-oscuro">
+                      {selectedRepuesto.category}
+                    </span>
+                  ),
+                },
+                {
+                  label: "Descripción",
+                  value:
+                    selectedRepuesto.description || "Sin descripción adicional.",
+                  fullWidth: true,
+                  title: selectedRepuesto.description,
+                },
+                ...(selectedRepuesto.image
+                  ? [
+                      {
+                        label: "Imagen",
+                        value: (
+                          <img
+                            src={selectedRepuesto.image}
+                            alt={selectedRepuesto.name}
+                            className="h-36 w-full rounded-xl border border-slate-100 bg-white object-contain p-2"
+                          />
+                        ),
+                        fullWidth: true,
+                      },
+                    ]
+                  : []),
+              ]
+            : []
+        }
+      />
 
       <ModalEliminar
         isOpen={modalMode === "delete" && Boolean(selectedRepuesto)}
