@@ -54,7 +54,7 @@ export default function FailureHeatmapChart({ data, summary }) {
       </div>
 
       <div className="my-5 border-t border-slate-200" />
-      <h3 className="mb-4 text-xs font-bold uppercase tracking-wide text-slate-500">Tipos de fallas frecuentes</h3>
+      <h3 className="mb-4 text-xs font-bold tracking-wide text-slate-500">Tipos de fallas frecuentes</h3>
       <ul className="space-y-3">
         {summary.map((item) => (
           <li key={item.category} className="grid grid-cols-[84px_minmax(0,1fr)_36px] items-center gap-3 text-xs">

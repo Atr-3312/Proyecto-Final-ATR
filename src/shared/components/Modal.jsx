@@ -12,7 +12,7 @@ const MAX_WIDTHS = {
 };
 
 const BASE_CLASS_NAME =
-  'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain rounded-2xl border-0 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+  'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overscroll-contain rounded-2xl border-0 bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 export default function Modal({
   isOpen,
@@ -22,15 +22,20 @@ export default function Modal({
   children,
   footer,
   size = '2xl',
-  headerClassName = 'sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5',
+  noScroll = false,
+  contentClassName = '',
+  headerClassName = 'sticky top-0 z-10 shrink-0 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5',
   titleClassName = 'text-lg font-bold text-verde-oscuro',
   bodyClassName = 'px-4 py-4 sm:px-6 sm:py-5',
-  footerClassName = 'sticky bottom-0 z-10 flex justify-end gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-4',
+  footerClassName = 'sticky bottom-0 z-10 flex shrink-0 justify-end gap-3 border-t border-slate-200 bg-white px-4 py-3 sm:px-6 sm:py-4',
   className = '',
 }) {
   const dialogRef = useRef(null);
   const titleId = useId();
   const widthClassName = MAX_WIDTHS[size] ?? MAX_WIDTHS['2xl'];
+  const scrollClassName = noScroll
+    ? 'flex flex-col overflow-hidden'
+    : 'overflow-y-auto';
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -67,7 +72,7 @@ export default function Modal({
       onClose={() => {
         if (isOpen) onClose();
       }}
-      className={`${BASE_CLASS_NAME} ${widthClassName} ${className}`}
+      className={`${BASE_CLASS_NAME} ${widthClassName} ${scrollClassName} ${className}`.trim()}
     >
       <header className={headerClassName}>
         <h2 id={titleId} className={titleClassName}>
@@ -78,7 +83,13 @@ export default function Modal({
         )}
       </header>
 
-      <div className={bodyClassName}>{children}</div>
+      <div
+        className={`${
+          noScroll ? 'min-h-0 overflow-hidden' : ''
+        } ${bodyClassName} ${contentClassName}`.trim()}
+      >
+        {children}
+      </div>
 
       {footer && <footer className={footerClassName}>{footer}</footer>}
     </dialog>

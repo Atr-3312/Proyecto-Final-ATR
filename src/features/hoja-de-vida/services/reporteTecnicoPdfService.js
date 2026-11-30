@@ -1,4 +1,11 @@
-import { SECCIONES_COMPRESOR, SECCION_EVAPORADOR } from './hojaDeVidaService';
+import {
+  SECCIONES_COMPRESOR,
+  SECCION_CONDENSADOR,
+  SECCION_ELECTRICO,
+  SECCION_EVAPORADOR,
+  SECCION_TABLERO,
+  SECCION_VALVULA,
+} from './hojaDeVidaService';
 
 // Paleta usada en los documentos PDF (coincide con la identidad visual del módulo).
 const VERDE = [31, 74, 42];
@@ -41,6 +48,9 @@ export async function generarReporteTecnicoPdf({
   reporte,
   compresores = [],
   evaporadores = [],
+  condensadores = [],
+  valvulas = [],
+  tableros = [],
   equipo = null,
 }) {
   const { jsPDF } = await import('jspdf');
@@ -62,7 +72,7 @@ export async function generarReporteTecnicoPdf({
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(8);
     pdf.setTextColor(255, 255, 255);
-    pdf.text('ATR · HOJA DE VIDA DE EQUIPOS', margin, 8);
+    pdf.text('ATR · Hoja de vida de equipos', margin, 8);
     pdf.setFont('helvetica', 'normal');
     pdf.text(`Reporte técnico #${reporte.id}`, pageWidth - margin, 8, { align: 'right' });
   }
@@ -94,7 +104,7 @@ export async function generarReporteTecnicoPdf({
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(9.5);
     pdf.setTextColor(...VERDE);
-    pdf.text(String(texto).toUpperCase(), margin + 2, y);
+    pdf.text(String(texto), margin + 2, y);
     y += 8;
   }
 
@@ -138,7 +148,7 @@ export async function generarReporteTecnicoPdf({
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(6.5);
       pdf.setTextColor(...SLATE_500);
-      pdf.text(String(etiqueta).toUpperCase(), x, y);
+      pdf.text(String(etiqueta), x, y);
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(8.8);
       pdf.setTextColor(...SLATE_900);
@@ -149,12 +159,14 @@ export async function generarReporteTecnicoPdf({
   });
 
   if (equipo?.especificaciones) {
-    const { marca, modelo, numeroSerie, tipoGas, capacidad, voltaje } = equipo.especificaciones;
+    const { marca, modelo, tipoEquipo, numeroSerie, tipoGas, capacidad, voltaje } =
+      equipo.especificaciones;
     subtitulo('Especificaciones del equipo');
     parrafo(
       [
         marca && `Marca: ${marca}`,
         modelo && `Modelo: ${modelo}`,
+        tipoEquipo && `Tipo: ${tipoEquipo}`,
         numeroSerie && `Serie: ${numeroSerie}`,
         capacidad && `Capacidad: ${capacidad}`,
         tipoGas && `Gas: ${tipoGas}`,
@@ -169,7 +181,7 @@ export async function generarReporteTecnicoPdf({
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(6.5);
     pdf.setTextColor(...SLATE_500);
-    pdf.text('UBICACIÓN', margin, y);
+    pdf.text('Ubicación', margin, y);
     y += 3.5;
     parrafo(equipo.asignacion.ubicacion);
   }
@@ -178,7 +190,7 @@ export async function generarReporteTecnicoPdf({
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(6.5);
     pdf.setTextColor(...SLATE_500);
-    pdf.text('OBSERVACIONES DE LA AGENDA', margin, y);
+    pdf.text('Observaciones de la agenda', margin, y);
     y += 3.5;
     parrafo(agenda.observaciones);
   }
@@ -203,19 +215,61 @@ export async function generarReporteTecnicoPdf({
       .map(Number),
   );
 
+  const condensadoresIntervenidos = new Set(
+    [
+      agenda.condensadorId,
+      ...(agenda.condensadoresIds ?? []),
+      ...((reporte.medicionesCondensadores ?? []).map(
+        (medicion) => medicion.condensadorId,
+      )),
+    ]
+      .filter((id) => id !== null && id !== undefined)
+      .map(Number),
+  );
+
+  const valvulasIntervenidas = new Set(
+    [
+      agenda.valvulaId,
+      ...(agenda.valvulasIds ?? []),
+      ...((reporte.medicionesValvulas ?? []).map((medicion) => medicion.valvulaId)),
+    ]
+      .filter((id) => id !== null && id !== undefined)
+      .map(Number),
+  );
+
+  const tablerosIntervenidos = new Set(
+    [
+      agenda.tableroId,
+      ...(agenda.tablerosIds ?? []),
+      ...((reporte.medicionesTableros ?? []).map((medicion) => medicion.tableroId)),
+    ]
+      .filter((id) => id !== null && id !== undefined)
+      .map(Number),
+  );
+
   function dibujarTablaComponentes(titulo, items, intervenidos) {
     const visibles = (items ?? []).filter(Boolean);
     if (visibles.length === 0) return;
 
     tituloSeccion(`${titulo} (${visibles.length})`);
-    const columnas = [
-      { label: '#', width: 10 },
-      { label: 'Marca / modelo', width: 60 },
-      { label: 'N.º de serie', width: 40 },
-      { label: 'Capacidad', width: 26 },
-      { label: 'Gas', width: 24 },
-      { label: 'Intervenido', width: 22 },
-    ];
+    const esTablero = titulo === 'Tableros';
+    const columnas = esTablero
+      ? [
+          { label: '#', width: 10 },
+          { label: 'Nombre', width: 50 },
+          { label: 'Tipo', width: 28 },
+          { label: 'Ubicación', width: 55 },
+          { label: 'Estado', width: 20 },
+          { label: 'Intervenido', width: 19 },
+        ]
+      : [
+          { label: '#', width: 10 },
+          { label: 'Marca / modelo', width: 60 },
+          { label: 'N.º de serie', width: 40 },
+          { label: 'Capacidad', width: 26 },
+          { label: 'Gas', width: 24 },
+          { label: 'Intervenido', width: 22 },
+        ];
 
     function dibujarEncabezado() {
       pdf.setFillColor(...VERDE_CLARO);
@@ -236,14 +290,23 @@ export async function generarReporteTecnicoPdf({
     dibujarEncabezado();
 
     visibles.forEach((item) => {
-      const valores = [
-        String(item.id ?? ''),
-        `${item.marca ?? ''} ${item.modelo ?? ''}`.trim() || '—',
-        item.numeroSerie || '—',
-        item.capacidad || '—',
-        item.tipoGas || '—',
-        intervenidos.has(Number(item.id)) ? 'Sí' : 'No',
-      ];
+      const valores = esTablero
+        ? [
+            String(item.id ?? ''),
+            item.nombre || '—',
+            item.tipo || '—',
+            item.ubicacion || '—',
+            item.estado || '—',
+            intervenidos.has(Number(item.id)) ? 'Sí' : 'No',
+          ]
+        : [
+            String(item.id ?? ''),
+            `${item.marca ?? ''} ${item.modelo ?? ''}`.trim() || '—',
+            item.numeroSerie || '—',
+            item.capacidad || '—',
+            item.tipoGas || '—',
+            intervenidos.has(Number(item.id)) ? 'Sí' : 'No',
+          ];
       pdf.setFont('helvetica', 'normal');
       pdf.setFontSize(7.2);
 
@@ -280,6 +343,9 @@ export async function generarReporteTecnicoPdf({
 
   dibujarTablaComponentes('Compresores', compresores, compresoresIntervenidos);
   dibujarTablaComponentes('Evaporadores', evaporadores, evaporadoresIntervenidos);
+  dibujarTablaComponentes('Condensadores', condensadores, condensadoresIntervenidos);
+  dibujarTablaComponentes('Válvulas', valvulas, valvulasIntervenidas);
+  dibujarTablaComponentes('Tableros', tableros, tablerosIntervenidos);
 
   const medicionesCompresor =
     Array.isArray(reporte.mediciones) && reporte.mediciones.length > 0
@@ -307,6 +373,59 @@ export async function generarReporteTecnicoPdf({
               evaporadorId: agenda.evaporadorId,
               evaporador: agenda.evaporador,
               datos: reporte.evaporador,
+            },
+          ]
+        : [];
+
+  const medicionesCondensador =
+    Array.isArray(reporte.medicionesCondensadores) &&
+    reporte.medicionesCondensadores.length > 0
+      ? reporte.medicionesCondensadores
+      : tieneDatos(reporte.condensador)
+        ? [
+            {
+              condensadorId: agenda.condensadorId,
+              condensador: agenda.condensador,
+              datos: reporte.condensador,
+            },
+          ]
+        : [];
+
+  const medicionesValvula =
+    Array.isArray(reporte.medicionesValvulas) && reporte.medicionesValvulas.length > 0
+      ? reporte.medicionesValvulas
+      : tieneDatos(reporte.valvula)
+        ? [
+            {
+              valvulaId: agenda.valvulaId,
+              valvula: agenda.valvula,
+              datos: reporte.valvula,
+            },
+          ]
+        : [];
+
+  const medicionesTablero =
+    Array.isArray(reporte.medicionesTableros) && reporte.medicionesTableros.length > 0
+      ? reporte.medicionesTableros
+      : tieneDatos(reporte.tablero)
+        ? [
+            {
+              tableroId: agenda.tableroId,
+              tablero: agenda.tablero,
+              datos: reporte.tablero,
+            },
+          ]
+        : [];
+
+  const medicionesElectricas =
+    Array.isArray(reporte.medicionesElectricas) && reporte.medicionesElectricas.length > 0
+      ? reporte.medicionesElectricas
+      : tieneDatos(reporte.electrico)
+        ? [
+            {
+              tipoElemento: 'compresor',
+              elementoId: agenda.compresorId,
+              ...reporte.electrico,
             },
           ]
         : [];
@@ -370,6 +489,49 @@ export async function generarReporteTecnicoPdf({
         `Evaporador ${identificador}${medicion.evaporador ? ` · ${medicion.evaporador}` : ''}`,
       );
       dibujarMedicion('Chequeos del evaporador', SECCION_EVAPORADOR, medicion.datos);
+    });
+  }
+
+  if (medicionesCondensador.length > 0) {
+    tituloSeccion('Mediciones por condensador');
+    medicionesCondensador.forEach((medicion, indice) => {
+      const identificador = medicion.condensadorId ?? indice + 1;
+      subtitulo(
+        `Condensador ${identificador}${medicion.condensador ? ` · ${medicion.condensador}` : ''}`,
+      );
+      dibujarMedicion('Chequeos del condensador', SECCION_CONDENSADOR, medicion.datos);
+    });
+  }
+
+  if (medicionesValvula.length > 0) {
+    tituloSeccion('Mediciones por válvula');
+    medicionesValvula.forEach((medicion, indice) => {
+      const identificador = medicion.valvulaId ?? indice + 1;
+      subtitulo(
+        `Válvula ${identificador}${medicion.valvula ? ` · ${medicion.valvula}` : ''}`,
+      );
+      dibujarMedicion('Chequeos de la válvula', SECCION_VALVULA, medicion.datos);
+    });
+  }
+
+  if (medicionesTablero.length > 0) {
+    tituloSeccion('Revisiones por tablero');
+    medicionesTablero.forEach((medicion, indice) => {
+      const identificador = medicion.tableroId ?? indice + 1;
+      subtitulo(
+        `Tablero ${identificador}${medicion.tablero ? ` · ${medicion.tablero}` : ''}`,
+      );
+      dibujarMedicion('Revisión del tablero', SECCION_TABLERO, medicion.datos);
+    });
+  }
+
+  if (medicionesElectricas.length > 0) {
+    tituloSeccion('Mediciones eléctricas');
+    medicionesElectricas.forEach((medicion) => {
+      subtitulo(
+        `${medicion.tipoElemento ?? 'Elemento'} ${medicion.elementoId ?? ''}`.trim(),
+      );
+      dibujarMedicion('Valores eléctricos', SECCION_ELECTRICO, medicion);
     });
   }
 

@@ -4,15 +4,18 @@ import {
   FiBriefcase,
   FiClock,
   FiCode,
+  FiLayers,
   FiMapPin,
   FiUser,
 } from "react-icons/fi";
 import { CampoDato, ProgressBar, StatusBadge, Tarjeta } from "@/shared/components";
 import TabsPartesComponent from "./TabsPartesComponent";
 import CampoSeleccion from "./form/CampoSeleccion";
+import EstadoEquipoSelect from "./EstadoEquipoSelect";
 
 const PARTES = [
   { key: "especificaciones", label: "Especificaciones", icon: FiCode },
+  { key: "componentes", label: "Componentes", icon: FiLayers },
   { key: "historial", label: "Historial", icon: FiClock },
   { key: "asignacion", label: "Asignación", icon: FiBriefcase },
   { key: "salud", label: "Salud", icon: FiActivity },
@@ -24,6 +27,8 @@ export default function EquipoDetalleComponent({
   reportes,
   onVerReporte,
   onVerHistorial,
+  onCambiarEstado,
+  estados,
 }) {
   const [indice, setIndice] = useState(0);
 
@@ -38,7 +43,12 @@ export default function EquipoDetalleComponent({
     <div className="space-y-4">
       <header className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <StatusBadge status={record.estado} dot />
+          <EstadoEquipoSelect
+            value={record.estado}
+            onChange={onCambiarEstado}
+            estados={estados}
+            ariaLabel={`Cambiar estado de ${record.nombre}`}
+          />
           <p className="text-xs font-semibold text-slate-500">ID: {record.id}</p>
         </div>
 
@@ -66,9 +76,16 @@ export default function EquipoDetalleComponent({
         {parte.key === "especificaciones" && (
           <ContenidoEspecificaciones
             especificaciones={especificaciones}
+            notasTecnicas={record.notasTecnicas}
+          />
+        )}
+        {parte.key === "componentes" && (
+          <ContenidoComponentes
             compresores={record.compresores}
             evaporadores={record.evaporadores}
-            notasTecnicas={record.notasTecnicas}
+            condensadores={record.condensadores}
+            valvulas={record.valvulas}
+            tableros={record.tableros}
           />
         )}
         {parte.key === "historial" && (
@@ -85,20 +102,13 @@ export default function EquipoDetalleComponent({
   );
 }
 
-function ContenidoEspecificaciones({
-  especificaciones,
-  compresores = [],
-  evaporadores = [],
-  notasTecnicas,
-}) {
-  const listaCompresores =
-    compresores.length > 0 ? compresores : [{ id: 1, ...especificaciones }];
-
+function ContenidoEspecificaciones({ especificaciones, notasTecnicas }) {
   return (
     <Tarjeta>
       <div className="grid gap-5 sm:grid-cols-3">
         <CampoDato label="Marca">{especificaciones.marca}</CampoDato>
         <CampoDato label="Modelo">{especificaciones.modelo}</CampoDato>
+        <CampoDato label="Tipo de equipo">{especificaciones.tipoEquipo || "—"}</CampoDato>
         <CampoDato label="Número de serie">{especificaciones.numeroSerie}</CampoDato>
         <CampoDato label="Tipo de gas">{especificaciones.tipoGas}</CampoDato>
         <CampoDato label="Capacidad">{especificaciones.capacidad}</CampoDato>
@@ -106,92 +116,175 @@ function ContenidoEspecificaciones({
       </div>
 
       <div className="mt-5 border-t border-slate-200 pt-4">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <p className="text-[10px] font-bold tracking-wider text-slate-400">
           Notas técnicas
         </p>
         <p className="mt-2 rounded-xl bg-verde-claro/60 p-4 text-sm leading-relaxed text-slate-700">
           {notasTecnicas}
         </p>
       </div>
-
-      <ListaComponentesEquipo
-        titulo="Compresores"
-        singular="Compresor"
-        componentes={listaCompresores}
-      />
-
-      <ListaComponentesEquipo
-        titulo="Evaporadores"
-        singular="Evaporador"
-        componentes={evaporadores}
-      />
     </Tarjeta>
   );
 }
 
-// Lista de compresores / evaporadores con selector cuando hay más de uno.
-function ListaComponentesEquipo({ titulo, singular, componentes }) {
-  const [activoId, setActivoId] = useState(componentes[0]?.id ?? null);
+const FAMILIAS_COMPONENTES = [
+  { key: "compresores", label: "Compresores", singular: "Compresor" },
+  { key: "evaporadores", label: "Evaporadores", singular: "Evaporador" },
+  { key: "condensadores", label: "Condensadores", singular: "Condensador" },
+  { key: "valvulas", label: "Válvulas", singular: "Válvula" },
+  { key: "tableros", label: "Tableros", singular: "Tablero" },
+];
+
+// Pestaña independiente de componentes: un tipo y un elemento a la vez
+// para que la ficha quepa completa dentro del modal, sin scroll interno.
+function ContenidoComponentes({
+  compresores = [],
+  evaporadores = [],
+  condensadores = [],
+  valvulas = [],
+  tableros = [],
+}) {
+  const familias = [
+    { ...FAMILIAS_COMPONENTES[0], componentes: compresores },
+    { ...FAMILIAS_COMPONENTES[1], componentes: evaporadores },
+    { ...FAMILIAS_COMPONENTES[2], componentes: condensadores },
+    { ...FAMILIAS_COMPONENTES[3], componentes: valvulas },
+    { ...FAMILIAS_COMPONENTES[4], componentes: tableros },
+  ];
+
+  const [familiaKey, setFamiliaKey] = useState(familias[0].key);
+  const familia = familias.find((item) => item.key === familiaKey) ?? familias[0];
+  const [activoId, setActivoId] = useState(familia.componentes[0]?.id ?? null);
   const seleccionado =
-    componentes.find((componente) => componente.id === activoId) ?? componentes[0] ?? null;
+    familia.componentes.find(
+      (componente) => String(componente.id) === String(activoId),
+    ) ??
+    familia.componentes[0] ??
+    null;
+
+  const cambiarFamilia = (key) => {
+    const nueva = familias.find((item) => item.key === key) ?? familias[0];
+    setFamiliaKey(nueva.key);
+    setActivoId(nueva.componentes[0]?.id ?? null);
+  };
 
   return (
-    <div className="mt-5 border-t border-slate-200 pt-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          {titulo}
-        </p>
-        <span className="rounded-full bg-verde-claro px-2 py-0.5 text-[10px] font-bold text-verde-oscuro">
-          {componentes.length}
-        </span>
+    <Tarjeta>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <CampoSeleccion
+          id="familia-componente-ficha"
+          label="Tipo de componente"
+          value={familia.key}
+          onChange={cambiarFamilia}
+          opciones={familias.map(({ key, label, componentes }) => ({
+            value: key,
+            label: `${label} (${componentes.length})`,
+          }))}
+          placeholder="Selecciona un tipo"
+        />
+
+        <CampoSeleccion
+          id={`componente-${familia.key}-ficha`}
+          label={`${familia.singular} a ver`}
+          value={seleccionado ? String(seleccionado.id) : ""}
+          onChange={(valor) => setActivoId(valor)}
+          opciones={familia.componentes.map((componente) => ({
+            value: String(componente.id),
+            label:
+              familia.key === "tableros"
+                ? `Tablero ${componente.id} · ${componente.nombre || "Sin nombre"}`
+                : `${familia.singular} ${componente.id} · ${
+                    [componente.marca, componente.modelo].filter(Boolean).join(" ") ||
+                    "Sin marca/modelo"
+                  }`,
+          }))}
+          placeholder={`Sin ${familia.label.toLowerCase()} registrados`}
+        />
       </div>
 
-      <div className="mt-3 space-y-2">
-        {componentes.length > 1 && (
-          <CampoSeleccion
-            id={`${singular.toLowerCase()}-ficha`}
-            label={`${singular} a ver`}
-            value={seleccionado ? String(seleccionado.id) : ""}
-            onChange={(valor) => setActivoId(Number(valor))}
-            opciones={componentes.map((componente) => ({
-              value: String(componente.id),
-              label: `${singular} ${componente.id} · ${componente.marca} ${componente.modelo}`,
-            }))}
-          />
-        )}
-
+      <div className="mt-4">
         {seleccionado ? (
-          <div className="rounded-xl border border-slate-200 p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-bold text-slate-800">
-                {singular} {seleccionado.id} · {seleccionado.marca} {seleccionado.modelo}
-              </p>
-              <span className="text-[11px] font-semibold text-slate-500">
-                {seleccionado.capacidad || "Sin capacidad"}
-              </span>
-            </div>
-
-            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500">
-              <span>
-                Serie:{" "}
-                <strong className="font-semibold text-slate-700">
-                  {seleccionado.numeroSerie || "—"}
-                </strong>
-              </span>
-              <span>
-                Gas:{" "}
-                <strong className="font-semibold text-slate-700">
-                  {seleccionado.tipoGas || "—"}
-                </strong>
-              </span>
-            </div>
-          </div>
+          <DetalleComponente familia={familia} componente={seleccionado} />
         ) : (
-          <p className="rounded-xl border border-dashed border-slate-200 p-3 text-xs text-slate-500">
-            Sin {titulo.toLowerCase()} registrados.
+          <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+            Sin {familia.label.toLowerCase()} registrados para este equipo.
           </p>
         )}
       </div>
+    </Tarjeta>
+  );
+}
+
+function DetalleComponente({ familia, componente }) {
+  const esTablero = familia.key === "tableros";
+  const titulo = esTablero
+    ? componente.nombre || `Tablero ${componente.id}`
+    : `${familia.singular} ${componente.id}`;
+  const subtitulo = esTablero
+    ? [componente.tipo, componente.ubicacion].filter(Boolean).join(" · ") ||
+      "Sin tipo ni ubicación"
+    : [componente.marca, componente.modelo].filter(Boolean).join(" ") ||
+      "Sin marca ni modelo";
+
+  return (
+    <div className="rounded-xl border border-slate-200 p-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold text-slate-900">{titulo}</p>
+          <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-500">
+            {subtitulo}
+          </p>
+        </div>
+        <span className="shrink-0 rounded-full bg-verde-claro px-2 py-0.5 text-[10px] font-bold text-verde-oscuro">
+          {esTablero
+            ? componente.estado || "Sin estado"
+            : componente.capacidad || "Sin capacidad"}
+        </span>
+      </div>
+
+      {esTablero ? (
+        <>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <CampoDato label="Tipo">{componente.tipo || "—"}</CampoDato>
+            <CampoDato label="Ubicación">{componente.ubicacion || "—"}</CampoDato>
+            <CampoDato label="Estado">{componente.estado || "—"}</CampoDato>
+            <CampoDato label="Fecha de registro" className="sm:col-span-3">
+              {componente.fechaRegistro || "—"}
+            </CampoDato>
+          </div>
+
+          {componente.observaciones && (
+            <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
+              {componente.observaciones}
+            </p>
+          )}
+        </>
+      ) : (
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <CampoDato label="Marca">{componente.marca || "—"}</CampoDato>
+          <CampoDato label="Modelo">{componente.modelo || "—"}</CampoDato>
+          <CampoDato label="N.º de serie">{componente.numeroSerie || "—"}</CampoDato>
+          <CampoDato label="Tipo de gas">{componente.tipoGas || "—"}</CampoDato>
+          <CampoDato label="Capacidad">{componente.capacidad || "—"}</CampoDato>
+
+          {familia.key === "valvulas" && (
+            <CampoDato label="Tipo de válvula">
+              {componente.tipoValvula || "—"}
+            </CampoDato>
+          )}
+
+          {familia.key === "condensadores" && (
+            <>
+              <CampoDato label="Tipo de ventilador">
+                {componente.tipoVentilador || "—"}
+              </CampoDato>
+              <CampoDato label="N.º de ventiladores">
+                {componente.numeroVentiladores || "—"}
+              </CampoDato>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -221,14 +314,14 @@ function ContenidoHistorial({ reportes, onVerReporte, onVerHistorial }) {
           Aún no hay reportes técnicos para este equipo.
         </p>
       ) : (
-        <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <table className="w-full min-w-[520px] border-collapse text-left">
+        <div>
+          <table className="w-full table-fixed border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                <th scope="col" className="px-1 py-2">Fecha</th>
-                <th scope="col" className="px-1 py-2">Servicio</th>
-                <th scope="col" className="px-1 py-2">Técnico</th>
-                <th scope="col" className="px-1 py-2">Estado</th>
+              <tr className="border-b border-slate-200 text-[10px] font-bold tracking-wider text-slate-400">
+                <th scope="col" className="w-[30%] px-1 py-2">Fecha</th>
+                <th scope="col" className="w-[28%] px-1 py-2">Servicio</th>
+                <th scope="col" className="w-[25%] px-1 py-2">Técnico</th>
+                <th scope="col" className="w-[17%] px-1 py-2">Estado</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -246,15 +339,19 @@ function ContenidoHistorial({ reportes, onVerReporte, onVerHistorial }) {
                   className="cursor-pointer transition-colors hover:bg-verde-claro/50 focus:bg-verde-claro/50 focus:outline-none"
                 >
                   <td className="px-1 py-3">
-                    <p className="text-sm font-semibold text-slate-700">
+                    <p className="truncate text-sm font-semibold text-slate-700">
                       {reporte.fechaEjecucion}
                     </p>
-                    <p className="font-mono text-[10px] font-bold text-slate-400">
+                    <p className="truncate font-mono text-[10px] font-bold text-slate-400">
                       Reporte #{reporte.id}
                     </p>
                   </td>
-                  <td className="px-1 py-3 text-sm text-slate-700">{reporte.servicio}</td>
-                  <td className="px-1 py-3 text-sm text-slate-700">{reporte.tecnico}</td>
+                  <td className="truncate px-1 py-3 text-sm text-slate-700">
+                    {reporte.servicio}
+                  </td>
+                  <td className="truncate px-1 py-3 text-sm text-slate-700">
+                    {reporte.tecnico}
+                  </td>
                   <td className="px-1 py-3">
                     <StatusBadge status={reporte.estado} />
                   </td>
@@ -285,7 +382,7 @@ function ContenidoAsignacion({ asignacion }) {
         <div className="flex gap-2.5">
           <FiMapPin size={16} className="mt-0.5 shrink-0 text-slate-400" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="text-[10px] font-bold tracking-wider text-slate-400">
               Ubicación
             </p>
             <p className="mt-0.5 text-sm text-slate-700">{asignacion.ubicacion}</p>
@@ -295,7 +392,7 @@ function ContenidoAsignacion({ asignacion }) {
         <div className="flex gap-2.5">
           <FiUser size={16} className="mt-0.5 shrink-0 text-slate-400" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <p className="text-[10px] font-bold tracking-wider text-slate-400">
               Contacto en planta
             </p>
             <p className="mt-0.5 text-sm text-slate-700">{asignacion.contacto.nombre}</p>

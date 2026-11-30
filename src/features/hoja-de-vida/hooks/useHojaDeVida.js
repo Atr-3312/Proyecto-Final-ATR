@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import {
+  ESTADOS_EQUIPO,
+  TIPOS_EQUIPO,
   crearEquipo,
   crearReporteTecnico,
   getHojaVidaRecords,
   getHojaVidaRegistro,
-  getHojaVidaResumen,
   getReporteTecnico,
   getReportesPorEquipo,
   resumirEquipo,
@@ -13,17 +14,32 @@ import {
 
 const PAGE_SIZES = [5, 10, 25];
 
+function normalizarNombre(valor) {
+  return String(valor ?? "").trim().replace(/\s+/g, " ");
+}
+
+function existeNombre(lista, valor) {
+  const buscado = valor.toLocaleLowerCase("es");
+  return lista.some((item) => item.toLocaleLowerCase("es") === buscado);
+}
+
 // Estado del módulo: listado de equipos (búsqueda, filtros y paginación),
 // equipo seleccionado, reporte técnico abierto y altas de la sesión.
 export default function useHojaDeVida() {
   const [equiposNuevos, setEquiposNuevos] = useState([]);
   const [reportesNuevos, setReportesNuevos] = useState([]);
   const [eliminados, setEliminados] = useState([]);
+  const [estadosPorEquipo, setEstadosPorEquipo] = useState({});
+  const [estadosCatalogo, setEstadosCatalogo] = useState(() => [...ESTADOS_EQUIPO]);
+  const [tiposEquipoCatalogo, setTiposEquipoCatalogo] = useState(() => [...TIPOS_EQUIPO]);
 
   const records = useMemo(() => {
-    const base = [...equiposNuevos.map(resumirEquipo), ...getHojaVidaRecords()].filter(
-      (record) => !eliminados.includes(record.id),
-    );
+    const base = [...equiposNuevos.map(resumirEquipo), ...getHojaVidaRecords()]
+      .filter((record) => !eliminados.includes(record.id))
+      .map((record) => ({
+        ...record,
+        estado: estadosPorEquipo[record.id] ?? record.estado,
+      }));
 
     if (reportesNuevos.length === 0) return base;
 
@@ -40,9 +56,7 @@ export default function useHojaDeVida() {
         intervenciones: record.intervenciones + delEquipo.length,
       };
     });
-  }, [equiposNuevos, reportesNuevos, eliminados]);
-
-  const resumen = useMemo(() => getHojaVidaResumen(records), [records]);
+  }, [equiposNuevos, reportesNuevos, eliminados, estadosPorEquipo]);
 
   const [searchTerm, setSearchTermState] = useState("");
   const [estadoFiltro, setEstadoFiltroState] = useState("");
@@ -56,7 +70,27 @@ export default function useHojaDeVida() {
   const notify = useCallback((message) => setNotice({ id: Date.now(), message }), []);
   const closeNotice = useCallback(() => setNotice(null), []);
 
-  const estados = useMemo(() => [...new Set(records.map((record) => record.estado))], [records]);
+  const estados = estadosCatalogo;
+  const tiposEquipo = tiposEquipoCatalogo;
+
+  const usosEstados = useMemo(
+    () =>
+      records.reduce((acc, record) => {
+        acc[record.estado] = (acc[record.estado] ?? 0) + 1;
+        return acc;
+      }, {}),
+    [records],
+  );
+
+  const usosTipos = useMemo(
+    () =>
+      records.reduce((acc, record) => {
+        if (!record.tipoEquipo) return acc;
+        acc[record.tipoEquipo] = (acc[record.tipoEquipo] ?? 0) + 1;
+        return acc;
+      }, {}),
+    [records],
+  );
 
   const empresas = useMemo(
     () =>
@@ -125,11 +159,17 @@ export default function useHojaDeVida() {
   const selectedRecord = useMemo(() => {
     if (!selectedId || eliminados.includes(selectedId)) return null;
 
-    return (
+    const base =
       equiposNuevos.find((equipo) => equipo.id === selectedId) ??
-      getHojaVidaRegistro(selectedId)
-    );
-  }, [equiposNuevos, eliminados, selectedId]);
+      getHojaVidaRegistro(selectedId);
+
+    if (!base) return null;
+
+    return {
+      ...base,
+      estado: estadosPorEquipo[selectedId] ?? base.estado,
+    };
+  }, [equiposNuevos, eliminados, selectedId, estadosPorEquipo]);
 
   const reportesEquipo = useMemo(() => {
     if (!selectedId) return [];
@@ -155,6 +195,136 @@ export default function useHojaDeVida() {
     return nuevo;
   }, []);
 
+  const cambiarEstadoEquipo = useCallback(
+    (id, estado) => {
+      if (!estadosCatalogo.includes(estado)) return;
+
+      setEstadosPorEquipo((prev) =>
+        prev[id] === estado ? prev : { ...prev, [id]: estado },
+      );
+      notify(`Estado del equipo ${id} actualizado a ${estado}.`);
+    },
+    [estadosCatalogo, notify],
+  );
+
+  const agregarEstadoEquipo = useCallback(
+    (nombre) => {
+      const valor = normalizarNombre(nombre);
+
+      if (!valor) return { ok: false, message: "Escribe un nombre para el estado." };
+      if (existeNombre(estadosCatalogo, valor)) {
+        return { ok: false, message: "Ese estado ya existe." };
+      }
+
+      setEstadosCatalogo((prev) => [...prev, valor]);
+      notify(`Estado "${valor}" agregado.`);
+      return { ok: true };
+    },
+    [estadosCatalogo, notify],
+  );
+
+  const editarEstadoEquipo = useCallback(
+    (anterior, nombre) => {
+      const valor = normalizarNombre(nombre);
+
+      if (!valor) return { ok: false, message: "Escribe un nombre para el estado." };
+      if (usosEstados[anterior] > 0) {
+        return {
+          ok: false,
+          message: "No se puede editar un estado que está en uso.",
+        };
+      }
+      if (valor !== anterior && existeNombre(estadosCatalogo, valor)) {
+        return { ok: false, message: "Ese estado ya existe." };
+      }
+
+      setEstadosCatalogo((prev) =>
+        prev.map((item) => (item === anterior ? valor : item)),
+      );
+      notify(`Estado "${anterior}" actualizado a "${valor}".`);
+      return { ok: true };
+    },
+    [estadosCatalogo, notify, usosEstados],
+  );
+
+  const eliminarEstadoEquipo = useCallback(
+    (nombre) => {
+      if (estadosCatalogo.length <= 1) {
+        return { ok: false, message: "Debe quedar al menos un estado." };
+      }
+      if (usosEstados[nombre] > 0) {
+        return {
+          ok: false,
+          message: "No se puede eliminar un estado que está en uso.",
+        };
+      }
+
+      setEstadosCatalogo((prev) => prev.filter((item) => item !== nombre));
+      notify(`Estado "${nombre}" eliminado.`);
+      return { ok: true };
+    },
+    [estadosCatalogo, notify, usosEstados],
+  );
+
+  const agregarTipoEquipo = useCallback(
+    (nombre) => {
+      const valor = normalizarNombre(nombre);
+
+      if (!valor) return { ok: false, message: "Escribe un nombre para el tipo." };
+      if (existeNombre(tiposEquipoCatalogo, valor)) {
+        return { ok: false, message: "Ese tipo de equipo ya existe." };
+      }
+
+      setTiposEquipoCatalogo((prev) => [...prev, valor]);
+      notify(`Tipo de equipo "${valor}" agregado.`);
+      return { ok: true };
+    },
+    [notify, tiposEquipoCatalogo],
+  );
+
+  const editarTipoEquipo = useCallback(
+    (anterior, nombre) => {
+      const valor = normalizarNombre(nombre);
+
+      if (!valor) return { ok: false, message: "Escribe un nombre para el tipo." };
+      if (usosTipos[anterior] > 0) {
+        return {
+          ok: false,
+          message: "No se puede editar un tipo que está en uso.",
+        };
+      }
+      if (valor !== anterior && existeNombre(tiposEquipoCatalogo, valor)) {
+        return { ok: false, message: "Ese tipo de equipo ya existe." };
+      }
+
+      setTiposEquipoCatalogo((prev) =>
+        prev.map((item) => (item === anterior ? valor : item)),
+      );
+      notify(`Tipo de equipo "${anterior}" actualizado a "${valor}".`);
+      return { ok: true };
+    },
+    [notify, tiposEquipoCatalogo, usosTipos],
+  );
+
+  const eliminarTipoEquipo = useCallback(
+    (nombre) => {
+      if (tiposEquipoCatalogo.length <= 1) {
+        return { ok: false, message: "Debe quedar al menos un tipo de equipo." };
+      }
+      if (usosTipos[nombre] > 0) {
+        return {
+          ok: false,
+          message: "No se puede eliminar un tipo que está en uso.",
+        };
+      }
+
+      setTiposEquipoCatalogo((prev) => prev.filter((item) => item !== nombre));
+      notify(`Tipo de equipo "${nombre}" eliminado.`);
+      return { ok: true };
+    },
+    [notify, tiposEquipoCatalogo, usosTipos],
+  );
+
   const registrarMantenimiento = useCallback((equipo, datos) => {
     const nuevo = crearReporteTecnico(equipo, datos);
     setReportesNuevos((prev) => [nuevo, ...prev]);
@@ -163,6 +333,12 @@ export default function useHojaDeVida() {
 
   const eliminarEquipo = useCallback((id) => {
     setEliminados((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setEstadosPorEquipo((prev) => {
+      if (!(id in prev)) return prev;
+      const siguiente = { ...prev };
+      delete siguiente[id];
+      return siguiente;
+    });
     setSelectedId((actual) => (actual === id ? null : actual));
     setReporteId(null);
   }, []);
@@ -183,7 +359,6 @@ export default function useHojaDeVida() {
   const closeReporte = useCallback(() => setReporteId(null), []);
 
   return {
-    resumen,
     pagedRecords,
     totalFiltered,
     searchTerm,
@@ -194,6 +369,15 @@ export default function useHojaDeVida() {
     setEmpresaFiltro,
     estados,
     empresas,
+    tiposEquipo,
+    usosEstados,
+    usosTipos,
+    agregarEstadoEquipo,
+    editarEstadoEquipo,
+    eliminarEstadoEquipo,
+    agregarTipoEquipo,
+    editarTipoEquipo,
+    eliminarTipoEquipo,
     clearFiltros,
     page: currentPage,
     totalPages,
@@ -210,6 +394,7 @@ export default function useHojaDeVida() {
     registrarMantenimiento,
     idsEquipos,
     registrarEquipo,
+    cambiarEstadoEquipo,
     eliminarEquipo,
     reporte,
     openReporte,
