@@ -120,7 +120,7 @@ export default function EntradaDetalleModal({ isOpen, entrada, onClose }) {
                 </div>
 
                 <div className="border-t border-slate-200 pt-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[10px] font-bold tracking-wider text-slate-400">
                     Observaciones
                   </p>
                   <p className="mt-2 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">
@@ -129,7 +129,7 @@ export default function EntradaDetalleModal({ isOpen, entrada, onClose }) {
                 </div>
 
                 <div className="border-t border-slate-200 pt-4">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  <p className="text-[10px] font-bold tracking-wider text-slate-400">
                     Evidencia
                   </p>
                   <p className="mt-2 truncate font-mono text-xs text-slate-600">

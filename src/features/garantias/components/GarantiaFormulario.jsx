@@ -112,7 +112,7 @@ export default function GarantiaFormulario({ isOpen, reclamacion, onClose, onSub
             ? `${reclamacion.cliente} · Actualiza la información del caso`
             : 'Registra la información y seguimiento de la garantía'}
         </p>
-        <p className="shrink-0 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+        <p className="shrink-0 text-[10px] font-extrabold tracking-[0.12em] text-slate-400">
           Sección {activeSectionNumber} de {formSections.length}
         </p>
       </div>

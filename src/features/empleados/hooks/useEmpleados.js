@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  AREAS_EMPLEADO,
-  CARGOS_EMPLEADO,
-  ESTADOS_EMPLEADO,
-  TIPOS_CONTRATO,
+  CARGOS,
+  ROLES_USUARIO,
+  getCargoById,
+  getEmployeeStatusLabel,
   getInitialEmployees,
   getNextEmployeeCode,
+  getNextUserIdentifier,
+  getNextUserId,
+  getRoleById,
   normalizeEmployeeDocument,
 } from "../services/empleadosService";
 
-const EMPLEADOS_PER_PAGE = 5;
+const PAGE_SIZES = [5, 10, 25];
 
 function todayISO() {
   const hoy = new Date();
@@ -18,34 +21,120 @@ function todayISO() {
   return `${hoy.getFullYear()}-${mes}-${dia}`;
 }
 
-function createEmptyForm(empleados = []) {
+function createEmptyForm() {
+  const cargoInicial = CARGOS.find((cargo) => cargo.estado) ?? CARGOS[0];
+  const rolInicial = ROLES_USUARIO.find((rol) => rol.id === 2) ?? ROLES_USUARIO[0];
+
   return {
-    codigo: getNextEmployeeCode(empleados),
     nombre: "",
     documento: "",
-    cargo: CARGOS_EMPLEADO[0],
-    area: AREAS_EMPLEADO[0],
+    cargoId: cargoInicial?.id ?? "",
+    rolId: rolInicial?.id ?? "",
     telefono: "",
-    email: "",
+    correo: "",
     fechaIngreso: todayISO(),
-    tipoContrato: TIPOS_CONTRATO[0],
-    estado: ESTADOS_EMPLEADO[0],
-    contactoEmergenciaNombre: "",
-    contactoEmergenciaTelefono: "",
+    estado: true,
     observaciones: "",
   };
+}
+
+export function validarEmpleado(form, empleados, selectedId) {
+  const errores = {};
+  const nombre = String(form.nombre ?? "").trim();
+  const documento = String(form.documento ?? "").trim();
+  const telefono = String(form.telefono ?? "").trim();
+  const correo = String(form.correo ?? "").trim().toLocaleLowerCase("es");
+  const fechaIngreso = String(form.fechaIngreso ?? "").trim();
+  const observaciones = String(form.observaciones ?? "").trim();
+  const hoy = todayISO();
+
+  if (!nombre) {
+    errores.nombre = "El nombre es obligatorio.";
+  } else if (nombre.length < 3) {
+    errores.nombre = "El nombre debe tener al menos 3 caracteres.";
+  } else if (nombre.length > 150) {
+    errores.nombre = "El nombre no puede superar los 150 caracteres.";
+  } else if (!/^[\p{L}\s'.-]+$/u.test(nombre)) {
+    errores.nombre = "El nombre solo puede contener letras, espacios, apóstrofos o guiones.";
+  }
+
+  if (!documento) {
+    errores.documento = "El documento es obligatorio.";
+  } else if (!/^[\d.\-\s]{6,30}$/.test(documento)) {
+    errores.documento = "Usa entre 6 y 30 caracteres: números, puntos, guiones o espacios.";
+  } else if (
+    empleados.some(
+      (empleado) =>
+        empleado.id !== selectedId &&
+        normalizeEmployeeDocument(empleado.documento) ===
+          normalizeEmployeeDocument(documento),
+    )
+  ) {
+    errores.documento = "Ya existe un empleado con ese documento.";
+  }
+
+  if (!telefono) {
+    errores.telefono = "El teléfono es obligatorio.";
+  } else if (
+    !/^\+?[\d\s().-]{7,20}$/.test(telefono) ||
+    telefono.replace(/\D/g, "").length < 7
+  ) {
+    errores.telefono = "Ingresa un teléfono válido de 7 a 20 caracteres.";
+  }
+
+  if (!correo) {
+    errores.correo = "El correo electrónico es obligatorio.";
+  } else if (
+    correo.length > 150 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)
+  ) {
+    errores.correo = "Ingresa un correo electrónico válido.";
+  } else if (
+    empleados.some(
+      (empleado) =>
+        empleado.id !== selectedId &&
+        (empleado.usuario?.correo ?? "").toLocaleLowerCase("es") === correo,
+    )
+  ) {
+    errores.correo = "Ya existe un empleado con ese correo electrónico.";
+  }
+
+  if (!fechaIngreso) {
+    errores.fechaIngreso = "Selecciona la fecha de ingreso.";
+  } else if (Number.isNaN(new Date(`${fechaIngreso}T00:00:00`).getTime())) {
+    errores.fechaIngreso = "Selecciona una fecha válida.";
+  } else if (fechaIngreso > hoy) {
+    errores.fechaIngreso = "La fecha de ingreso no puede ser futura.";
+  } else if (fechaIngreso < "1900-01-01") {
+    errores.fechaIngreso = "La fecha de ingreso no puede ser anterior a 1900.";
+  }
+
+  if (!getCargoById(form.cargoId)) {
+    errores.cargoId = "Selecciona un cargo válido.";
+  }
+
+  if (!getRoleById(form.rolId)) {
+    errores.rolId = "Selecciona un rol de acceso válido.";
+  }
+
+  if (observaciones.length > 1000) {
+    errores.observaciones = "Las observaciones no pueden superar los 1000 caracteres.";
+  }
+
+  return errores;
 }
 
 export default function useEmpleados() {
   const [empleados, setEmpleados] = useState(getInitialEmployees);
   const [searchTerm, setSearchTermState] = useState("");
-  const [filterArea, setFilterAreaState] = useState("Todas");
   const [filterCargo, setFilterCargoState] = useState("Todos");
   const [filterStatus, setFilterStatusState] = useState("Todos");
   const [requestedPage, setRequestedPage] = useState(1);
+  const [pageSize, setPageSizeState] = useState(PAGE_SIZES[0]);
   const [modalMode, setModalMode] = useState(null);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [formData, setFormData] = useState(() => createEmptyForm());
+  const [errores, setErrores] = useState({});
   const [notification, setNotification] = useState(null);
 
   const filteredEmployees = useMemo(() => {
@@ -56,36 +145,40 @@ export default function useEmpleados() {
       const matchesSearch =
         [
           empleado.codigo,
-          empleado.nombre,
           empleado.documento,
-          empleado.cargo,
-          empleado.area,
-          empleado.telefono,
-          empleado.email,
+          empleado.usuario?.nombre,
+          empleado.usuario?.correo,
+          empleado.usuario?.telefono,
+          empleado.cargo?.nombre,
         ].some((valor) =>
           String(valor ?? "").toLocaleLowerCase("es").includes(search),
         ) ||
         (searchDocument.length > 0 &&
           normalizeEmployeeDocument(empleado.documento).includes(searchDocument));
 
-      const matchesArea = filterArea === "Todas" || empleado.area === filterArea;
-      const matchesCargo = filterCargo === "Todos" || empleado.cargo === filterCargo;
+      const matchesCargo =
+        filterCargo === "Todos" || String(empleado.cargoId) === String(filterCargo);
       const matchesStatus =
-        filterStatus === "Todos" || empleado.estado === filterStatus;
+        filterStatus === "Todos" ||
+        getEmployeeStatusLabel(empleado.estado) === filterStatus;
 
-      return matchesSearch && matchesArea && matchesCargo && matchesStatus;
+      return matchesSearch && matchesCargo && matchesStatus;
     });
-  }, [empleados, searchTerm, filterArea, filterCargo, filterStatus]);
+  }, [empleados, searchTerm, filterCargo, filterStatus]);
 
   const pageCount = Math.max(
     1,
-    Math.ceil(filteredEmployees.length / EMPLEADOS_PER_PAGE),
+    Math.ceil(filteredEmployees.length / pageSize),
   );
   const currentPage = Math.min(requestedPage, pageCount);
   const paginatedEmployees = useMemo(() => {
-    const startIndex = (currentPage - 1) * EMPLEADOS_PER_PAGE;
-    return filteredEmployees.slice(startIndex, startIndex + EMPLEADOS_PER_PAGE);
-  }, [filteredEmployees, currentPage]);
+    const startIndex = (currentPage - 1) * pageSize;
+    return filteredEmployees.slice(startIndex, startIndex + pageSize);
+  }, [filteredEmployees, currentPage, pageSize]);
+
+  const rangeStart =
+    filteredEmployees.length === 0 ? 0 : (currentPage - 1) * pageSize + 1;
+  const rangeEnd = Math.min(currentPage * pageSize, filteredEmployees.length);
 
   useEffect(() => {
     if (requestedPage !== currentPage) setRequestedPage(currentPage);
@@ -93,11 +186,6 @@ export default function useEmpleados() {
 
   const setSearchTerm = (value) => {
     setSearchTermState(value);
-    setRequestedPage(1);
-  };
-
-  const setFilterArea = (value) => {
-    setFilterAreaState(value);
     setRequestedPage(1);
   };
 
@@ -111,6 +199,11 @@ export default function useEmpleados() {
     setRequestedPage(1);
   };
 
+  const setPageSize = (value) => {
+    setPageSizeState(Number(value));
+    setRequestedPage(1);
+  };
+
   const notify = (message, variant = "success") => {
     setNotification({ id: Date.now(), message, variant });
   };
@@ -120,122 +213,140 @@ export default function useEmpleados() {
   const closeModal = () => {
     setModalMode(null);
     setSelectedEmployee(null);
+    setErrores({});
   };
 
   const openCreate = () => {
-    setFormData(createEmptyForm(empleados));
+    setFormData(createEmptyForm());
     setSelectedEmployee(null);
+    setErrores({});
     setModalMode("create");
   };
 
   const openView = (empleado) => {
     setSelectedEmployee(empleado);
+    setErrores({});
     setModalMode("view");
   };
 
   const openEdit = (empleado) => {
     setSelectedEmployee(empleado);
     setFormData({
-      codigo: empleado.codigo,
-      nombre: empleado.nombre,
+      nombre: empleado.usuario?.nombre ?? "",
       documento: empleado.documento,
-      cargo: empleado.cargo,
-      area: empleado.area,
-      telefono: empleado.telefono,
-      email: empleado.email,
+      cargoId: empleado.cargoId,
+      rolId: empleado.usuario?.rolId ?? ROLES_USUARIO[0].id,
+      telefono: empleado.usuario?.telefono ?? "",
+      correo: empleado.usuario?.correo ?? "",
       fechaIngreso: empleado.fechaIngreso,
-      tipoContrato: empleado.tipoContrato,
       estado: empleado.estado,
-      contactoEmergenciaNombre: empleado.contactoEmergenciaNombre ?? "",
-      contactoEmergenciaTelefono: empleado.contactoEmergenciaTelefono ?? "",
       observaciones: empleado.observaciones ?? "",
     });
+    setErrores({});
     setModalMode("edit");
   };
 
-  const openStatusChange = (empleado) => {
+  const openDelete = (empleado) => {
     setSelectedEmployee(empleado);
-    setModalMode("status");
+    setErrores({});
+    setModalMode("delete");
   };
 
   const setFormField = (campo, valor) => {
     setFormData((prev) => ({ ...prev, [campo]: valor }));
+    setErrores((prev) => {
+      if (!prev[campo]) return prev;
+      const copia = { ...prev };
+      delete copia[campo];
+      return copia;
+    });
   };
 
   const saveEmployee = (event) => {
     event.preventDefault();
 
     const normalizedEmployee = {
-      ...formData,
       nombre: formData.nombre.trim(),
       documento: formData.documento.trim(),
+      cargoId: Number(formData.cargoId),
+      rolId: Number(formData.rolId),
       telefono: formData.telefono.trim(),
-      email: formData.email.trim().toLocaleLowerCase("es"),
-      contactoEmergenciaNombre: formData.contactoEmergenciaNombre.trim(),
-      contactoEmergenciaTelefono: formData.contactoEmergenciaTelefono.trim(),
+      correo: formData.correo.trim().toLocaleLowerCase("es"),
+      fechaIngreso: formData.fechaIngreso,
+      estado: formData.estado === true,
       observaciones: formData.observaciones.trim(),
     };
 
-    const requiredFields = [
-      "nombre",
-      "documento",
-      "cargo",
-      "area",
-      "telefono",
-      "email",
-      "fechaIngreso",
-      "tipoContrato",
-      "estado",
-    ];
-
-    if (requiredFields.some((campo) => !String(normalizedEmployee[campo] ?? "").trim())) {
-      notify("Completa todos los campos obligatorios.", "error");
-      return;
-    }
-
-    if (!/^\S+@\S+\.\S+$/.test(normalizedEmployee.email)) {
-      notify("Ingresa un correo electrónico válido.", "error");
-      return;
-    }
-
-    const duplicateDocument = empleados.some(
-      (empleado) =>
-        empleado.id !== selectedEmployee?.id &&
-        normalizeEmployeeDocument(empleado.documento) ===
-          normalizeEmployeeDocument(normalizedEmployee.documento),
+    const erroresEncontrados = validarEmpleado(
+      normalizedEmployee,
+      empleados,
+      selectedEmployee?.id,
     );
 
-    if (duplicateDocument) {
-      notify("Ya existe un empleado con ese documento.", "error");
+    if (Object.keys(erroresEncontrados).length > 0) {
+      setErrores(erroresEncontrados);
+      notify("Revisa los campos marcados.", "error");
       return;
     }
 
-    const duplicateEmail = empleados.some(
-      (empleado) =>
-        empleado.id !== selectedEmployee?.id &&
-        empleado.email.toLocaleLowerCase("es") === normalizedEmployee.email,
-    );
+    setErrores({});
 
-    if (duplicateEmail) {
-      notify("Ya existe un empleado con ese correo electrónico.", "error");
-      return;
-    }
+    const now = new Date().toISOString();
 
     if (modalMode === "create") {
+      const nextId =
+        empleados.reduce((maxId, empleado) => Math.max(maxId, empleado.id), 0) + 1;
+      const usuario = {
+        id: getNextUserId(empleados),
+        identificador: getNextUserIdentifier(normalizedEmployee.rolId, empleados),
+        nombre: normalizedEmployee.nombre,
+        correo: normalizedEmployee.correo,
+        passwordHash: "mock",
+        telefono: normalizedEmployee.telefono,
+        rolId: normalizedEmployee.rolId,
+        estado: normalizedEmployee.estado,
+        createdAt: now,
+        updatedAt: now,
+      };
+
       const newEmployee = {
-        id: empleados.reduce((maxId, empleado) => Math.max(maxId, empleado.id), 0) + 1,
-        ...normalizedEmployee,
+        id: nextId,
+        usuarioId: usuario.id,
         codigo: getNextEmployeeCode(empleados),
+        documento: normalizedEmployee.documento,
+        cargoId: normalizedEmployee.cargoId,
+        fechaIngreso: normalizedEmployee.fechaIngreso,
+        observaciones: normalizedEmployee.observaciones,
+        estado: normalizedEmployee.estado,
+        usuario,
+        cargo: getCargoById(normalizedEmployee.cargoId),
       };
 
       setEmpleados((current) => [newEmployee, ...current]);
       setRequestedPage(1);
-      notify(`Empleado ${newEmployee.nombre} registrado correctamente.`);
+      notify(`Empleado ${normalizedEmployee.nombre} registrado correctamente.`);
     } else if (modalMode === "edit" && selectedEmployee) {
       setEmpleados((current) =>
         current.map((empleado) =>
           empleado.id === selectedEmployee.id
-            ? { ...empleado, ...normalizedEmployee }
+            ? {
+                ...empleado,
+                documento: normalizedEmployee.documento,
+                cargoId: normalizedEmployee.cargoId,
+                fechaIngreso: normalizedEmployee.fechaIngreso,
+                observaciones: normalizedEmployee.observaciones,
+                estado: normalizedEmployee.estado,
+                cargo: getCargoById(normalizedEmployee.cargoId),
+                usuario: {
+                  ...empleado.usuario,
+                  nombre: normalizedEmployee.nombre,
+                  correo: normalizedEmployee.correo,
+                  telefono: normalizedEmployee.telefono,
+                  rolId: normalizedEmployee.rolId,
+                  estado: normalizedEmployee.estado,
+                  updatedAt: now,
+                },
+              }
             : empleado,
         ),
       );
@@ -245,24 +356,47 @@ export default function useEmpleados() {
     closeModal();
   };
 
-  const toggleEmployeeStatus = () => {
-    if (!selectedEmployee) return;
+  const updateEmployeeStatus = (empleado, estado) => {
+    if (!empleado) return;
 
-    const nextStatus = selectedEmployee.estado === "Activo" ? "Inactivo" : "Activo";
+    const nextStatus = estado === "Activo";
+    if (empleado.estado === nextStatus) return;
+
+    const now = new Date().toISOString();
 
     setEmpleados((current) =>
-      current.map((empleado) =>
-        empleado.id === selectedEmployee.id
-          ? { ...empleado, estado: nextStatus }
-          : empleado,
+      current.map((item) =>
+        item.id === empleado.id
+          ? {
+              ...item,
+              estado: nextStatus,
+              usuario: {
+                ...item.usuario,
+                estado: nextStatus,
+                updatedAt: now,
+              },
+            }
+          : item,
       ),
     );
 
     notify(
-      `Empleado ${selectedEmployee.nombre} ${
-        nextStatus === "Activo" ? "reactivado" : "desactivado"
-      } correctamente.`,
+      `Estado de ${empleado.usuario?.nombre ?? empleado.codigo} actualizado a ${
+        nextStatus ? "Activo" : "Inactivo"
+      }.`,
     );
+  };
+
+  const deleteEmployee = () => {
+    if (!selectedEmployee) return;
+
+    const nombre = selectedEmployee.usuario?.nombre ?? selectedEmployee.codigo;
+
+    setEmpleados((current) =>
+      current.filter((empleado) => empleado.id !== selectedEmployee.id),
+    );
+    setRequestedPage(1);
+    notify(`Empleado ${nombre} eliminado correctamente.`);
     closeModal();
   };
 
@@ -272,12 +406,14 @@ export default function useEmpleados() {
     paginatedEmployees,
     currentPage,
     pageCount,
-    empleadosPerPage: EMPLEADOS_PER_PAGE,
+    pageSize,
+    pageSizes: PAGE_SIZES,
+    rangeStart,
+    rangeEnd,
+    setPageSize,
     setCurrentPage: setRequestedPage,
     searchTerm,
     setSearchTerm,
-    filterArea,
-    setFilterArea,
     filterCargo,
     setFilterCargo,
     filterStatus,
@@ -285,6 +421,7 @@ export default function useEmpleados() {
     modalMode,
     selectedEmployee,
     formData,
+    errores,
     setFormData,
     setFormField,
     notification,
@@ -292,9 +429,11 @@ export default function useEmpleados() {
     openCreate,
     openView,
     openEdit,
-    openStatusChange,
+    openDelete,
     closeModal,
     saveEmployee,
-    toggleEmployeeStatus,
+    updateEmployeeStatus,
+    deleteEmployee,
   };
+
 }

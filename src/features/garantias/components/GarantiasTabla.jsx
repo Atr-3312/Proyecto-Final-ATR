@@ -39,7 +39,7 @@ export default function GarantiasTabla({
     <>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[920px] text-left text-sm">
-          <thead className="bg-slate-50/80 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">
+          <thead className="bg-slate-50/80 text-[11px] font-bold tracking-[0.08em] text-slate-400">
             <tr>
               <th scope="col" className="w-[14%] px-5 py-3.5">ID caso</th>
               <th scope="col" className="w-[45%] px-5 py-3.5">Cliente / sitio</th>
