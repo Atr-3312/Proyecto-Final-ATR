@@ -10,14 +10,12 @@ import {
 import {
   CARGOS,
   ESTADOS_EMPLEADO,
-  getEmployeeInitials,
   getEmployeeStatusLabel,
-  getRoleName,
 } from "../services/empleadosService";
 import EstadoEmpleadoSelect from "./EstadoEmpleadoSelect";
 
 const SELECT_CLASS =
-  "rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20";
+  "rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20";
 
 export default function EmpleadosTabla({
   empleados,
@@ -46,7 +44,7 @@ export default function EmpleadosTabla({
       aria-label="Listado de empleados"
       className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
     >
-      <div className="flex flex-col gap-4 border-b border-slate-200 bg-verde-claro/40 p-4 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-3 border-b border-slate-200 bg-verde-claro/40 p-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="relative w-full xl:w-96">
           <FiSearch
             aria-hidden="true"
@@ -100,46 +98,34 @@ export default function EmpleadosTabla({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse text-left">
+        <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
-              <th scope="col" className="px-4 py-3">Empleado</th>
-              <th scope="col" className="px-4 py-3">Cargo</th>
-              <th scope="col" className="px-4 py-3">Estado</th>
-              <th scope="col" className="px-4 py-3 text-center">Acciones</th>
+              <th scope="col" className="px-4 py-2">Empleado</th>
+              <th scope="col" className="px-4 py-2">Documento</th>
+              <th scope="col" className="px-4 py-2">Cargo</th>
+              <th scope="col" className="px-4 py-2">Estado</th>
+              <th scope="col" className="px-4 py-2 text-center">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm">
             {empleados.length > 0 ? (
               empleados.map((empleado) => (
                 <tr key={empleado.id} className="transition-colors hover:bg-verde-claro/40">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-verde-claro text-xs font-bold text-verde-oscuro">
-                        {getEmployeeInitials(empleado.usuario?.nombre)}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-slate-800">
-                          {empleado.usuario?.nombre ?? "Sin usuario asignado"}
-                        </p>
-                        <p className="font-mono text-[11px] text-slate-400">
-                          {empleado.codigo}
-                          {empleado.usuario?.identificador
-                            ? ` · ${empleado.usuario.identificador}`
-                            : ""}
-                        </p>
-                      </div>
-                    </div>
+                  <td className="px-4 py-2">
+                    <p className="truncate text-slate-800">
+                      {empleado.usuario?.nombre ?? "Sin usuario asignado"}
+                    </p>
                   </td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-slate-700">
+                  <td className="px-4 py-2 text-xs text-slate-700">
+                    {empleado.documento}
+                  </td>
+                  <td className="px-4 py-2">
+                    <p className=" text-slate-700">
                       {empleado.cargo?.nombre ?? "Sin cargo"}
                     </p>
-                    <p className="text-[11px] text-slate-500">
-                      {getRoleName(empleado.usuario?.rolId)} · {empleado.documento}
-                    </p>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <EstadoEmpleadoSelect
                       value={getEmployeeStatusLabel(empleado.estado)}
                       onChange={(estado) => onStatusChange(empleado, estado)}
@@ -148,7 +134,7 @@ export default function EmpleadosTabla({
                       }`}
                     />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2">
                     <div className="flex items-center justify-center gap-2">
                       <button
                         type="button"
@@ -183,7 +169,7 @@ export default function EmpleadosTabla({
               ))
             ) : (
               <tr>
-                <td colSpan={4} className="px-4 py-12 text-center text-sm text-slate-500">
+                <td colSpan={5} className="px-4 py-12 text-center text-sm text-slate-500">
                   <FiUsers className="mx-auto mb-2 h-6 w-6 text-slate-300" aria-hidden="true" />
                   No se encontraron empleados que coincidan con los filtros.
                 </td>
@@ -193,13 +179,13 @@ export default function EmpleadosTabla({
         </table>
       </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <p className="text-xs font-semibold text-slate-500" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/60 px-4 py-2 text-[11px]">
+          <p className="text-slate-500" aria-live="polite">
             Mostrando {rangeStart}–{rangeEnd} de {totalEmpleados} empleados
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1 text-slate-500">
               Filas
               <select
                 value={pageSize}
@@ -215,18 +201,18 @@ export default function EmpleadosTabla({
               </select>
             </label>
 
-            <nav className="flex items-center gap-1" aria-label="Paginación de empleados">
+            <nav className="flex items-center gap-0.5" aria-label="Paginación de empleados">
               <button
                 type="button"
                 onClick={() => onPageChange(currentPage - 1)}
                 disabled={currentPage === 1}
                 aria-label="Página anterior"
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <FiChevronLeft size={16} aria-hidden="true" />
+                <FiChevronLeft size={14} aria-hidden="true" />
               </button>
 
-              <span className="px-2 text-xs font-bold text-slate-600">
+              <span className="px-1.5 text-[11px] font-medium text-slate-600">
                 Página {currentPage} de {pageCount}
               </span>
 
@@ -235,9 +221,9 @@ export default function EmpleadosTabla({
                 onClick={() => onPageChange(currentPage + 1)}
                 disabled={currentPage === pageCount}
                 aria-label="Página siguiente"
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <FiChevronRight size={16} aria-hidden="true" />
+                <FiChevronRight size={14} aria-hidden="true" />
               </button>
             </nav>
           </div>
