@@ -94,7 +94,7 @@ export default function EntradasTabla({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[980px] border-collapse text-left">
+        <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
               <th scope="col" className="px-4 py-3">Entrada</th>
