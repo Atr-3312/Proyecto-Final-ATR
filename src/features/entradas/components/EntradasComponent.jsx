@@ -27,8 +27,12 @@ export default function EntradasComponent() {
           totalEntradas={entradas.filteredEntries.length}
           currentPage={entradas.currentPage}
           pageCount={entradas.pageCount}
-          entradasPerPage={entradas.entradasPerPage}
+          pageSize={entradas.pageSize}
+          pageSizes={entradas.pageSizes}
+          rangeStart={entradas.rangeStart}
+          rangeEnd={entradas.rangeEnd}
           onPageChange={entradas.setCurrentPage}
+          onPageSizeChange={entradas.setPageSize}
           searchTerm={entradas.searchTerm}
           onSearchChange={entradas.setSearchTerm}
           filterTipo={entradas.filterTipo}
@@ -37,6 +41,7 @@ export default function EntradasComponent() {
           onEstadoChange={entradas.setFilterEstado}
           onView={entradas.openView}
           onEdit={entradas.openEdit}
+          onStatusChange={entradas.updateEntryStatus}
         />
       </main>
 
@@ -45,6 +50,9 @@ export default function EntradasComponent() {
         selectedEntry={entradas.selectedEntry}
         formData={entradas.formData}
         setFormField={entradas.setFormField}
+        setDetalle={entradas.setDetalle}
+        agregarDetalle={entradas.agregarDetalle}
+        quitarDetalle={entradas.quitarDetalle}
         onClose={entradas.closeModal}
         onSave={entradas.saveEntry}
       />

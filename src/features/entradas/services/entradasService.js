@@ -1,14 +1,16 @@
-import {
-  dashboardFilterOptions,
-  demoServices,
-} from "../../dashboard/services/dashboardService";
+import { initialClients } from "../../clientes/services/clientesService";
+import { demoServices } from "../../dashboard/services/dashboardService";
+import { getInitialEmployees } from "../../empleados/services/empleadosService";
+import { getHojaVidaRecords } from "../../hoja-de-vida/services/hojaDeVidaService";
+import { getInitialParts } from "../../repuestos/services/repuestosService";
 
 export const TIPOS_ENTRADA = [
-  "Repuesto suministrado por cliente",
-  "Compra a proveedor",
-  "Garantía",
-  "Equipo recibido",
-  "Devolución",
+  { value: "repuesto_cliente", label: "Repuesto suministrado por cliente" },
+  { value: "compra_proveedor", label: "Compra a proveedor" },
+  { value: "garantia", label: "Garantía" },
+  { value: "equipo_recibido", label: "Equipo recibido" },
+  { value: "devolucion", label: "Devolución" },
+  { value: "otro", label: "Otro" },
 ];
 
 export const ESTADOS_ENTRADA = [
@@ -22,198 +24,227 @@ export const ESTADOS_ENTRADA = [
 ];
 
 export const ESTADOS_FISICOS = [
-  "Nuevo",
-  "Usado",
-  "Reacondicionado",
-  "Con detalles",
-  "En caja",
+  { value: "nuevo", label: "Nuevo" },
+  { value: "usado", label: "Usado" },
+  { value: "reacondicionado", label: "Reacondicionado" },
+  { value: "con_detalle", label: "Con detalle" },
 ];
 
-export const CLIENTES_ENTRADA = dashboardFilterOptions.clients;
-export const TECNICOS_ENTRADA = dashboardFilterOptions.technicians;
+export const CLIENTES_ENTRADA = initialClients.map((cliente) => ({
+  id: cliente.id,
+  nombre: cliente.name,
+}));
 
-export function requiereCliente(tipo) {
-  return [
-    "Repuesto suministrado por cliente",
-    "Equipo recibido",
-    "Devolución",
-  ].includes(tipo);
+export const SERVICIOS_ENTRADA = demoServices.map((servicio) => ({
+  id: servicio.id,
+  nombre: servicio.serviceType,
+  cliente: servicio.client,
+  fecha: servicio.date,
+}));
+
+export const USUARIOS_ENTRADA = getInitialEmployees()
+  .map((empleado) => ({
+    id: empleado.usuario?.id,
+    nombre: empleado.usuario?.nombre ?? empleado.codigo,
+    codigo: empleado.codigo,
+  }))
+  .filter((usuario) => usuario.id !== undefined);
+
+export const EQUIPOS_ENTRADA = getHojaVidaRecords().map((equipo) => ({
+  id: equipo.id,
+  nombre: equipo.nombre,
+  empresa: equipo.empresa,
+  planta: equipo.planta,
+}));
+
+export const REPUESTOS_ENTRADA = getInitialParts().map((repuesto) => ({
+  id: repuesto.id,
+  nombre: repuesto.name,
+  referencia: repuesto.ref,
+  categoria: repuesto.category,
+}));
+
+function clienteDemo(indice) {
+  return CLIENTES_ENTRADA[indice]?.id ?? "";
 }
 
-export function requiereProveedor(tipo) {
-  return ["Compra a proveedor", "Garantía"].includes(tipo);
+function servicioDemo(indice) {
+  return SERVICIOS_ENTRADA[indice]?.id ?? "";
 }
 
-export function afectaInventario(tipo) {
-  return tipo === "Compra a proveedor";
+function equipoDemo(indice) {
+  return EQUIPOS_ENTRADA[indice]?.id ?? "";
+}
+
+function usuarioDemo(indice) {
+  return USUARIOS_ENTRADA[indice]?.id ?? USUARIOS_ENTRADA[0]?.id ?? "";
+}
+
+function repuestoDemo(indice) {
+  return REPUESTOS_ENTRADA[indice] ?? null;
 }
 
 const ENTRADAS_INICIALES = [
   {
     id: 1,
     codigo: "ENT-2026-001",
-    fechaIngreso: "2026-11-12",
-    tipo: "Repuesto suministrado por cliente",
-    cliente: "Industrias Alfa",
-    proveedor: "",
-    servicioId: "SRV-1001",
-    equipo: "Cámara de congelación 1",
-    repuesto: "Compresor scroll Copeland ZB114",
-    marca: "Copeland",
-    modelo: "ZB114KCE-TFD",
-    numeroSerie: "CLI-8942-01",
-    cantidad: 1,
-    estadoFisico: "Nuevo",
-    recibidoPor: "Laura Gómez",
-    estado: "Instalado",
-    evidencia: "evidencias/ENT-2026-001.jpg",
+    tipoEntrada: "repuesto_cliente",
+    usuarioId: usuarioDemo(0),
+    clienteOrigenId: clienteDemo(0),
+    servicioId: servicioDemo(0),
+    equipoId: equipoDemo(0),
+    fechaEntrada: "2026-11-12",
+    evidenciaUrl: "evidencias/ENT-2026-001.jpg",
     observaciones:
-      "El cliente entregó el compresor en caja cerrada. Se instaló y se devolvió la caja al cliente.",
+      "El cliente entregó un compresor y un filtro secador para instalación en la cámara de congelación.",
+    estado: "Instalado",
+    detalles: [
+      {
+        id: 1,
+        repuestoId: repuestoDemo(0)?.id ?? null,
+        repuestoNombre: repuestoDemo(0)?.nombre ?? "Compresor Scroll 5HP",
+        cantidadRequerida: 1,
+        estadoFisico: "nuevo",
+        numeroSerie: "CLI-8942-01",
+        observaciones: "Compresor entregado en caja cerrada.",
+      },
+      {
+        id: 2,
+        repuestoId: null,
+        repuestoNombre: "Filtro secador 3/8",
+        cantidadRequerida: 2,
+        estadoFisico: "nuevo",
+        numeroSerie: "",
+        observaciones: "Repuesto del cliente, no registrado en el maestro.",
+      },
+    ],
   },
   {
     id: 2,
     codigo: "ENT-2026-002",
-    fechaIngreso: "2026-11-11",
-    tipo: "Compra a proveedor",
-    cliente: "",
-    proveedor: "Refrigeración Total S.A.S.",
+    tipoEntrada: "compra_proveedor",
+    usuarioId: usuarioDemo(1),
+    clienteOrigenId: "",
     servicioId: "",
-    equipo: "Almacén principal",
-    repuesto: "Filtro secador 3/8",
-    marca: "Danfoss",
-    modelo: "DML-053",
-    numeroSerie: "",
-    cantidad: 12,
-    estadoFisico: "Nuevo",
-    recibidoPor: "Carlos Ríos",
+    equipoId: "",
+    fechaEntrada: "2026-11-11",
+    evidenciaUrl: "",
+    observaciones: "Compra genérica a proveedor para reposición de mantenimientos preventivos.",
     estado: "En inventario",
-    evidencia: "",
-    observaciones: "Ingreso a stock para reposición de mantenimientos preventivos.",
+    detalles: [
+      {
+        id: 1,
+        repuestoId: repuestoDemo(2)?.id ?? null,
+        repuestoNombre: repuestoDemo(2)?.nombre ?? "Gas refrigerante R-404A",
+        cantidadRequerida: 12,
+        estadoFisico: "nuevo",
+        numeroSerie: "",
+        observaciones: "",
+      },
+      {
+        id: 2,
+        repuestoId: repuestoDemo(3)?.id ?? null,
+        repuestoNombre: repuestoDemo(3)?.nombre ?? "Termostato Digital",
+        cantidadRequerida: 4,
+        estadoFisico: "nuevo",
+        numeroSerie: "",
+        observaciones: "",
+      },
+    ],
   },
   {
     id: 3,
     codigo: "ENT-2026-003",
-    fechaIngreso: "2026-11-10",
-    tipo: "Garantía",
-    cliente: "Metalúrgica Norte",
-    proveedor: "Bitzer Colombia",
-    servicioId: "SRV-1006",
-    equipo: "Unidad condensadora Bohn",
-    repuesto: "Ventilador de evaporador",
-    marca: "Bitzer",
-    modelo: "FN-032",
-    numeroSerie: "GAR-77821",
-    cantidad: 2,
-    estadoFisico: "Nuevo",
-    recibidoPor: "Andrés Pardo",
-    estado: "En custodia",
-    evidencia: "evidencias/ENT-2026-003.jpg",
+    tipoEntrada: "garantia",
+    usuarioId: usuarioDemo(2),
+    clienteOrigenId: clienteDemo(1),
+    servicioId: servicioDemo(1),
+    equipoId: equipoDemo(1),
+    fechaEntrada: "2026-11-10",
+    evidenciaUrl: "evidencias/ENT-2026-003.jpg",
     observaciones: "Repuesto recibido por garantía mientras se autoriza el cambio.",
+    estado: "En custodia",
+    detalles: [
+      {
+        id: 1,
+        repuestoId: repuestoDemo(1)?.id ?? null,
+        repuestoNombre: repuestoDemo(1)?.nombre ?? "Válvula de Expansión",
+        cantidadRequerida: 1,
+        estadoFisico: "usado",
+        numeroSerie: "GAR-77821",
+        observaciones: "Pendiente de diagnóstico.",
+      },
+    ],
   },
   {
     id: 4,
     codigo: "ENT-2026-004",
-    fechaIngreso: "2026-11-09",
-    tipo: "Equipo recibido",
-    cliente: "Envases del Valle",
-    proveedor: "",
-    servicioId: "SRV-1011",
-    equipo: "Cámara 4",
-    repuesto: "Unidad condensadora Bohn MDS160",
-    marca: "Bohn",
-    modelo: "MDS160-3T",
-    numeroSerie: "BH3311204",
-    cantidad: 1,
-    estadoFisico: "Usado",
-    recibidoPor: "Diana López",
-    estado: "En servicio",
-    evidencia: "evidencias/ENT-2026-004.jpg",
+    tipoEntrada: "equipo_recibido",
+    usuarioId: usuarioDemo(3),
+    clienteOrigenId: clienteDemo(2),
+    servicioId: servicioDemo(2),
+    equipoId: equipoDemo(2),
+    fechaEntrada: "2026-11-09",
+    evidenciaUrl: "evidencias/ENT-2026-004.jpg",
     observaciones: "Equipo recibido para diagnóstico de baja capacidad.",
+    estado: "En servicio",
+    detalles: [],
   },
   {
     id: 5,
     codigo: "ENT-2026-005",
-    fechaIngreso: "2026-11-08",
-    tipo: "Devolución",
-    cliente: "Plásticos Orion",
-    proveedor: "",
-    servicioId: "SRV-1004",
-    equipo: "Línea de producción",
-    repuesto: "Válvula de expansión",
-    marca: "Danfoss",
-    modelo: "TEX-5",
-    numeroSerie: "CLI-4451-08",
-    cantidad: 1,
-    estadoFisico: "Con detalles",
-    recibidoPor: "Laura Gómez",
-    estado: "Devuelto",
-    evidencia: "",
+    tipoEntrada: "devolucion",
+    usuarioId: usuarioDemo(4),
+    clienteOrigenId: clienteDemo(3),
+    servicioId: servicioDemo(3),
+    equipoId: equipoDemo(3),
+    fechaEntrada: "2026-11-08",
+    evidenciaUrl: "",
     observaciones: "El cliente retiró la válvula que había suministrado para revisión.",
+    estado: "Devuelto",
+    detalles: [
+      {
+        id: 1,
+        repuestoId: null,
+        repuestoNombre: "Válvula de expansión del cliente",
+        cantidadRequerida: 1,
+        estadoFisico: "con_detalle",
+        numeroSerie: "CLI-4451-08",
+        observaciones: "Repuesto no registrado en el maestro.",
+      },
+    ],
   },
   {
     id: 6,
     codigo: "ENT-2026-006",
-    fechaIngreso: "2026-11-07",
-    tipo: "Repuesto suministrado por cliente",
-    cliente: "Agroindustrial Central",
-    proveedor: "",
-    servicioId: "SRV-1002",
-    equipo: "Cuarto frío 2",
-    repuesto: "Motor ventilador evaporador",
-    marca: "Bohn",
-    modelo: "MOT-104",
-    numeroSerie: "CLI-5520-06",
-    cantidad: 2,
-    estadoFisico: "Nuevo",
-    recibidoPor: "Carlos Ríos",
-    estado: "Recibido",
-    evidencia: "",
-    observaciones: "Pendiente de programación para instalación en el evaporador 2.",
-  },
-  {
-    id: 7,
-    codigo: "ENT-2026-007",
-    fechaIngreso: "2026-11-06",
-    tipo: "Compra a proveedor",
-    cliente: "",
-    proveedor: "Danfoss Colombia",
+    tipoEntrada: "otro",
+    usuarioId: usuarioDemo(5),
+    clienteOrigenId: "",
     servicioId: "",
-    equipo: "Almacén principal",
-    repuesto: "Válvula de expansión electrónica",
-    marca: "Danfoss",
-    modelo: "ETS-6",
-    numeroSerie: "",
-    cantidad: 4,
-    estadoFisico: "Nuevo",
-    recibidoPor: "Diana López",
-    estado: "En inventario",
-    evidencia: "",
-    observaciones: "Ingreso a stock para futuras instalaciones.",
-  },
-  {
-    id: 8,
-    codigo: "ENT-2026-008",
-    fechaIngreso: "2026-11-05",
-    tipo: "Equipo recibido",
-    cliente: "Alimentos del Sur",
-    proveedor: "",
-    servicioId: "SRV-1003",
-    equipo: "Túnel de congelación",
-    repuesto: "Evaporador Bohn ADT-104",
-    marca: "Bohn",
-    modelo: "ADT-104",
-    numeroSerie: "CLI-6612-08",
-    cantidad: 1,
-    estadoFisico: "Usado",
-    recibidoPor: "Andrés Pardo",
-    estado: "En custodia",
-    evidencia: "evidencias/ENT-2026-008.jpg",
-    observaciones: "Equipo recibido para revisión de aletas y motoventiladores.",
+    equipoId: "",
+    fechaEntrada: "2026-11-07",
+    evidenciaUrl: "",
+    observaciones: "Ingreso de material de prueba para revisión interna.",
+    estado: "Recibido",
+    detalles: [
+      {
+        id: 1,
+        repuestoId: null,
+        repuestoNombre: "Material de prueba",
+        cantidadRequerida: 1,
+        estadoFisico: "usado",
+        numeroSerie: "",
+        observaciones: "",
+      },
+    ],
   },
 ];
 
 export function getInitialEntries() {
-  return ENTRADAS_INICIALES.map((entrada) => ({ ...entrada }));
+  return ENTRADAS_INICIALES.map((entrada) => ({
+    ...entrada,
+    detalles: (entrada.detalles ?? []).map((detalle) => ({ ...detalle })),
+  }));
 }
 
 export function getNextEntryCode(entradas = []) {
@@ -236,28 +267,106 @@ export function formatEntryDate(fecha) {
   return `${day}/${month}/${year}`;
 }
 
-export function getEntryOrigin(entrada) {
-  if (entrada?.cliente) return entrada.cliente;
-  if (entrada?.proveedor) return `Proveedor: ${entrada.proveedor}`;
-  return "Sin origen";
+export function getTipoEntradaLabel(tipoEntrada) {
+  return (
+    TIPOS_ENTRADA.find((tipo) => tipo.value === tipoEntrada)?.label ??
+    tipoEntrada ??
+    "Sin tipo"
+  );
 }
 
-export function getServiceOptions(cliente = "") {
+export function getEstadoFisicoLabel(estadoFisico) {
+  return (
+    ESTADOS_FISICOS.find((estado) => estado.value === estadoFisico)?.label ??
+    estadoFisico ??
+    "Sin estado"
+  );
+}
+
+export function getClienteLabel(clienteOrigenId) {
+  return (
+    CLIENTES_ENTRADA.find((cliente) => cliente.id === clienteOrigenId)?.nombre ?? ""
+  );
+}
+
+export function getServicioLabel(servicioId) {
+  const servicio = SERVICIOS_ENTRADA.find((item) => item.id === servicioId);
+  if (!servicio) return "Sin servicio asociado";
+  return `${servicio.nombre} · ${formatEntryDate(servicio.fecha)}`;
+}
+
+export function getUsuarioLabel(usuarioId) {
+  const usuario = USUARIOS_ENTRADA.find((item) => item.id === usuarioId);
+  return usuario ? `${usuario.nombre} (${usuario.codigo})` : "Sin usuario";
+}
+
+export function getEquipoLabel(equipoId) {
+  const equipo = EQUIPOS_ENTRADA.find((item) => item.id === equipoId);
+  if (!equipo) return "Sin equipo asociado";
+  return `${equipo.nombre} · ${equipo.empresa}`;
+}
+
+export function getRepuestoLabel(detalle) {
+  if (!detalle) return "Sin repuesto";
+  if (detalle.repuestoNombre) return detalle.repuestoNombre;
+
+  const repuesto = REPUESTOS_ENTRADA.find((item) => item.id === detalle.repuestoId);
+  return repuesto?.nombre ?? "Repuesto no registrado";
+}
+
+export function getRepuestoMaster(nombre) {
+  const buscado = String(nombre ?? "").trim().toLocaleLowerCase("es");
+  if (!buscado) return null;
+
+  return (
+    REPUESTOS_ENTRADA.find(
+      (repuesto) =>
+        repuesto.nombre.toLocaleLowerCase("es") === buscado ||
+        repuesto.referencia.toLocaleLowerCase("es") === buscado,
+    ) ?? null
+  );
+}
+
+export function getEntryOrigin(entrada) {
+  return getClienteLabel(entrada?.clienteOrigenId) || getTipoEntradaLabel(entrada?.tipoEntrada);
+}
+
+export function getDetalleResumen(entrada) {
+  const detalles = entrada?.detalles ?? [];
+  if (detalles.length === 0) return "Sin repuestos";
+
+  const primero = getRepuestoLabel(detalles[0]);
+  return detalles.length > 1 ? `${primero} +${detalles.length - 1}` : primero;
+}
+
+export function getCantidadTotal(entrada) {
+  return (entrada?.detalles ?? []).reduce(
+    (total, detalle) => total + (Number(detalle.cantidadRequerida) || 0),
+    0,
+  );
+}
+
+export function getServiceOptions(clienteOrigenId = "") {
+  const cliente = getClienteLabel(clienteOrigenId);
   const servicios = cliente
-    ? demoServices.filter((servicio) => servicio.client === cliente)
-    : demoServices;
+    ? SERVICIOS_ENTRADA.filter((servicio) => servicio.cliente === cliente)
+    : SERVICIOS_ENTRADA;
 
   return servicios.slice(0, 40).map((servicio) => ({
     value: servicio.id,
-    label: `${servicio.id} · ${servicio.serviceType} · ${formatEntryDate(servicio.date)}`,
+    label: `${servicio.nombre} · ${formatEntryDate(servicio.fecha)}`,
   }));
 }
 
-export function getServiceLabel(servicioId) {
-  if (!servicioId) return "Sin servicio asociado";
-
-  const servicio = demoServices.find((item) => item.id === servicioId);
-  if (!servicio) return servicioId;
-
-  return `${servicio.id} · ${servicio.serviceType} · ${formatEntryDate(servicio.date)}`;
+export function requiereCliente(tipoEntrada) {
+  return tipoEntrada === "repuesto_cliente";
 }
+
+export function requiereEquipo(tipoEntrada) {
+  return tipoEntrada === "equipo_recibido";
+}
+
+export function requiereObservaciones(tipoEntrada) {
+  return tipoEntrada === "otro";
+}
+
