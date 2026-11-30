@@ -1,45 +1,69 @@
-export const CARGOS_EMPLEADO = [
-  "Técnico de refrigeración",
-  "Técnico electricista",
-  "Supervisor de mantenimiento",
-  "Coordinador de operaciones",
-  "Auxiliar de mantenimiento",
-  "Almacenista",
-  "Administrativo",
+export const CARGOS = [
+  {
+    id: 1,
+    nombre: "Técnico de refrigeración",
+    descripcion: "Instalación y mantenimiento de sistemas de refrigeración.",
+    estado: true,
+  },
+  {
+    id: 2,
+    nombre: "Técnico electricista",
+    descripcion: "Mantenimiento de tableros, protecciones y sistemas eléctricos.",
+    estado: true,
+  },
+  {
+    id: 3,
+    nombre: "Supervisor de mantenimiento",
+    descripcion: "Coordinación de rutas y trabajos de mantenimiento.",
+    estado: true,
+  },
+  {
+    id: 4,
+    nombre: "Coordinador de operaciones",
+    descripcion: "Planificación operativa y seguimiento de servicios.",
+    estado: true,
+  },
+  {
+    id: 5,
+    nombre: "Auxiliar de mantenimiento",
+    descripcion: "Apoyo en actividades preventivas y correctivas.",
+    estado: true,
+  },
+  {
+    id: 6,
+    nombre: "Almacenista",
+    descripcion: "Control de repuestos, herramientas e inventario.",
+    estado: true,
+  },
+  {
+    id: 7,
+    nombre: "Administrativo",
+    descripcion: "Gestión documental y soporte administrativo.",
+    estado: true,
+  },
 ];
 
-export const AREAS_EMPLEADO = [
-  "Mantenimiento",
-  "Operaciones",
-  "Administración",
-  "Almacén",
-  "Comercial",
-];
-
-export const TIPOS_CONTRATO = [
-  "Indefinido",
-  "Término fijo",
-  "Obra o labor",
-  "Aprendizaje",
+export const ROLES_USUARIO = [
+  { id: 1, nombre: "Administrador" },
+  { id: 2, nombre: "Técnico" },
 ];
 
 export const ESTADOS_EMPLEADO = ["Activo", "Inactivo"];
 
-const EMPLEADOS_INICIALES = [
+// Semilla de demostración. El servicio la separa en usuarios y empleados
+// para reflejar la estructura de la base de datos normalizada.
+const EMPLEADOS_DEMO = [
   {
     id: 1,
     codigo: "EMP-001",
     nombre: "Carlos Mendoza",
     documento: "1.045.887.221",
-    cargo: "Técnico de refrigeración",
-    area: "Mantenimiento",
+    cargoId: 1,
     telefono: "+57 300 456 7890",
-    email: "carlos.mendoza@artefrio.com",
+    correo: "carlos.mendoza@artefrio.com",
     fechaIngreso: "2021-03-15",
-    tipoContrato: "Indefinido",
-    estado: "Activo",
-    contactoEmergenciaNombre: "Marta Mendoza",
-    contactoEmergenciaTelefono: "+57 301 222 3344",
+    rolId: 2,
+    estado: true,
     observaciones:
       "Certificado en manejo de refrigerantes R-404A y R-449A. Disponible para atención de emergencias.",
   },
@@ -48,15 +72,12 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-002",
     nombre: "Luis Méndez",
     documento: "1.032.554.889",
-    cargo: "Técnico de refrigeración",
-    area: "Operaciones",
+    cargoId: 1,
     telefono: "+57 310 778 9021",
-    email: "luis.mendez@artefrio.com",
+    correo: "luis.mendez@artefrio.com",
     fechaIngreso: "2020-08-03",
-    tipoContrato: "Indefinido",
-    estado: "Activo",
-    contactoEmergenciaNombre: "Ana Méndez",
-    contactoEmergenciaTelefono: "+57 302 445 1188",
+    rolId: 2,
+    estado: true,
     observaciones: "Especialista en sistemas de baja temperatura y cámaras de congelación.",
   },
   {
@@ -64,15 +85,12 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-003",
     nombre: "Ana Silva",
     documento: "52.998.441",
-    cargo: "Técnico electricista",
-    area: "Mantenimiento",
+    cargoId: 2,
     telefono: "+57 315 604 7712",
-    email: "ana.silva@artefrio.com",
+    correo: "ana.silva@artefrio.com",
     fechaIngreso: "2022-01-24",
-    tipoContrato: "Indefinido",
-    estado: "Activo",
-    contactoEmergenciaNombre: "Jorge Silva",
-    contactoEmergenciaTelefono: "+57 318 220 7744",
+    rolId: 2,
+    estado: true,
     observaciones: "Experiencia en tableros de control, variadores y protecciones eléctricas.",
   },
   {
@@ -80,15 +98,12 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-004",
     nombre: "Miguel Rodríguez",
     documento: "1.018.223.774",
-    cargo: "Supervisor de mantenimiento",
-    area: "Mantenimiento",
+    cargoId: 3,
     telefono: "+57 320 889 1145",
-    email: "miguel.rodriguez@artefrio.com",
+    correo: "miguel.rodriguez@artefrio.com",
     fechaIngreso: "2019-06-11",
-    tipoContrato: "Indefinido",
-    estado: "Activo",
-    contactoEmergenciaNombre: "Claudia Rodríguez",
-    contactoEmergenciaTelefono: "+57 311 556 0099",
+    rolId: 2,
+    estado: true,
     observaciones: "Coordina las rutas de mantenimiento preventivo y correctivo.",
   },
   {
@@ -96,15 +111,12 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-005",
     nombre: "Elena Vega",
     documento: "1.144.552.908",
-    cargo: "Coordinador de operaciones",
-    area: "Operaciones",
+    cargoId: 4,
     telefono: "+57 312 441 9903",
-    email: "elena.vega@artefrio.com",
+    correo: "elena.vega@artefrio.com",
     fechaIngreso: "2023-02-06",
-    tipoContrato: "Término fijo",
-    estado: "Activo",
-    contactoEmergenciaNombre: "Sergio Vega",
-    contactoEmergenciaTelefono: "+57 304 117 8822",
+    rolId: 1,
+    estado: true,
     observaciones: "Enlace con clientes para la programación de visitas técnicas.",
   },
   {
@@ -112,15 +124,12 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-006",
     nombre: "Carlos Gómez",
     documento: "79.554.112",
-    cargo: "Auxiliar de mantenimiento",
-    area: "Mantenimiento",
+    cargoId: 5,
     telefono: "+57 301 200 4477",
-    email: "carlos.gomez@artefrio.com",
+    correo: "carlos.gomez@artefrio.com",
     fechaIngreso: "2024-04-18",
-    tipoContrato: "Obra o labor",
-    estado: "Inactivo",
-    contactoEmergenciaNombre: "Rosa Gómez",
-    contactoEmergenciaTelefono: "+57 319 330 5566",
+    rolId: 2,
+    estado: false,
     observaciones: "Contrato finalizado en diciembre de 2025.",
   },
   {
@@ -128,15 +137,12 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-007",
     nombre: "Laura Martínez",
     documento: "43.221.778",
-    cargo: "Administrativo",
-    area: "Administración",
+    cargoId: 7,
     telefono: "+57 300 112 8800",
-    email: "laura.martinez@artefrio.com",
+    correo: "laura.martinez@artefrio.com",
     fechaIngreso: "2021-11-02",
-    tipoContrato: "Indefinido",
-    estado: "Activo",
-    contactoEmergenciaNombre: "Diego Martínez",
-    contactoEmergenciaTelefono: "+57 313 664 2211",
+    rolId: 1,
+    estado: true,
     observaciones: "Gestiona documentación de personal y soporte administrativo.",
   },
   {
@@ -144,15 +150,12 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-008",
     nombre: "Andrés Pineda",
     documento: "1.098.443.221",
-    cargo: "Técnico de refrigeración",
-    area: "Operaciones",
+    cargoId: 1,
     telefono: "+57 317 990 2211",
-    email: "andres.pineda@artefrio.com",
+    correo: "andres.pineda@artefrio.com",
     fechaIngreso: "2023-09-12",
-    tipoContrato: "Aprendizaje",
-    estado: "Activo",
-    contactoEmergenciaNombre: "Marcela Pineda",
-    contactoEmergenciaTelefono: "+57 300 778 4400",
+    rolId: 2,
+    estado: true,
     observaciones: "Aprendiz SENA en etapa productiva, apoyo en mantenimientos preventivos.",
   },
   {
@@ -160,15 +163,12 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-009",
     nombre: "Paola Cárdenas",
     documento: "1.121.556.009",
-    cargo: "Almacenista",
-    area: "Almacén",
+    cargoId: 6,
     telefono: "+57 314 330 1188",
-    email: "paola.cardenas@artefrio.com",
+    correo: "paola.cardenas@artefrio.com",
     fechaIngreso: "2022-07-19",
-    tipoContrato: "Término fijo",
-    estado: "Activo",
-    contactoEmergenciaNombre: "Álvaro Cárdenas",
-    contactoEmergenciaTelefono: "+57 312 889 7711",
+    rolId: 2,
+    estado: true,
     observaciones: "Responsable del control de repuestos y herramientas.",
   },
   {
@@ -176,21 +176,78 @@ const EMPLEADOS_INICIALES = [
     codigo: "EMP-010",
     nombre: "Jorge Salazar",
     documento: "80.441.229",
-    cargo: "Técnico electricista",
-    area: "Mantenimiento",
+    cargoId: 2,
     telefono: "+57 305 772 6644",
-    email: "jorge.salazar@artefrio.com",
+    correo: "jorge.salazar@artefrio.com",
     fechaIngreso: "2020-12-01",
-    tipoContrato: "Indefinido",
-    estado: "Inactivo",
-    contactoEmergenciaNombre: "Nora Salazar",
-    contactoEmergenciaTelefono: "+57 315 443 0099",
+    rolId: 2,
+    estado: false,
     observaciones: "Actualmente en licencia no remunerada.",
   },
 ];
 
+export function getCargoById(cargoId) {
+  const cargo = CARGOS.find((item) => item.id === Number(cargoId));
+  return cargo ? { ...cargo } : null;
+}
+
+export function getRoleById(rolId) {
+  return ROLES_USUARIO.find((item) => item.id === Number(rolId)) ?? null;
+}
+
+export function getInitialCargos() {
+  return CARGOS.filter((cargo) => cargo.estado).map((cargo) => ({ ...cargo }));
+}
+
+export function getRoleName(rolId) {
+  return getRoleById(rolId)?.nombre ?? "Sin rol";
+}
+
+export function getEmployeeStatusLabel(estado) {
+  return estado ? "Activo" : "Inactivo";
+}
+
+const USUARIOS_INICIALES = EMPLEADOS_DEMO.map((empleado, index) => {
+  const prefijo = empleado.rolId === 1 ? "A" : "T";
+  const consecutivo = EMPLEADOS_DEMO
+    .slice(0, index + 1)
+    .filter((item) => item.rolId === empleado.rolId).length;
+
+  return {
+    id: empleado.id,
+    identificador: `${prefijo}-${consecutivo}`,
+    nombre: empleado.nombre,
+    correo: empleado.correo,
+    passwordHash: "mock",
+    telefono: empleado.telefono,
+    rolId: empleado.rolId,
+    estado: empleado.estado,
+    createdAt: `${empleado.fechaIngreso}T08:00:00`,
+    updatedAt: `${empleado.fechaIngreso}T08:00:00`,
+  };
+});
+
+const EMPLEADOS_INICIALES = EMPLEADOS_DEMO.map((empleado) => ({
+  id: empleado.id,
+  usuarioId: empleado.id,
+  codigo: empleado.codigo,
+  documento: empleado.documento,
+  cargoId: empleado.cargoId,
+  fechaIngreso: empleado.fechaIngreso,
+  observaciones: empleado.observaciones,
+  estado: empleado.estado,
+}));
+
 export function getInitialEmployees() {
-  return EMPLEADOS_INICIALES.map((empleado) => ({ ...empleado }));
+  return EMPLEADOS_INICIALES.map((empleado) => {
+    const usuario = USUARIOS_INICIALES.find((item) => item.id === empleado.usuarioId);
+
+    return {
+      ...empleado,
+      usuario: usuario ? { ...usuario } : null,
+      cargo: getCargoById(empleado.cargoId),
+    };
+  });
 }
 
 export function getEmployeeInitials(nombre) {
@@ -200,7 +257,7 @@ export function getEmployeeInitials(nombre) {
     .filter(Boolean)
     .map((parte) => parte[0])
     .join("")
-    .toUpperCase()
+    .toLocaleUpperCase("es")
     .slice(0, 2);
 }
 
@@ -214,6 +271,26 @@ export function getNextEmployeeCode(empleados = []) {
   return `EMP-${String(nextNumber).padStart(3, "0")}`;
 }
 
+export function getNextUserId(empleados = []) {
+  return (
+    empleados.reduce(
+      (highest, empleado) => Math.max(highest, Number(empleado.usuario?.id) || 0),
+      0,
+    ) + 1
+  );
+}
+
+export function getNextUserIdentifier(rolId, empleados = []) {
+  const prefijo = Number(rolId) === 1 ? "A" : "T";
+  const usados = empleados
+    .map((empleado) => empleado.usuario?.identificador)
+    .filter((identificador) => String(identificador ?? "").startsWith(`${prefijo}-`))
+    .map((identificador) => Number(String(identificador).slice(prefijo.length + 1)))
+    .filter((numero) => Number.isFinite(numero));
+
+  return `${prefijo}-${(usados.length ? Math.max(...usados) : 0) + 1}`;
+}
+
 export function formatEmployeeDate(fecha) {
   if (!fecha) return "Sin fecha";
 
@@ -225,3 +302,4 @@ export function formatEmployeeDate(fecha) {
 export function normalizeEmployeeDocument(documento) {
   return String(documento ?? "").replace(/[^\dA-Za-z]/g, "").toLowerCase();
 }
+

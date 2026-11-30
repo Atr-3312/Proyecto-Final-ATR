@@ -9,6 +9,7 @@ export default function ModalFormulario({
   title,
   children,
   isSaving = false,
+  noValidate = false,
   className,
   bodyClassName,
   headerClassName,
@@ -47,7 +48,7 @@ export default function ModalFormulario({
         </>
       }
     >
-      <form id={formId} onSubmit={handleSubmit} className="flex h-full min-h-0 flex-col">
+      <form id={formId} onSubmit={handleSubmit} noValidate={noValidate} className="flex h-full min-h-0 flex-col">
         {children}
       </form>
     </Modal>

@@ -26,19 +26,22 @@ export default function EmpleadosComponent() {
           totalEmpleados={empleados.filteredEmployees.length}
           currentPage={empleados.currentPage}
           pageCount={empleados.pageCount}
-          empleadosPerPage={empleados.empleadosPerPage}
+          pageSize={empleados.pageSize}
+          pageSizes={empleados.pageSizes}
+          rangeStart={empleados.rangeStart}
+          rangeEnd={empleados.rangeEnd}
           onPageChange={empleados.setCurrentPage}
+          onPageSizeChange={empleados.setPageSize}
           searchTerm={empleados.searchTerm}
           onSearchChange={empleados.setSearchTerm}
-          filterArea={empleados.filterArea}
-          onAreaChange={empleados.setFilterArea}
           filterCargo={empleados.filterCargo}
           onCargoChange={empleados.setFilterCargo}
           filterStatus={empleados.filterStatus}
-          onStatusChange={empleados.setFilterStatus}
+          onFilterStatusChange={empleados.setFilterStatus}
           onView={empleados.openView}
           onEdit={empleados.openEdit}
-          onStatusToggle={empleados.openStatusChange}
+          onStatusChange={empleados.updateEmployeeStatus}
+          onDelete={empleados.openDelete}
         />
       </main>
 
@@ -46,10 +49,11 @@ export default function EmpleadosComponent() {
         modalMode={empleados.modalMode}
         selectedEmployee={empleados.selectedEmployee}
         formData={empleados.formData}
+        errores={empleados.errores}
         setFormField={empleados.setFormField}
         onClose={empleados.closeModal}
         onSave={empleados.saveEmployee}
-        onStatusToggle={empleados.toggleEmployeeStatus}
+        onDelete={empleados.deleteEmployee}
       />
 
       <Notificacion

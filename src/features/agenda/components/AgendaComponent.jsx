@@ -354,7 +354,7 @@ export default function AgendaComponent() {
                       }}
                       className={`min-w-0 px-1 pt-3 text-left ${dateKey === selectedDate ? 'bg-slate-50' : 'hover:bg-slate-50/70'}`}
                     >
-                      <span className="block text-center text-[9px] font-bold uppercase text-slate-400">
+                      <span className="block text-center text-[9px] font-bold text-slate-400">
                         {new Intl.DateTimeFormat('es-CO', { weekday: 'short' }).format(date)}
                       </span>
                       <span className={`mx-auto mt-1 flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold ${dateKey === selectedDate ? 'bg-emerald-700 text-white' : 'text-slate-700'}`}>
@@ -385,7 +385,7 @@ export default function AgendaComponent() {
               <div>
                 <div className="grid grid-cols-7 border-b border-slate-100">
                   {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day) => (
-                    <div key={day} className="py-2 text-center text-[9px] font-extrabold uppercase text-slate-400">{day}</div>
+                    <div key={day} className="py-2 text-center text-[9px] font-extrabold text-slate-400">{day}</div>
                   ))}
                 </div>
                 <div className="grid h-[420px] grid-cols-7 grid-rows-6">
@@ -424,7 +424,7 @@ export default function AgendaComponent() {
 
           <aside className="space-y-3">
             <section className="rounded-xl border border-slate-200 bg-white p-3">
-              <h2 className="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Estado de servicios hoy</h2>
+              <h2 className="text-[10px] font-extrabold tracking-wide text-slate-500">Estado de servicios hoy</h2>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <div className="rounded-lg border border-slate-100 bg-slate-50 px-2 py-3 text-center">
                   <FiCheckCircle className="mx-auto text-emerald-500" aria-hidden="true" />
@@ -441,7 +441,7 @@ export default function AgendaComponent() {
 
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
-                <h2 className="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Disponibilidad técnica</h2>
+                <h2 className="text-[10px] font-extrabold tracking-wide text-slate-500">Disponibilidad técnica</h2>
                 <button type="button" onClick={() => { agenda.setSearch(''); setShowFilters(true); }} className="text-[9px] font-bold text-slate-400 hover:text-slate-700">Ver todos</button>
               </div>
               <div className="divide-y divide-slate-100">
@@ -545,7 +545,7 @@ export default function AgendaComponent() {
       >
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <dt className="text-xs font-bold uppercase tracking-wide text-slate-400">Cita</dt>
+            <dt className="text-xs font-bold tracking-wide text-slate-400">Cita</dt>
             <dd className="mt-1 font-bold text-slate-900">{draft.title}</dd>
           </div>
           <div><dt className="text-xs font-bold text-slate-400">Cliente</dt><dd className="mt-1 text-slate-700">{draft.client}</dd></div>
