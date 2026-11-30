@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ModalEliminar, Notificacion } from "@/shared/components";
 import Sidebar from "@/shared/components/Sidebar";
+import DashboardHeader from "@/features/dashboard/components/DashboardHeader";
 import EquipoFichaModal from "../components/EquipoFichaModal";
 import EquipoFormularioModal from "../components/EquipoFormularioModal";
 import EquiposListadoComponent from "../components/EquiposListadoComponent";
@@ -55,10 +56,11 @@ export default function HojaDeVidaPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-800">
+    <div className="min-h-screen bg-slate-100 md:flex">
       <Sidebar currentModule="hojaVida" />
 
-      <main className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 bg-white">
+        <DashboardHeader />
         <EquiposListadoComponent
           records={hv.pagedRecords}
           totalFiltered={hv.totalFiltered}
@@ -85,7 +87,7 @@ export default function HojaDeVidaPage() {
           onNuevoEquipo={() => setCreandoEquipo(true)}
           onConfigurarListas={() => setConfigurandoListas(true)}
         />
-      </main>
+      </div>
 
       <EquipoFichaModal
         isOpen={Boolean(hv.selectedRecord)}

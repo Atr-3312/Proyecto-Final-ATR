@@ -14,10 +14,6 @@ export default function EntradasComponent() {
             <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
               Entradas
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Registra lo que ingresa al taller, incluido el material suministrado
-              por el cliente.
-            </p>
           </div>
           <BotonCrear entidad="entrada" onClick={entradas.openCreate} />
         </header>

@@ -52,9 +52,6 @@ export default function EquiposListadoComponent({
           <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
             Hoja de vida de equipos
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Expediente técnico, salud y mantenimiento de cada equipo.
-          </p>
         </div>
 
         <BotonCrear entidad="equipo" onClick={onNuevoEquipo} />
@@ -132,7 +129,7 @@ export default function EquiposListadoComponent({
         </div>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[880px] border-collapse text-left">
+          <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-slate-200 bg-verde-claro/70 text-[11px] font-bold tracking-wider text-verde-oscuro">
                 <th scope="col" className="px-4 py-3">Equipo</th>
