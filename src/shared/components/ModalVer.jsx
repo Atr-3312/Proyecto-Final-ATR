@@ -30,6 +30,8 @@ export default function ModalVer({
   description,
   details = [],
   children,
+  size = "2xl",
+  noScroll = false,
   className,
   bodyClassName,
   headerClassName,
@@ -45,6 +47,8 @@ export default function ModalVer({
       onClose={onClose}
       title={title}
       description={description}
+      size={size}
+      noScroll={noScroll}
       className={className}
       bodyClassName={bodyClassName}
       headerClassName={headerClassName}

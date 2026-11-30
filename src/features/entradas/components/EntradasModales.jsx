@@ -7,6 +7,9 @@ export default function EntradasModales({
   selectedEntry,
   formData,
   setFormField,
+  setDetalle,
+  agregarDetalle,
+  quitarDetalle,
   onClose,
   onSave,
 }) {
@@ -16,6 +19,9 @@ export default function EntradasModales({
         modalMode={modalMode}
         formData={formData}
         setFormField={setFormField}
+        setDetalle={setDetalle}
+        agregarDetalle={agregarDetalle}
+        quitarDetalle={quitarDetalle}
         onClose={onClose}
         onSave={onSave}
       />
