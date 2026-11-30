@@ -1,5 +1,5 @@
 import React from 'react'
-import { FiAlertTriangle } from 'react-icons/fi'
+import { FiAlertTriangle, FiEdit2, FiEye, FiTrash2 } from 'react-icons/fi'
 import { calculateBusinessDaysSince, isReclamacionAbierta } from '../services/garantiasService'
 import GarantiasPaginacion from './GarantiasPaginacion'
 
@@ -34,6 +34,8 @@ export default function GarantiasTabla({
   pageSize,
   onPageChange,
   onView,
+  onEdit,
+  onDelete,
 }) {
   return (
     <>
@@ -42,11 +44,12 @@ export default function GarantiasTabla({
           <thead className="bg-slate-50/80 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400">
             <tr>
               <th scope="col" className="w-[14%] px-5 py-3.5">ID caso</th>
-              <th scope="col" className="w-[45%] px-5 py-3.5">Cliente / sitio</th>
-              <th scope="col" className="w-[10%] px-5 py-3.5">Fecha</th>
-              <th scope="col" className="w-[9%] px-5 py-3.5">Categoría</th>
-              <th scope="col" className="w-[15%] px-5 py-3.5">Estado</th>
+              <th scope="col" className="w-[18%] px-5 py-3.5">Cliente / sitio</th>
+              <th scope="col" className="w-[16%] px-5 py-3.5 text-center">Fecha</th>
+              <th scope="col" className="w-[11%] px-5 py-3.5 text-center">Categoría</th>
+              <th scope="col" className="w-[20%] px-5 py-3.5 text-center">Estado</th>
               <th scope="col" className="w-[7%] px-5 py-3.5 text-center">Días</th>
+              <th scope="col" className="w-[14%] px-5 py-3.5 text-center">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -60,13 +63,13 @@ export default function GarantiasTabla({
               return (
                 <tr
                   key={reclamacion.id}
-                  className={isOverdue ? 'bg-rose-50/90' : 'bg-white transition-colors hover:bg-slate-50/70'}
+                  className="bg-white transition-colors hover:bg-slate-50/70"
                 >
-                  <td className={`border-l-4 px-5 py-5 ${isOverdue ? 'border-rose-500' : 'border-transparent'}`}>
+                  <td className="border-l-4 border-transparent px-5 py-5">
                     <button
                       type="button"
                       onClick={() => onView(reclamacion)}
-                      className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-extrabold focus:outline-none focus:underline ${isOverdue ? 'text-rose-700' : 'text-[#356c39]'}`}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-extrabold text-[#356c39] focus:outline-none focus:underline"
                       aria-label={`Ver reclamación ${reclamacion.idCaso}`}
                     >
                       {reclamacion.idCaso}
@@ -74,19 +77,21 @@ export default function GarantiasTabla({
                     </button>
                   </td>
                   <td className="px-5 py-4">
-                    <button
-                      type="button"
-                      onClick={() => onView(reclamacion)}
-                      className="text-left text-xs font-bold text-slate-800 underline-offset-4 hover:text-[#356c39] hover:underline focus:outline-none focus:underline"
-                      aria-label={`Ver información del cliente ${reclamacion.cliente}`}
-                    >
-                      {reclamacion.cliente}
-                    </button>
+                    <div className="min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => onView(reclamacion)}
+                        className="min-w-0 truncate text-left text-xs font-bold text-slate-800 underline-offset-4 hover:text-[#356c39] hover:underline focus:outline-none focus:underline"
+                        aria-label={`Ver información del cliente ${reclamacion.cliente}`}
+                      >
+                        {reclamacion.cliente}
+                      </button>
+                    </div>
                     <p className="mt-1 text-[11px] text-slate-400">{reclamacion.sitio}</p>
                   </td>
-                  <td className="whitespace-nowrap px-5 py-4 text-xs text-slate-500">{formatDate(reclamacion.fecha)}</td>
-                  <td className="px-5 py-4 text-xs text-slate-500">{reclamacion.categoria}</td>
-                  <td className="px-5 py-4">
+                  <td className="whitespace-nowrap px-5 py-4 text-center text-xs text-slate-500">{formatDate(reclamacion.fecha)}</td>
+                  <td className="px-5 py-4 text-center text-xs text-slate-500">{reclamacion.categoria}</td>
+                  <td className="px-5 py-4 text-center">
                     <span className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium leading-4 ${statusStyle.pill}`}>
                       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${statusStyle.dot}`} aria-hidden="true" />
                       {reclamacion.estado}
@@ -102,12 +107,43 @@ export default function GarantiasTabla({
                       </span>
                     )}
                   </td>
+                  <td className="px-3 py-4">
+                    <div className="flex items-center justify-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onView(reclamacion)}
+                        aria-label={`Ver garantía ${reclamacion.idCaso}`}
+                        title="Ver detalle"
+                        className="rounded-xl bg-green-50 p-2 text-green-800 transition-colors hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-700"
+                      >
+                        <FiEye aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onEdit(reclamacion)}
+                        aria-label={`Editar garantía ${reclamacion.idCaso}`}
+                        title="Editar"
+                        className="rounded-xl bg-green-50 p-2 text-green-800 transition-colors hover:bg-green-100 focus:outline-none focus:ring-2 focus:ring-green-700"
+                      >
+                        <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(reclamacion)}
+                        aria-label={`Eliminar garantía ${reclamacion.idCaso}`}
+                        title="Eliminar o anular"
+                        className="rounded-xl bg-rose-50 p-2 text-rose-600 transition-colors hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-600"
+                      >
+                        <FiTrash2 aria-hidden="true" className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
                 </tr>
               )
             })}
             {!reclamaciones.length && (
               <tr>
-                <td colSpan="6" className="px-6 py-16 text-center text-sm text-slate-500">
+                <td colSpan="7" className="px-6 py-16 text-center text-sm text-slate-500">
                   No hay reclamaciones que coincidan con los filtros seleccionados.
                 </td>
               </tr>

@@ -15,16 +15,6 @@ const clients = [
 ]
 const serviceTypes = ['Mantenimiento preventivo', 'Mantenimiento correctivo', 'Diagnóstico', 'Instalación']
 const failureTypes = ['Falla eléctrica', 'Desgaste de rodamientos', 'Fuga hidráulica', 'Falla de control', 'Sobrecalentamiento', 'Falla de lubricación']
-const failureCategoryByType = {
-  'Falla eléctrica': 'Electrónica',
-  'Falla de control': 'Electrónica',
-  'Desgaste de rodamientos': 'Mecánica',
-  Sobrecalentamiento: 'Mecánica',
-  'Falla de lubricación': 'Mecánica',
-  'Fuga hidráulica': 'Fuga',
-}
-export const failureCategories = ['Electrónica', 'Mecánica', 'Fuga']
-export const serviceZones = ['Zona Norte', 'Zona Sur', 'Zona Este']
 const statuses = ['En proceso', 'Cancelado']
 
 const formatLocalDate = (date) => {
@@ -48,8 +38,6 @@ export const demoServices = Array.from({ length: 240 }, (_, index) => {
     client: clients[(index * 5) % clients.length],
     serviceType: serviceTypes[(index * 5) % serviceTypes.length],
     failureType,
-    failureCategory: failureCategoryByType[failureType],
-    zone: serviceZones[(index * 2) % serviceZones.length],
     durationHours: Number((1.2 + ((index * 7) % 39) / 10).toFixed(1)),
     satisfactionRating: Number((3.5 + ((index * 3) % 16) / 10).toFixed(1)),
     billingAmount,

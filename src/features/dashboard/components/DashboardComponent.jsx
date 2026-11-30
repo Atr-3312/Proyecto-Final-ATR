@@ -5,8 +5,8 @@ import CompletedServicesChart from './CompletedServicesChart'
 import ClientDemandChart from './ClientDemandChart'
 import DashboardFilters from './DashboardFilters'
 import DashboardHeader from './DashboardHeader'
-import FailureHeatmapChart from './FailureHeatmapChart'
 import ProductivityChart from './ProductivityChart'
+import ServiceTypeDistributionChart from './ServiceTypeDistributionChart'
 import SalesProfitabilityChart from './SalesProfitabilityChart'
 import ReportExportActions from './ReportExportActions'
 import ServiceMetricCard from './ServiceMetricCard'
@@ -23,7 +23,7 @@ export default function DashboardComponent() {
       <main className="mx-auto max-w-[1600px] space-y-5 px-4 py-6 md:px-8 md:py-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">Dashboard Resumen</h1>
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 md:text-4xl">Dashboard</h1>
           </div>
           <ReportExportActions report={{
             filters,
@@ -73,10 +73,7 @@ export default function DashboardComponent() {
 
         <div className="grid gap-5 lg:grid-cols-[minmax(280px,0.9fr)_minmax(0,1.8fr)]">
           <ProductivityChart data={chartData.productivity} />
-          <FailureHeatmapChart
-            data={chartData.failureHeatmap}
-            summary={chartData.failureCategorySummary}
-          />
+          <ServiceTypeDistributionChart data={chartData.servicesByType} total={metrics.total} />
         </div>
 
         <div className="grid items-stretch gap-5 lg:grid-cols-2">

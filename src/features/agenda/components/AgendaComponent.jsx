@@ -54,6 +54,12 @@ export default function AgendaComponent() {
     draft,
     notification,
   } = agenda;
+  const isDraftServiceAvailable = agenda.availableServices.some(
+    (servicio) => servicio.id === draft.serviceId,
+  );
+  const selectedService = agenda.servicios.find(
+    (servicio) => servicio.id === draft.serviceId,
+  );
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState('Día');
   const [currentMonth, setCurrentMonth] = useState(() => {
@@ -490,6 +496,46 @@ export default function AgendaComponent() {
             Título de la cita *
             <input name="title" value={draft.title} onChange={agenda.updateDraft} required placeholder="Ej. Mantenimiento de cámara fría" className={inputClassName} />
           </label>
+          <label className="text-xs font-bold text-slate-700 sm:col-span-2">
+            Servicio del catálogo{!agenda.selectedId ? ' *' : ''}
+            <select
+              name="serviceId"
+              value={draft.serviceId ?? ''}
+              onChange={agenda.updateDraft}
+              required={!agenda.selectedId}
+              disabled={!agenda.servicesLoaded || Boolean(agenda.serviceError)}
+              className={inputClassName}
+            >
+              <option value="">
+                {agenda.servicesLoaded
+                  ? 'Selecciona un servicio disponible'
+                  : 'Cargando servicios...'}
+              </option>
+              {agenda.availableServices.map((servicio) => (
+                <option key={servicio.id} value={servicio.id}>
+                  {servicio.nombre} · {servicio.tipo}
+                </option>
+              ))}
+              {draft.serviceId && !isDraftServiceAvailable && (
+                <option value={draft.serviceId} disabled>
+                  {selectedService?.nombre ?? draft.serviceName ?? 'Servicio asociado'}
+                  {selectedService ? ' · No disponible' : ' · No está en el catálogo'}
+                </option>
+              )}
+            </select>
+            {agenda.serviceError && (
+              <span role="alert" className="mt-1 block font-medium text-rose-600">
+                {agenda.serviceError}
+              </span>
+            )}
+            {!agenda.serviceError
+              && agenda.servicesLoaded
+              && agenda.availableServices.length === 0 && (
+                <span className="mt-1 block font-medium text-amber-700">
+                  No hay servicios disponibles para agendar.
+                </span>
+              )}
+          </label>
           <label className="text-xs font-bold text-slate-700">
             Cliente *
             <input name="client" value={draft.client} onChange={agenda.updateDraft} required placeholder="Nombre del cliente" className={inputClassName} />
@@ -550,6 +596,7 @@ export default function AgendaComponent() {
           </div>
           <div><dt className="text-xs font-bold text-slate-400">Cliente</dt><dd className="mt-1 text-slate-700">{draft.client}</dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Técnico</dt><dd className="mt-1 text-slate-700">{draft.technician}</dd></div>
+          <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-400">Servicio del catálogo</dt><dd className="mt-1 text-slate-700">{draft.serviceName || 'Sin servicio asociado'}</dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Fecha y hora</dt><dd className="mt-1 text-slate-700">{formatDate(draft.date)} - {draft.time}</dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Estado</dt><dd className="mt-1"><span className={`rounded-full px-2 py-1 text-xs font-bold ${statusStyles[draft.status]}`}>{draft.status}</span></dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Tipo</dt><dd className="mt-1 text-slate-700">{draft.type}</dd></div>
