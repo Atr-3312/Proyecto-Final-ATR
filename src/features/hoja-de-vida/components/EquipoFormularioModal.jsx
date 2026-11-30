@@ -12,6 +12,7 @@ import {
 import {
   ESTADOS_EQUIPO,
   ESTADOS_PROXIMO_MANTENIMIENTO,
+  TIPOS_EQUIPO,
 } from "../services/hojaDeVidaService";
 import { Boton, Modal } from "@/shared/components";
 import PasosFormularioComponent from "./PasosFormularioComponent";
@@ -34,7 +35,6 @@ const CAMPOS_REQUERIDOS = {
   salud: ["observacionSalud"],
 };
 
-const OPCIONES_ESTADO = ESTADOS_EQUIPO.map((estado) => ({ value: estado, label: estado }));
 const OPCIONES_ETIQUETA = ESTADOS_PROXIMO_MANTENIMIENTO.map((etiqueta) => ({
   value: etiqueta,
   label: etiqueta,
@@ -60,12 +60,47 @@ function crearEvaporadorInicial() {
   };
 }
 
+function crearCondensadorInicial() {
+  return {
+    marca: "",
+    modelo: "",
+    numeroSerie: "",
+    capacidad: "",
+    tipoGas: "",
+    tipoVentilador: "",
+    numeroVentiladores: "",
+  };
+}
+
+function crearValvulaInicial() {
+  return {
+    tipoValvula: "",
+    marca: "",
+    modelo: "",
+    numeroSerie: "",
+    capacidad: "",
+    tipoGas: "",
+  };
+}
+
+function crearTableroInicial() {
+  return {
+    nombre: "",
+    tipo: "",
+    ubicacion: "",
+    estado: "Operativo",
+    fechaRegistro: "",
+    observaciones: "",
+  };
+}
+
 function crearFormularioInicial() {
   return {
     id: "",
     nombre: "",
     descripcion: "",
     estado: ESTADOS_EQUIPO[0],
+    tipoEquipo: "",
     marca: "",
     modelo: "",
     numeroSerie: "",
@@ -74,6 +109,9 @@ function crearFormularioInicial() {
     voltaje: "",
     compresores: [crearCompresorInicial()],
     evaporadores: [crearEvaporadorInicial()],
+    condensadores: [crearCondensadorInicial()],
+    valvulas: [crearValvulaInicial()],
+    tableros: [crearTableroInicial()],
     notasTecnicas: "",
     empresa: "",
     planta: "",
@@ -124,6 +162,9 @@ function validarPaso(clave, form, idsExistentes) {
   if (clave === "especificaciones") {
     validarComponentes(form.compresores ?? [], "compresores", errores, "compresor");
     validarComponentes(form.evaporadores ?? [], "evaporadores", errores, "evaporador");
+    validarComponentes(form.condensadores ?? [], "condensadores", errores, "condensador");
+    validarComponentes(form.valvulas ?? [], "valvulas", errores, "válvula");
+    validarTableros(form.tableros ?? [], errores);
   }
 
   return errores;
@@ -145,6 +186,20 @@ function validarComponentes(componentes, prefijo, errores, etiqueta) {
 
     if (!String(componente.tipoGas ?? "").trim()) {
       errores[`${prefijo}-${indice}-tipoGas`] = "Indica el gas refrigerante.";
+    }
+  });
+}
+
+// Lista repetible de tableros del formulario de alta.
+function validarTableros(tableros, errores) {
+  if (tableros.length === 0) {
+    errores.tableros = "Agrega al menos un tablero.";
+    return;
+  }
+
+  tableros.forEach((tablero, indice) => {
+    if (!String(tablero.nombre ?? "").trim()) {
+      errores[`tableros-${indice}-nombre`] = "Indica el nombre o identificador.";
     }
   });
 }
@@ -242,6 +297,128 @@ function ListaComponentesFormulario({
               placeholder="R-449A"
               error={errores[`${plural}-${indice}-tipoGas`]}
             />
+            {singular === "condensador" && (
+              <>
+                <CampoTexto
+                  id={`${plural}-${indice}-tipo-ventilador`}
+                  label="Tipo de ventilador"
+                  value={componente.tipoVentilador}
+                  onChange={(valor) => onCambiar(indice, "tipoVentilador", valor)}
+                  placeholder="Axial"
+                />
+                <CampoTexto
+                  id={`${plural}-${indice}-numero-ventiladores`}
+                  label="Número de ventiladores"
+                  type="number"
+                  value={componente.numeroVentiladores}
+                  onChange={(valor) => onCambiar(indice, "numeroVentiladores", valor)}
+                  placeholder="2"
+                />
+              </>
+            )}
+            {singular === "valvula" && (
+              <CampoTexto
+                id={`${plural}-${indice}-tipo-valvula`}
+                label="Tipo de válvula"
+                value={componente.tipoValvula}
+                onChange={(valor) => onCambiar(indice, "tipoValvula", valor)}
+                placeholder="Expansión termostática"
+              />
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ListaTablerosFormulario({
+  tableros,
+  errores,
+  onAgregar,
+  onQuitar,
+  onCambiar,
+}) {
+  return (
+    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-[11px] font-bold text-slate-700">Tableros eléctricos</p>
+          <p className="text-[11px] text-slate-500">Registra cada tablero asociado al equipo.</p>
+        </div>
+        <Boton variant="secundario" type="button" onClick={onAgregar}>
+          <FiPlus className="mr-2" aria-hidden="true" />
+          Agregar tablero
+        </Boton>
+      </div>
+
+      {errores.tableros && (
+        <p className="text-[11px] font-semibold text-rose-600">{errores.tableros}</p>
+      )}
+
+      {tableros.map((tablero, indice) => (
+        <div key={indice} className="rounded-xl border border-slate-200 bg-white p-3">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <p className="text-[11px] font-bold text-slate-700">Tablero {indice + 1}</p>
+
+            {tableros.length > 1 && (
+              <button
+                type="button"
+                onClick={() => onQuitar(indice)}
+                aria-label={`Quitar tablero ${indice + 1}`}
+                className="rounded-lg p-1.5 text-rose-600 transition-colors hover:bg-rose-50"
+              >
+                <FiTrash2 size={15} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <CampoTexto
+              id={`tableros-${indice}-nombre`}
+              label="Nombre o identificador"
+              requerido
+              value={tablero.nombre}
+              onChange={(valor) => onCambiar(indice, "nombre", valor)}
+              placeholder="Tablero de fuerza principal"
+              error={errores[`tableros-${indice}-nombre`]}
+            />
+            <CampoTexto
+              id={`tableros-${indice}-tipo`}
+              label="Tipo"
+              value={tablero.tipo}
+              onChange={(valor) => onCambiar(indice, "tipo", valor)}
+              placeholder="Fuerza, control..."
+            />
+            <CampoTexto
+              id={`tableros-${indice}-ubicacion`}
+              label="Ubicación"
+              value={tablero.ubicacion}
+              onChange={(valor) => onCambiar(indice, "ubicacion", valor)}
+              placeholder="Cuarto técnico"
+            />
+            <CampoTexto
+              id={`tableros-${indice}-estado`}
+              label="Estado"
+              value={tablero.estado}
+              onChange={(valor) => onCambiar(indice, "estado", valor)}
+              placeholder="Operativo"
+            />
+            <CampoTexto
+              id={`tableros-${indice}-fecha`}
+              label="Fecha de registro"
+              type="date"
+              value={tablero.fechaRegistro}
+              onChange={(valor) => onCambiar(indice, "fechaRegistro", valor)}
+            />
+            <CampoAreaTexto
+              id={`tableros-${indice}-observaciones`}
+              label="Observaciones"
+              rows={2}
+              value={tablero.observaciones}
+              onChange={(valor) => onCambiar(indice, "observaciones", valor)}
+              placeholder="Notas del tablero"
+            />
           </div>
         </div>
       ))}
@@ -251,6 +428,8 @@ function ListaComponentesFormulario({
 
 export default function EquipoFormularioModal({
   idsExistentes = [],
+  estados = ESTADOS_EQUIPO,
+  tiposEquipo = TIPOS_EQUIPO,
   onClose,
   onRegistrar,
   onNotify,
@@ -259,6 +438,8 @@ export default function EquipoFormularioModal({
   const [indice, setIndice] = useState(0);
   const [errores, setErrores] = useState({});
   const formId = useId();
+  const opcionesEstado = estados.map((estado) => ({ value: estado, label: estado }));
+  const opcionesTipoEquipo = tiposEquipo.map((tipo) => ({ value: tipo, label: tipo }));
 
   const parte = PASOS[indice];
   const total = PASOS.length;
@@ -346,6 +527,120 @@ export default function EquipoFormularioModal({
     setForm((prev) => ({
       ...prev,
       evaporadores: prev.evaporadores.filter((_, posicion) => posicion !== indiceEvaporador),
+    }));
+    setErrores({});
+  };
+
+  const setCondensador = (indiceCondensador, campo, valor) => {
+    setForm((prev) => ({
+      ...prev,
+      condensadores: prev.condensadores.map((condensador, posicion) =>
+        posicion === indiceCondensador ? { ...condensador, [campo]: valor } : condensador,
+      ),
+    }));
+
+    const llave = `condensadores-${indiceCondensador}-${campo}`;
+    setErrores((prev) => {
+      if (!prev[llave]) return prev;
+      const copia = { ...prev };
+      delete copia[llave];
+      return copia;
+    });
+  };
+
+  const agregarCondensador = () => {
+    setForm((prev) => ({
+      ...prev,
+      condensadores: [...prev.condensadores, crearCondensadorInicial()],
+    }));
+    setErrores((prev) => {
+      if (!prev.condensadores) return prev;
+      const copia = { ...prev };
+      delete copia.condensadores;
+      return copia;
+    });
+  };
+
+  const quitarCondensador = (indiceCondensador) => {
+    setForm((prev) => ({
+      ...prev,
+      condensadores: prev.condensadores.filter((_, posicion) => posicion !== indiceCondensador),
+    }));
+    setErrores({});
+  };
+
+  const setValvula = (indiceValvula, campo, valor) => {
+    setForm((prev) => ({
+      ...prev,
+      valvulas: prev.valvulas.map((valvula, posicion) =>
+        posicion === indiceValvula ? { ...valvula, [campo]: valor } : valvula,
+      ),
+    }));
+
+    const llave = `valvulas-${indiceValvula}-${campo}`;
+    setErrores((prev) => {
+      if (!prev[llave]) return prev;
+      const copia = { ...prev };
+      delete copia[llave];
+      return copia;
+    });
+  };
+
+  const agregarValvula = () => {
+    setForm((prev) => ({
+      ...prev,
+      valvulas: [...prev.valvulas, crearValvulaInicial()],
+    }));
+    setErrores((prev) => {
+      if (!prev.valvulas) return prev;
+      const copia = { ...prev };
+      delete copia.valvulas;
+      return copia;
+    });
+  };
+
+  const quitarValvula = (indiceValvula) => {
+    setForm((prev) => ({
+      ...prev,
+      valvulas: prev.valvulas.filter((_, posicion) => posicion !== indiceValvula),
+    }));
+    setErrores({});
+  };
+
+  const setTablero = (indiceTablero, campo, valor) => {
+    setForm((prev) => ({
+      ...prev,
+      tableros: prev.tableros.map((tablero, posicion) =>
+        posicion === indiceTablero ? { ...tablero, [campo]: valor } : tablero,
+      ),
+    }));
+
+    const llave = `tableros-${indiceTablero}-${campo}`;
+    setErrores((prev) => {
+      if (!prev[llave]) return prev;
+      const copia = { ...prev };
+      delete copia[llave];
+      return copia;
+    });
+  };
+
+  const agregarTablero = () => {
+    setForm((prev) => ({
+      ...prev,
+      tableros: [...prev.tableros, crearTableroInicial()],
+    }));
+    setErrores((prev) => {
+      if (!prev.tableros) return prev;
+      const copia = { ...prev };
+      delete copia.tableros;
+      return copia;
+    });
+  };
+
+  const quitarTablero = (indiceTablero) => {
+    setForm((prev) => ({
+      ...prev,
+      tableros: prev.tableros.filter((_, posicion) => posicion !== indiceTablero),
     }));
     setErrores({});
   };
@@ -445,10 +740,13 @@ export default function EquipoFormularioModal({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <CampoTexto id="equipo-id" label="Código del equipo" requerido value={form.id} onChange={(v) => setCampo("id", v)} placeholder="ART-2024-1180" error={errores.id} />
-              <CampoSeleccion id="equipo-estado" label="Estado" requerido value={form.estado} onChange={(v) => setCampo("estado", v)} opciones={OPCIONES_ESTADO} error={errores.estado} />
+              <CampoSeleccion id="equipo-estado" label="Estado" requerido value={form.estado} onChange={(v) => setCampo("estado", v)} opciones={opcionesEstado} error={errores.estado} />
             </div>
 
-            <CampoTexto id="equipo-nombre" label="Nombre del equipo" requerido value={form.nombre} onChange={(v) => setCampo("nombre", v)} placeholder="Compresor Scroll Copeland ZB114" error={errores.nombre} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <CampoSeleccion id="equipo-tipo" label="Tipo de equipo" value={form.tipoEquipo} onChange={(v) => setCampo("tipoEquipo", v)} opciones={opcionesTipoEquipo} placeholder="Selecciona un tipo" />
+              <CampoTexto id="equipo-nombre" label="Nombre del equipo" requerido value={form.nombre} onChange={(v) => setCampo("nombre", v)} placeholder="Compresor Scroll Copeland ZB114" error={errores.nombre} />
+            </div>
 
             <CampoAreaTexto id="equipo-descripcion" label="Descripción (opcional)" rows={2} value={form.descripcion} onChange={(v) => setCampo("descripcion", v)} placeholder="Función del equipo dentro del proceso…" />
           </>
@@ -491,6 +789,36 @@ export default function EquipoFormularioModal({
               onAgregar={agregarEvaporador}
               onQuitar={quitarEvaporador}
               onCambiar={setEvaporador}
+            />
+
+            <ListaComponentesFormulario
+              titulo="Condensadores"
+              singular="condensador"
+              plural="condensadores"
+              componentes={form.condensadores}
+              errores={errores}
+              onAgregar={agregarCondensador}
+              onQuitar={quitarCondensador}
+              onCambiar={setCondensador}
+            />
+
+            <ListaComponentesFormulario
+              titulo="Válvulas"
+              singular="valvula"
+              plural="valvulas"
+              componentes={form.valvulas}
+              errores={errores}
+              onAgregar={agregarValvula}
+              onQuitar={quitarValvula}
+              onCambiar={setValvula}
+            />
+
+            <ListaTablerosFormulario
+              tableros={form.tableros}
+              errores={errores}
+              onAgregar={agregarTablero}
+              onQuitar={quitarTablero}
+              onCambiar={setTablero}
             />
           </>
         )}

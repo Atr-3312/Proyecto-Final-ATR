@@ -50,7 +50,7 @@ export default function ClientesComponent({ orbit, clientes }) {
               <span className="text-lg font-black leading-none text-verde-oscuro sm:text-2xl">
                 25+
               </span>
-              <span className="mt-1 text-[8px] font-semibold uppercase tracking-widest text-subtitulo sm:text-[10px]">
+              <span className="mt-1 text-[8px] font-semibold tracking-widest text-subtitulo sm:text-[10px]">
                 Años
               </span>
             </div>
@@ -69,7 +69,7 @@ export default function ClientesComponent({ orbit, clientes }) {
           intro
         />
 
-        <p className="mt-4 text-center text-[11px] font-semibold uppercase tracking-widest text-verde-oscuro/40 md:text-xs">
+        <p className="mt-4 text-center text-[11px] font-semibold tracking-widest text-verde-oscuro/40 md:text-xs">
           Arrastra para girar
         </p>
       </div>

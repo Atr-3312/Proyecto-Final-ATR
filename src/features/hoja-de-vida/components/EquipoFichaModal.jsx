@@ -10,35 +10,36 @@ export default function EquipoFichaModal({
   onClose,
   onVerReporte,
   onVerHistorial,
+  onCambiarEstado,
+  estados,
   onRegistrarMantenimiento,
   onGenerarQR,
 }) {
+  if (!isOpen || !record) return null;
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       size="4xl"
       title="Ficha del equipo"
+      noScroll
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">
-            {record && (
-              <>
-                <Boton variant="secundario" className="w-40" onClick={onGenerarQR}>
-                  <FiGrid className="mr-2" aria-hidden="true" />
-                  Generar QR
-                </Boton>
-                <Boton
-                  className="w-40"
-                  onClick={() => onRegistrarMantenimiento(record)}
-                  aria-label="Registrar mantenimiento"
-                  title="Registrar mantenimiento"
-                >
-                  <FiTool className="mr-2" aria-hidden="true" />
-                  Reporte
-                </Boton>
-              </>
-            )}
+            <Boton variant="secundario" className="w-40" onClick={onGenerarQR}>
+              <FiGrid className="mr-2" aria-hidden="true" />
+              Generar QR
+            </Boton>
+            <Boton
+              className="w-40"
+              onClick={() => onRegistrarMantenimiento(record)}
+              aria-label="Registrar mantenimiento"
+              title="Registrar mantenimiento"
+            >
+              <FiTool className="mr-2" aria-hidden="true" />
+              Reporte
+            </Boton>
           </div>
 
           <Boton variant="secundario" onClick={onClose}>
@@ -47,14 +48,14 @@ export default function EquipoFichaModal({
         </div>
       }
     >
-      {record && (
-        <EquipoDetalleComponent
-          record={record}
-          reportes={reportes}
-          onVerReporte={onVerReporte}
-          onVerHistorial={onVerHistorial}
-        />
-      )}
+      <EquipoDetalleComponent
+        record={record}
+        reportes={reportes}
+        onVerReporte={onVerReporte}
+        onVerHistorial={onVerHistorial}
+        onCambiarEstado={onCambiarEstado}
+        estados={estados}
+      />
     </Modal>
   );
 }

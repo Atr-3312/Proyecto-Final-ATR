@@ -9,10 +9,15 @@ export default function ReporteTecnicoModal({
   reporte,
   compresores = [],
   evaporadores = [],
+  condensadores = [],
+  valvulas = [],
+  tableros = [],
   onClose,
   onDescargarPdf,
 }) {
   const [generandoPdf, setGenerandoPdf] = useState(false);
+
+  if (!isOpen || !reporte) return null;
 
   const descargarPdf = async () => {
     if (!onDescargarPdf || generandoPdf) return;
@@ -30,6 +35,7 @@ export default function ReporteTecnicoModal({
       isOpen={isOpen}
       onClose={onClose}
       size="4xl"
+      noScroll
       title={reporte ? `Reporte técnico #${reporte.id}` : "Reporte técnico"}
       footer={
         <>
@@ -54,6 +60,9 @@ export default function ReporteTecnicoModal({
           reporte={reporte}
           compresores={compresores}
           evaporadores={evaporadores}
+          condensadores={condensadores}
+          valvulas={valvulas}
+          tableros={tableros}
         />
       )}
     </Modal>

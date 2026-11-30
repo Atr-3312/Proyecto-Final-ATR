@@ -4,6 +4,7 @@ import Sidebar from "@/shared/components/Sidebar";
 import EquipoFichaModal from "../components/EquipoFichaModal";
 import EquipoFormularioModal from "../components/EquipoFormularioModal";
 import EquiposListadoComponent from "../components/EquiposListadoComponent";
+import ConfiguracionListasModal from "../components/ConfiguracionListasModal";
 import HistorialModal from "../components/HistorialModal";
 import MantenimientoFormularioModal from "../components/MantenimientoFormularioModal";
 import ReporteTecnicoModal from "../components/ReporteTecnicoModal";
@@ -17,6 +18,7 @@ export default function HojaDeVidaPage() {
   const [equipoMantenimiento, setEquipoMantenimiento] = useState(null);
   const [equipoAEliminar, setEquipoAEliminar] = useState(null);
   const [historialAbierto, setHistorialAbierto] = useState(false);
+  const [configurandoListas, setConfigurandoListas] = useState(false);
 
   const confirmarEliminacion = () => {
     if (!equipoAEliminar) return;
@@ -40,6 +42,9 @@ export default function HojaDeVidaPage() {
         reporte: hv.reporte,
         compresores: hv.selectedRecord?.compresores ?? [],
         evaporadores: hv.selectedRecord?.evaporadores ?? [],
+        condensadores: hv.selectedRecord?.condensadores ?? [],
+        valvulas: hv.selectedRecord?.valvulas ?? [],
+        tableros: hv.selectedRecord?.tableros ?? [],
         equipo: hv.selectedRecord,
       });
       hv.notify(`PDF del reporte #${hv.reporte.id} descargado.`);
@@ -55,7 +60,6 @@ export default function HojaDeVidaPage() {
 
       <main className="min-w-0 flex-1">
         <EquiposListadoComponent
-          resumen={hv.resumen}
           records={hv.pagedRecords}
           totalFiltered={hv.totalFiltered}
           searchTerm={hv.searchTerm}
@@ -72,12 +76,14 @@ export default function HojaDeVidaPage() {
           onSearchChange={hv.setSearchTerm}
           onEstadoChange={hv.setEstadoFiltro}
           onEmpresaChange={hv.setEmpresaFiltro}
+          onCambiarEstado={hv.cambiarEstadoEquipo}
           onPageChange={hv.goToPage}
           onPageSizeChange={hv.setPageSize}
           onSelect={hv.openRecord}
           onEliminar={setEquipoAEliminar}
           onLimpiar={hv.clearFiltros}
           onNuevoEquipo={() => setCreandoEquipo(true)}
+          onConfigurarListas={() => setConfigurandoListas(true)}
         />
       </main>
 
@@ -88,6 +94,10 @@ export default function HojaDeVidaPage() {
         onClose={hv.closeRecord}
         onVerReporte={hv.openReporte}
         onVerHistorial={() => setHistorialAbierto(true)}
+        onCambiarEstado={(estado) => {
+          if (hv.selectedRecord) hv.cambiarEstadoEquipo(hv.selectedRecord.id, estado);
+        }}
+        estados={hv.estados}
         onRegistrarMantenimiento={(equipo) => setEquipoMantenimiento(equipo)}
         onGenerarQR={() =>
           hv.notify(`Código QR generado para ${hv.selectedRecord?.id}.`)
@@ -107,13 +117,35 @@ export default function HojaDeVidaPage() {
         reporte={hv.reporte}
         compresores={hv.selectedRecord?.compresores ?? []}
         evaporadores={hv.selectedRecord?.evaporadores ?? []}
+        condensadores={hv.selectedRecord?.condensadores ?? []}
+        valvulas={hv.selectedRecord?.valvulas ?? []}
+        tableros={hv.selectedRecord?.tableros ?? []}
         onClose={hv.closeReporte}
         onDescargarPdf={descargarReportePdf}
       />
 
+      {configurandoListas && (
+        <ConfiguracionListasModal
+          isOpen={configurandoListas}
+          onClose={() => setConfigurandoListas(false)}
+          estados={hv.estados}
+          tiposEquipo={hv.tiposEquipo}
+          usosEstados={hv.usosEstados}
+          usosTipos={hv.usosTipos}
+          onAgregarEstado={hv.agregarEstadoEquipo}
+          onEditarEstado={hv.editarEstadoEquipo}
+          onEliminarEstado={hv.eliminarEstadoEquipo}
+          onAgregarTipo={hv.agregarTipoEquipo}
+          onEditarTipo={hv.editarTipoEquipo}
+          onEliminarTipo={hv.eliminarTipoEquipo}
+        />
+      )}
+
       {creandoEquipo && (
         <EquipoFormularioModal
           idsExistentes={hv.idsEquipos}
+          estados={hv.estados}
+          tiposEquipo={hv.tiposEquipo}
           onClose={() => setCreandoEquipo(false)}
           onRegistrar={(datos) => {
             const nuevo = hv.registrarEquipo(datos);

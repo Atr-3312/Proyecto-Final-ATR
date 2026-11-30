@@ -30,7 +30,7 @@ export default function DashboardFilters({
     <section aria-labelledby="dashboard-filters-heading" className="rounded-2xl border border-slate-300 bg-white p-5 shadow-md">
       <div className="mb-4 flex items-center gap-2 text-emerald-700">
         <FiFilter aria-hidden="true" />
-        <h2 id="dashboard-filters-heading" className="text-sm font-bold uppercase tracking-wide text-slate-700">
+        <h2 id="dashboard-filters-heading" className="text-sm font-bold tracking-wide text-slate-700">
           Filtros para todas las gráficas
         </h2>
       </div>
