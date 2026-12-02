@@ -15,6 +15,10 @@ const emptyAppointment = {
   notes: '',
 };
 
+const isDeletionBlocked = (appointment) => (
+  appointment.status === 'Pendiente' || appointment.status === 'Completada'
+);
+
 function loadAppointments() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -84,6 +88,10 @@ export default function useAgenda() {
   };
 
   const openDelete = (appointment) => {
+    if (isDeletionBlocked(appointment)) {
+      notify('No se puede eliminar una cita pendiente o completada.', 'error');
+      return;
+    }
     setSelectedId(appointment.id);
     setDraft({ ...appointment });
     setIsDeleteOpen(true);
@@ -123,19 +131,51 @@ export default function useAgenda() {
 
   const deleteAppointment = () => {
     const appointment = appointments.find((item) => item.id === selectedId);
+    if (!appointment) {
+      setIsDeleteOpen(false);
+      setSelectedId(null);
+      notify('No se encontró la cita que intentas eliminar.', 'error');
+      return;
+    }
+    if (isDeletionBlocked(appointment)) {
+      setIsDeleteOpen(false);
+      setSelectedId(null);
+      notify('No se puede eliminar una cita pendiente o completada.', 'error');
+      return;
+    }
     persist(appointments.filter((item) => item.id !== selectedId));
     setIsDeleteOpen(false);
     setSelectedId(null);
-    notify(appointment ? `Cita "${appointment.title}" eliminada.` : 'Cita eliminada.');
+    notify(`Cita "${appointment.title}" eliminada.`);
   };
 
-  const cancelAppointment = (appointment) => {
+  const cancelAppointment = (appointment, reason) => {
+    const cancellationReason = reason?.trim();
+    if (!cancellationReason) {
+      notify('Ingresa el motivo de cancelación.', 'error');
+      return false;
+    }
+
+    const currentAppointment = appointments.find((item) => item.id === appointment.id);
+    if (!currentAppointment || currentAppointment.status === 'Cancelada') {
+      notify('No se puede cancelar esta cita.', 'error');
+      return false;
+    }
+
     const nextAppointments = appointments.map((item) => (
-      item.id === appointment.id ? { ...item, status: 'Cancelada' } : item
+      item.id === appointment.id
+        ? {
+          ...item,
+          status: 'Cancelada',
+          cancellationReason,
+          cancelledAt: new Date().toISOString(),
+        }
+        : item
     ));
     persist(nextAppointments);
     setIsViewOpen(false);
     notify(`Cita "${appointment.title}" cancelada.`);
+    return true;
   };
 
   const clearFilters = () => {

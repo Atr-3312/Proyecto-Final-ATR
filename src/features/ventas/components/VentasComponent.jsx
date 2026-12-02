@@ -193,8 +193,8 @@ export default function VentasComponent() {
                               type="button"
                               onClick={() => ventas.requestCancelSale(sale)}
                               disabled={sale.status === 'Anulada'}
-                              aria-label={`Eliminar venta ${sale.id}`}
-                              title={sale.status === 'Anulada' ? 'Venta anulada' : 'Eliminar venta'}
+                              aria-label={`Anular venta ${sale.id}`}
+                              title={sale.status === 'Anulada' ? 'Venta anulada' : 'Anular venta'}
                               className="rounded-lg p-2 text-rose-500 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
                             >
                               <FiTrash2 aria-hidden="true" className="h-4 w-4" />
@@ -314,11 +314,12 @@ export default function VentasComponent() {
         isOpen={ventas.isCancelOpen}
         onClose={() => ventas.setIsCancelOpen(false)}
         onConfirm={() => ventas.cancelSale(ventas.selectedId)}
-        title="Confirmar eliminación"
+        title="Confirmar anulación"
+        confirmLabel="Anular"
+        loadingLabel="Anulando..."
       >
         <p className="text-sm text-slate-600">
-          ¿Deseas eliminar la venta <strong className="text-slate-900">{draft.id}</strong>?
-          {' '}Al confirmarla, quedará anulada.
+          ¿Deseas anular la venta <strong className="text-slate-900">{draft.id}</strong>?
         </p>
       </ModalEliminar>
 

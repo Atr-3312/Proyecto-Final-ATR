@@ -20,6 +20,7 @@ import {
   BotonCrear,
   ModalEliminar,
   ModalFormulario,
+  Modal,
   ModalVer,
   Notificacion,
 } from '../../../shared/components';
@@ -39,6 +40,8 @@ const statusStyles = {
 
 const inputClassName = 'mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-verde-oscuro focus:ring-2 focus:ring-verde-oscuro/20';
 
+const isDeletionBlocked = (status) => status === 'Pendiente' || status === 'Completada';
+
 function formatDate(date) {
   if (!date) return '';
   return new Intl.DateTimeFormat('es-CO', {
@@ -55,6 +58,9 @@ export default function AgendaComponent() {
     notification,
   } = agenda;
   const [showFilters, setShowFilters] = useState(false);
+  const [appointmentToCancel, setAppointmentToCancel] = useState(null);
+  const [cancellationReason, setCancellationReason] = useState('');
+  const [cancellationError, setCancellationError] = useState('');
   const [viewMode, setViewMode] = useState('Día');
   const [currentMonth, setCurrentMonth] = useState(() => {
     const firstDate = agenda.appointments[0]?.date;
@@ -114,6 +120,23 @@ export default function AgendaComponent() {
     (appointment) => appointment.status === 'Completada',
   ).length;
   const pendingCount = todayAppointments.length - completedCount;
+  const openCancel = (appointment) => {
+    setAppointmentToCancel(appointment);
+    setCancellationReason('');
+    setCancellationError('');
+    agenda.setIsViewOpen(false);
+  };
+  const confirmCancellation = () => {
+    if (!cancellationReason.trim()) {
+      setCancellationError('Ingresa el motivo de cancelación.');
+      return;
+    }
+    if (agenda.cancelAppointment(appointmentToCancel, cancellationReason)) {
+      setAppointmentToCancel(null);
+      setCancellationReason('');
+      setCancellationError('');
+    }
+  };
   const weekStart = (() => {
     const date = new Date(`${selectedDate}T12:00:00`);
     const mondayOffset = (date.getDay() + 6) % 7;
@@ -322,11 +345,11 @@ export default function AgendaComponent() {
                           <FiEdit2 className="h-3 w-3" aria-hidden="true" />
                         </button>
                         {appointment.status !== 'Cancelada' && (
-                          <button type="button" onClick={() => agenda.cancelAppointment(appointment)} title="Cancelar cita" aria-label={`Cancelar ${appointment.title}`} className="rounded p-1 text-slate-500 hover:bg-white hover:text-amber-700">
+                          <button type="button" onClick={() => openCancel(appointment)} title="Cancelar cita" aria-label={`Cancelar ${appointment.title}`} className="rounded p-1 text-slate-500 hover:bg-white hover:text-amber-700">
                             <FiX className="h-3 w-3" aria-hidden="true" />
                           </button>
                         )}
-                        <button type="button" onClick={() => agenda.openDelete(appointment)} title="Eliminar cita" aria-label={`Eliminar ${appointment.title}`} className="rounded p-1 text-slate-500 hover:bg-white hover:text-rose-600">
+                        <button type="button" onClick={() => agenda.openDelete(appointment)} disabled={isDeletionBlocked(appointment.status)} title={isDeletionBlocked(appointment.status) ? 'No se puede eliminar una cita pendiente o completada' : 'Eliminar cita'} aria-label={`Eliminar ${appointment.title}`} className="rounded p-1 text-slate-500 hover:bg-white hover:text-rose-600 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent">
                           <FiTrash2 className="h-3 w-3" aria-hidden="true" />
                         </button>
                       </div>
@@ -521,10 +544,12 @@ export default function AgendaComponent() {
           </label>
           <label className="text-xs font-bold text-slate-700">
             Estado
-            <select name="status" value={draft.status} onChange={agenda.updateDraft} className={inputClassName}>
-              {appointmentStatuses.map((status) => (
+            <select name="status" value={draft.status} onChange={agenda.updateDraft} disabled={draft.status === 'Cancelada'} className={inputClassName}>
+              {appointmentStatuses
+                .filter((status) => status !== 'Cancelada' || draft.status === 'Cancelada')
+                .map((status) => (
                 <option key={status} value={status}>{status}</option>
-              ))}
+                ))}
             </select>
           </label>
           <label className="text-xs font-bold text-slate-700 sm:col-span-2">
@@ -555,6 +580,25 @@ export default function AgendaComponent() {
           <div><dt className="text-xs font-bold text-slate-400">Tipo</dt><dd className="mt-1 text-slate-700">{draft.type}</dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Dirección</dt><dd className="mt-1 flex gap-2 text-slate-700"><FiMapPin className="mt-0.5 shrink-0 text-verde-oscuro" aria-hidden="true" />{draft.address || 'No registrada'}</dd></div>
           <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-400">Notas</dt><dd className="mt-1 whitespace-pre-wrap text-slate-700">{draft.notes || 'Sin notas'}</dd></div>
+          {draft.status === 'Cancelada' && (
+            <>
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-bold text-rose-700">Motivo de cancelación</dt>
+                <dd className="mt-1 whitespace-pre-wrap text-slate-700">{draft.cancellationReason || 'Sin motivo registrado'}</dd>
+              </div>
+              <div className="sm:col-span-2">
+                <dt className="text-xs font-bold text-slate-400">Cancelada el</dt>
+                <dd className="mt-1 text-slate-700">
+                  {draft.cancelledAt
+                    ? new Intl.DateTimeFormat('es-CO', {
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    }).format(new Date(draft.cancelledAt))
+                    : 'Fecha no registrada'}
+                </dd>
+              </div>
+            </>
+          )}
         </dl>
         <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-4">
           <button
@@ -570,7 +614,7 @@ export default function AgendaComponent() {
           {draft.status !== 'Cancelada' && (
             <button
               type="button"
-              onClick={() => agenda.cancelAppointment(draft)}
+              onClick={() => openCancel(draft)}
               className="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50"
             >
               Cancelar
@@ -582,12 +626,64 @@ export default function AgendaComponent() {
               agenda.setIsViewOpen(false);
               agenda.openDelete(draft);
             }}
-            className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+            disabled={isDeletionBlocked(draft.status)}
+            title={isDeletionBlocked(draft.status) ? 'No se puede eliminar una cita pendiente o completada' : 'Eliminar cita'}
+            className="rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-transparent"
           >
             Eliminar
           </button>
         </div>
       </ModalVer>
+
+      <Modal
+        isOpen={Boolean(appointmentToCancel)}
+        onClose={() => {
+          setAppointmentToCancel(null);
+          setCancellationReason('');
+          setCancellationError('');
+        }}
+        title="Cancelar cita"
+        footer={
+          <>
+            <Boton onClick={confirmCancellation}>Confirmar cancelación</Boton>
+            <Boton
+              variant="secundario"
+              onClick={() => {
+                setAppointmentToCancel(null);
+                setCancellationReason('');
+                setCancellationError('');
+              }}
+            >
+              Volver
+            </Boton>
+          </>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          Indica por qué se cancela la cita{' '}
+          <strong className="text-slate-900">{appointmentToCancel?.title}</strong>.
+        </p>
+        <label className="mt-4 block text-sm font-medium text-slate-700">
+          Motivo de cancelación *
+          <textarea
+            value={cancellationReason}
+            onChange={(event) => {
+              setCancellationReason(event.target.value);
+              setCancellationError('');
+            }}
+            required
+            maxLength={500}
+            rows={3}
+            placeholder="Describe el motivo de la cancelación..."
+            className={`${inputClassName} resize-y`}
+          />
+        </label>
+        {cancellationError && (
+          <p role="alert" className="mt-2 text-sm font-medium text-red-600">
+            {cancellationError}
+          </p>
+        )}
+      </Modal>
 
       <ModalEliminar
         isOpen={agenda.isDeleteOpen}

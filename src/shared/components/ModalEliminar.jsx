@@ -8,6 +8,8 @@ export default function ModalEliminar({
   title = 'Confirmar eliminación',
   children,
   isDeleting = false,
+  confirmLabel = 'Eliminar',
+  loadingLabel = 'Eliminando...',
 }) {
   return (
     <Modal
@@ -21,7 +23,7 @@ export default function ModalEliminar({
             onClick={onConfirm}
             disabled={isDeleting}
           >
-            {isDeleting ? 'Eliminando...' : 'Eliminar'}
+            {isDeleting ? loadingLabel : confirmLabel}
           </Boton>
           <Boton
             variant="secundario"
