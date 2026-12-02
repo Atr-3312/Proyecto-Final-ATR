@@ -118,6 +118,8 @@ export default function GarantiasComponent() {
                 pageSize={pageSize}
                 onPageChange={setPage}
                 onView={setViewingReclamacion}
+                onEdit={openEditForm}
+                onDelete={openDeleteConfirmation}
               />
             )}
           </section>
@@ -133,8 +135,6 @@ export default function GarantiasComponent() {
       <GarantiaDetalle
         reclamacion={viewingReclamacion}
         onClose={() => setViewingReclamacion(null)}
-        onEdit={openEditForm}
-        onDelete={openDeleteConfirmation}
         onStatusChange={(reclamacion, estado) => {
           const updated = updateReclamacion(reclamacion.id, { ...reclamacion, estado })
           if (updated) setViewingReclamacion((current) => current ? { ...current, estado } : current)

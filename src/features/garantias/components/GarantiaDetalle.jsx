@@ -1,7 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import {
-  FiEdit2,
-  FiTrash2,
   FiFileText,
   FiExternalLink,
   FiTool,
@@ -28,7 +26,7 @@ const sections = [
 const detailLabelClass = 'text-[11px] font-extrabold tracking-[0.1em] text-sky-700'
 const detailCardClass = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm'
 
-export default function GarantiaDetalle({ reclamacion, onClose, onEdit, onDelete, onStatusChange }) {
+export default function GarantiaDetalle({ reclamacion, onClose, onStatusChange }) {
   const [activeSection, setActiveSection] = useState('resumen')
   const statusOptions = [
     'Recibida',
@@ -60,17 +58,7 @@ export default function GarantiaDetalle({ reclamacion, onClose, onEdit, onDelete
       bodyClassName="flex min-h-0 flex-col overflow-hidden px-4 py-3 sm:px-6 sm:py-4"
       footerClassName="flex shrink-0 justify-end gap-2 border-t border-slate-200 bg-white px-4 py-3 sm:px-6"
       footer={(
-        <>
-          <Boton variant="secundario" onClick={() => onEdit(reclamacion)}>
-            <FiEdit2 className="mr-2 h-4 w-4" aria-hidden="true" />
-            Editar
-          </Boton>
-          <Boton variant="peligro" onClick={() => onDelete(reclamacion)}>
-            <FiTrash2 className="mr-2 h-4 w-4" aria-hidden="true" />
-            Eliminar
-          </Boton>
-          <Boton onClick={onClose}>Cerrar</Boton>
-        </>
+        <Boton onClick={onClose}>Cerrar</Boton>
       )}
     >
       {reclamacion && (

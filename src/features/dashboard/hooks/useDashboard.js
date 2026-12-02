@@ -2,8 +2,6 @@ import { useMemo, useState } from 'react'
 import {
   dashboardFilterOptions,
   demoServices,
-  failureCategories,
-  serviceZones,
 } from '../services/dashboardService'
 
 const toLocalDateString = (date) => {
@@ -117,16 +115,11 @@ export default function useDashboard() {
       totals[service.serviceType] = (totals[service.serviceType] || 0) + service.durationHours
       return totals
     }, {})
-    const heatmapCounts = completedServices.reduce((counts, service) => {
-      const key = `${service.failureCategory}:${service.zone}`
-      counts[key] = (counts[key] || 0) + 1
+    const serviceTypeCounts = completedServices.reduce((counts, service) => {
+      counts[service.serviceType] = (counts[service.serviceType] || 0) + 1
       return counts
     }, {})
-    const categoryCounts = completedServices.reduce((counts, service) => {
-      counts[service.failureCategory] = (counts[service.failureCategory] || 0) + 1
-      return counts
-    }, {})
-    const totalFailures = completedServices.length
+    const totalCompletedServices = completedServices.length
     const clientSummary = filteredServices.reduce((clients, service) => {
       if (!clients[service.client]) {
         clients[service.client] = { name: service.client, serviceCount: 0, billedAmount: 0 }
@@ -182,21 +175,13 @@ export default function useDashboard() {
         label: serviceType.replace('Mantenimiento ', ''),
         hours: Number((productivityHours[serviceType] || 0).toFixed(1)),
       })),
-      failureHeatmap: failureCategories.map((category) => ({
-        category,
-        zones: serviceZones.map((zone) => ({
-          zone,
-          count: heatmapCounts[`${category}:${zone}`] || 0,
-        })),
+      servicesByType: dashboardFilterOptions.serviceTypes.map((serviceType) => ({
+        serviceType,
+        count: serviceTypeCounts[serviceType] || 0,
+        percentage: totalCompletedServices
+          ? Math.round(((serviceTypeCounts[serviceType] || 0) / totalCompletedServices) * 100)
+          : 0,
       })),
-      failureCategorySummary: failureCategories.map((category) => {
-        const count = categoryCounts[category] || 0
-        return {
-          category,
-          count,
-          percentage: totalFailures ? Math.round((count / totalFailures) * 100) : 0,
-        }
-      }),
       topClients: Object.values(clientSummary)
         .sort((a, b) => b.serviceCount - a.serviceCount || b.billedAmount - a.billedAmount)
         .slice(0, 10),
