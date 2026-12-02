@@ -1,21 +1,13 @@
 import {
-  FiAlertTriangle,
-  FiBox,
-  FiCheckCircle,
   FiChevronLeft,
   FiChevronRight,
   FiEye,
   FiSearch,
+  FiSettings,
   FiTrash2,
 } from "react-icons/fi";
-import { BotonCrear, StatusBadge, Tarjeta } from "@/shared/components";
-
-const KPIS = [
-  { key: "total", label: "Total equipos", icon: FiBox, tone: "text-verde-oscuro" },
-  { key: "operativos", label: "Operativos", icon: FiCheckCircle, tone: "text-verde-oscuro" },
-  { key: "enMantenimiento", label: "En mantenimiento", icon: FiAlertTriangle, tone: "text-amber-600" },
-  { key: "fueraDeServicio", label: "Fuera de servicio", icon: FiAlertTriangle, tone: "text-rose-600" },
-];
+import { BotonCrear, Tarjeta } from "@/shared/components";
+import EstadoEquipoSelect from "./EstadoEquipoSelect";
 
 const SELECT_CLASS =
   "rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20";
@@ -26,9 +18,8 @@ const ICON_BUTTON =
 const DELETE_BUTTON =
   "rounded-lg bg-rose-50 p-2 text-rose-600 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500";
 
-// Listado de equipos: KPIs, buscador, filtros, tabla y paginación.
+// Listado de equipos: buscador, filtros, tabla y paginación.
 export default function EquiposListadoComponent({
-  resumen,
   records,
   totalFiltered,
   searchTerm,
@@ -45,12 +36,14 @@ export default function EquiposListadoComponent({
   onSearchChange,
   onEstadoChange,
   onEmpresaChange,
+  onCambiarEstado,
   onPageChange,
   onPageSizeChange,
   onSelect,
   onEliminar,
   onLimpiar,
   onNuevoEquipo,
+  onConfigurarListas,
 }) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
@@ -59,38 +52,28 @@ export default function EquiposListadoComponent({
           <h1 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
             Hoja de vida de equipos
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Expediente técnico, salud y mantenimiento de cada equipo.
-          </p>
         </div>
 
         <BotonCrear entidad="equipo" onClick={onNuevoEquipo} />
       </header>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {KPIS.map(({ key, label, icon: Icono, tone }) => (
-          <Tarjeta key={key}>
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {label}
-                </p>
-                <p className="mt-1 text-3xl font-black text-slate-900">{resumen[key]}</p>
-              </div>
-              <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 ${tone}`}>
-                <Icono size={18} aria-hidden="true" />
-              </span>
-            </div>
-          </Tarjeta>
-        ))}
-      </div>
-
       <Tarjeta
-        className="mt-6"
+        className="mt-5 w-full"
         title="Equipos registrados"
         description={`${totalFiltered} equipo${totalFiltered === 1 ? "" : "s"} con los filtros actuales.`}
       >
         <div className="flex flex-col gap-3 border-b border-slate-200 pb-4 lg:flex-row lg:items-center">
+          <button
+            type="button"
+            onClick={onConfigurarListas}
+            aria-label="Configurar estados y tipos de equipo"
+            title="Configurar listas"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20"
+          >
+            <FiSettings size={16} aria-hidden="true" />
+            <span className="hidden sm:inline">Configurar</span>
+          </button>
+
           <div className="relative w-full lg:max-w-xs">
             <FiSearch
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -146,9 +129,9 @@ export default function EquiposListadoComponent({
         </div>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[880px] border-collapse text-left">
+          <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-slate-200 bg-verde-claro/70 text-[11px] font-bold uppercase tracking-wider text-verde-oscuro">
+              <tr className="border-b border-slate-200 bg-verde-claro/70 text-[11px] font-bold tracking-wider text-verde-oscuro">
                 <th scope="col" className="px-4 py-3">Equipo</th>
                 <th scope="col" className="px-4 py-3">Asignado a</th>
                 <th scope="col" className="px-4 py-3">Estado</th>
@@ -174,17 +157,11 @@ export default function EquiposListadoComponent({
                         className="text-left"
                         aria-label={`Abrir ficha de ${record.nombre}`}
                       >
-                        <span className="block font-mono text-[10px] font-bold text-slate-400">
-                          {record.id}
-                        </span>
-                        <span className="block text-sm font-bold text-slate-900">
+                        <span className="block text-xs font-bold text-slate-900">
                           {record.nombre}
                         </span>
-                        <span className="block text-[11px] text-slate-500">
-                          {record.marca} · {record.modelo} · {record.compresores ?? 1} compresor
-                          {(record.compresores ?? 1) === 1 ? "" : "es"} ·{" "}
-                          {record.evaporadores ?? 0} evaporador
-                          {(record.evaporadores ?? 0) === 1 ? "" : "es"}
+                        <span className="mt-0.5 block font-mono text-[10px] font-bold text-slate-400">
+                          {record.id}
                         </span>
                       </button>
                     </td>
@@ -195,7 +172,12 @@ export default function EquiposListadoComponent({
                     </td>
 
                     <td className="px-4 py-3">
-                      <StatusBadge status={record.estado} dot />
+                      <EstadoEquipoSelect
+                        value={record.estado}
+                        onChange={(estado) => onCambiarEstado(record.id, estado)}
+                        estados={estados}
+                        ariaLabel={`Cambiar estado de ${record.nombre}`}
+                      />
                     </td>
 
                     <td className="px-4 py-3 text-xs">

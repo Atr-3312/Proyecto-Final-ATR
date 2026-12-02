@@ -1,21 +1,21 @@
 import {
-  Boton,
   CampoDato,
-  Modal,
+  ModalEliminar,
   ModalFormulario,
   ModalVer,
   StatusBadge,
 } from "../../../shared/components";
 import {
-  AREAS_EMPLEADO,
-  CARGOS_EMPLEADO,
+  CARGOS,
   ESTADOS_EMPLEADO,
-  TIPOS_CONTRATO,
+  ROLES_USUARIO,
   formatEmployeeDate,
   getEmployeeInitials,
+  getEmployeeStatusLabel,
+  getRoleName,
 } from "../services/empleadosService";
 
-function FormField({ id, label, required = false, className = "", children }) {
+function FormField({ id, label, required = false, error, className = "", children }) {
   return (
     <div className={className}>
       <label htmlFor={id} className="mb-1 block text-sm font-semibold text-slate-700">
@@ -27,24 +27,42 @@ function FormField({ id, label, required = false, className = "", children }) {
         )}
       </label>
       {children}
+      {error && (
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1 text-[11px] font-semibold text-rose-600"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-const inputClassName =
-  "w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-verde-oscuro";
+const inputBase =
+  "w-full rounded-xl border px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2";
+
+function inputClass(error) {
+  return `${inputBase} ${
+    error
+      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
+      : "border-slate-200 focus:border-verde-oscuro focus:ring-verde-oscuro/20"
+  }`;
+}
 
 export default function EmpleadosModales({
   modalMode,
   selectedEmployee,
   formData,
+  errores,
   setFormField,
   onClose,
   onSave,
-  onStatusToggle,
+  onDelete,
 }) {
   const isFormOpen = modalMode === "create" || modalMode === "edit";
-  const empleadoActivo = selectedEmployee?.estado === "Activo";
+  const fieldClass = (campo) => inputClass(errores?.[campo]);
 
   return (
     <>
@@ -52,6 +70,7 @@ export default function EmpleadosModales({
         isOpen={isFormOpen}
         onClose={onClose}
         onSubmit={onSave}
+        noValidate
         title={modalMode === "create" ? "Registrar empleado" : "Editar empleado"}
       >
         <p className="text-sm text-slate-500">
@@ -60,25 +79,41 @@ export default function EmpleadosModales({
         </p>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField id="empleado-codigo" label="Código">
-            <input
-              id="empleado-codigo"
-              type="text"
-              disabled
-              value={formData.codigo}
-              className={`${inputClassName} cursor-not-allowed bg-slate-100 font-mono text-slate-500 disabled:opacity-100`}
-            />
-          </FormField>
-
-          <FormField id="empleado-documento" label="Documento" required>
+          <FormField
+            id="empleado-documento"
+            label="Documento"
+            required
+            error={errores?.documento}
+          >
             <input
               id="empleado-documento"
               type="text"
               required
+              maxLength={30}
               value={formData.documento}
               onChange={(event) => setFormField("documento", event.target.value)}
               placeholder="Ej. 1.045.887.221"
-              className={inputClassName}
+              aria-invalid={Boolean(errores?.documento)}
+              aria-describedby={errores?.documento ? "empleado-documento-error" : undefined}
+              className={fieldClass("documento")}
+            />
+          </FormField>
+
+          <FormField
+            id="empleado-ingreso"
+            label="Fecha de ingreso"
+            required
+            error={errores?.fechaIngreso}
+          >
+            <input
+              id="empleado-ingreso"
+              type="date"
+              required
+              value={formData.fechaIngreso}
+              onChange={(event) => setFormField("fechaIngreso", event.target.value)}
+              aria-invalid={Boolean(errores?.fechaIngreso)}
+              aria-describedby={errores?.fechaIngreso ? "empleado-ingreso-error" : undefined}
+              className={fieldClass("fechaIngreso")}
             />
           </FormField>
 
@@ -86,111 +121,119 @@ export default function EmpleadosModales({
             id="empleado-nombre"
             label="Nombre completo"
             required
+            error={errores?.nombre}
             className="sm:col-span-2"
           >
             <input
               id="empleado-nombre"
               type="text"
               required
+              maxLength={150}
               autoComplete="name"
               value={formData.nombre}
               onChange={(event) => setFormField("nombre", event.target.value)}
               placeholder="Ej. Carlos Mendoza"
-              className={inputClassName}
+              aria-invalid={Boolean(errores?.nombre)}
+              aria-describedby={errores?.nombre ? "empleado-nombre-error" : undefined}
+              className={fieldClass("nombre")}
             />
           </FormField>
 
-          <FormField id="empleado-cargo" label="Cargo" required>
+          <FormField
+            id="empleado-cargo"
+            label="Cargo"
+            required
+            error={errores?.cargoId}
+          >
             <select
               id="empleado-cargo"
-              value={formData.cargo}
-              onChange={(event) => setFormField("cargo", event.target.value)}
-              className={inputClassName}
+              value={String(formData.cargoId)}
+              onChange={(event) => setFormField("cargoId", Number(event.target.value))}
+              aria-invalid={Boolean(errores?.cargoId)}
+              aria-describedby={errores?.cargoId ? "empleado-cargo-error" : undefined}
+              className={fieldClass("cargoId")}
             >
-              {CARGOS_EMPLEADO.map((cargo) => (
-                <option key={cargo} value={cargo}>
-                  {cargo}
+              {CARGOS.filter((cargo) => cargo.estado).map((cargo) => (
+                <option key={cargo.id} value={cargo.id}>
+                  {cargo.nombre}
                 </option>
               ))}
             </select>
           </FormField>
 
-          <FormField id="empleado-area" label="Área" required>
+          <FormField
+            id="empleado-rol"
+            label="Rol de acceso"
+            required
+            error={errores?.rolId}
+          >
             <select
-              id="empleado-area"
-              value={formData.area}
-              onChange={(event) => setFormField("area", event.target.value)}
-              className={inputClassName}
+              id="empleado-rol"
+              value={String(formData.rolId)}
+              onChange={(event) => setFormField("rolId", Number(event.target.value))}
+              aria-invalid={Boolean(errores?.rolId)}
+              aria-describedby={errores?.rolId ? "empleado-rol-error" : undefined}
+              className={fieldClass("rolId")}
             >
-              {AREAS_EMPLEADO.map((area) => (
-                <option key={area} value={area}>
-                  {area}
+              {ROLES_USUARIO.map((rol) => (
+                <option key={rol.id} value={rol.id}>
+                  {rol.nombre}
                 </option>
               ))}
             </select>
           </FormField>
 
-          <FormField id="empleado-telefono" label="Teléfono" required>
+          <FormField
+            id="empleado-telefono"
+            label="Teléfono"
+            required
+            error={errores?.telefono}
+          >
             <input
               id="empleado-telefono"
               type="tel"
               required
+              maxLength={20}
               autoComplete="tel"
               value={formData.telefono}
               onChange={(event) => setFormField("telefono", event.target.value)}
               placeholder="Ej. +57 300 456 7890"
-              className={inputClassName}
+              aria-invalid={Boolean(errores?.telefono)}
+              aria-describedby={errores?.telefono ? "empleado-telefono-error" : undefined}
+              className={fieldClass("telefono")}
             />
           </FormField>
 
-          <FormField id="empleado-email" label="Correo electrónico" required>
+          <FormField
+            id="empleado-email"
+            label="Correo electrónico"
+            required
+            error={errores?.correo}
+          >
             <input
               id="empleado-email"
               type="email"
               required
+              maxLength={150}
               autoComplete="email"
-              value={formData.email}
-              onChange={(event) => setFormField("email", event.target.value)}
+              value={formData.correo}
+              onChange={(event) => setFormField("correo", event.target.value)}
               placeholder="nombre@artefrio.com"
-              className={inputClassName}
+              aria-invalid={Boolean(errores?.correo)}
+              aria-describedby={errores?.correo ? "empleado-email-error" : undefined}
+              className={fieldClass("correo")}
             />
           </FormField>
 
-          <FormField id="empleado-ingreso" label="Fecha de ingreso" required>
-            <input
-              id="empleado-ingreso"
-              type="date"
-              required
-              value={formData.fechaIngreso}
-              onChange={(event) => setFormField("fechaIngreso", event.target.value)}
-              className={inputClassName}
-            />
-          </FormField>
-
-          <FormField id="empleado-contrato" label="Tipo de contrato" required>
-            <select
-              id="empleado-contrato"
-              value={formData.tipoContrato}
-              onChange={(event) => setFormField("tipoContrato", event.target.value)}
-              className={inputClassName}
-            >
-              {TIPOS_CONTRATO.map((contrato) => (
-                <option key={contrato} value={contrato}>
-                  {contrato}
-                </option>
-              ))}
-            </select>
-          </FormField>
-
-          <FormField id="empleado-estado" label="Estado" required>
+          <FormField id="empleado-estado" label="Estado" required className="sm:col-span-2">
             <select
               id="empleado-estado"
-              value={formData.estado}
-              onChange={(event) => setFormField("estado", event.target.value)}
-              className={inputClassName}
+              value={String(formData.estado)}
+              onChange={(event) => setFormField("estado", event.target.value === "true")}
+              className={fieldClass("estado")}
             >
-              {ESTADOS_EMPLEADO.map((estado) => (
-                <option key={estado} value={estado}>
+              {ESTADOS_EMPLEADO.map((estado, index) => (
+                <option key={estado} value={String(index === 0)}>
                   {estado}
                 </option>
               ))}
@@ -198,49 +241,23 @@ export default function EmpleadosModales({
           </FormField>
 
           <FormField
-            id="empleado-emergencia-nombre"
-            label="Contacto de emergencia (opcional)"
-          >
-            <input
-              id="empleado-emergencia-nombre"
-              type="text"
-              value={formData.contactoEmergenciaNombre}
-              onChange={(event) =>
-                setFormField("contactoEmergenciaNombre", event.target.value)
-              }
-              placeholder="Nombre del contacto"
-              className={inputClassName}
-            />
-          </FormField>
-
-          <FormField
-            id="empleado-emergencia-telefono"
-            label="Teléfono de emergencia (opcional)"
-          >
-            <input
-              id="empleado-emergencia-telefono"
-              type="tel"
-              value={formData.contactoEmergenciaTelefono}
-              onChange={(event) =>
-                setFormField("contactoEmergenciaTelefono", event.target.value)
-              }
-              placeholder="Ej. +57 301 222 3344"
-              className={inputClassName}
-            />
-          </FormField>
-
-          <FormField
             id="empleado-observaciones"
             label="Observaciones (opcional)"
+            error={errores?.observaciones}
             className="sm:col-span-2"
           >
             <textarea
               id="empleado-observaciones"
               rows={3}
+              maxLength={1000}
               value={formData.observaciones}
               onChange={(event) => setFormField("observaciones", event.target.value)}
               placeholder="Certificaciones, disponibilidad, condiciones especiales..."
-              className={`${inputClassName} resize-y`}
+              aria-invalid={Boolean(errores?.observaciones)}
+              aria-describedby={
+                errores?.observaciones ? "empleado-observaciones-error" : undefined
+              }
+              className={`${fieldClass("observaciones")} resize-y`}
             />
           </FormField>
         </div>
@@ -255,57 +272,56 @@ export default function EmpleadosModales({
           <div className="space-y-5">
             <div className="flex items-start gap-4 rounded-2xl bg-verde-claro/60 p-4">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-verde-oscuro text-lg font-bold text-white">
-                {getEmployeeInitials(selectedEmployee.nombre)}
+                {getEmployeeInitials(selectedEmployee.usuario?.nombre)}
               </span>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-base font-bold text-slate-900">
-                    {selectedEmployee.nombre}
+                    {selectedEmployee.usuario?.nombre ?? "Sin usuario asignado"}
                   </p>
-                  <StatusBadge status={selectedEmployee.estado} dot />
+                  <StatusBadge
+                    status={getEmployeeStatusLabel(selectedEmployee.estado)}
+                    dot
+                  />
                 </div>
                 <p className="font-mono text-xs text-slate-500">
                   {selectedEmployee.codigo}
+                  {selectedEmployee.usuario?.identificador
+                    ? ` · ${selectedEmployee.usuario.identificador}`
+                    : ""}
                 </p>
                 <p className="mt-1 text-xs font-semibold text-slate-600">
-                  {selectedEmployee.cargo} · {selectedEmployee.area}
+                  {selectedEmployee.cargo?.nombre ?? "Sin cargo"}
                 </p>
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <CampoDato label="Documento">{selectedEmployee.documento}</CampoDato>
-              <CampoDato label="Teléfono">{selectedEmployee.telefono}</CampoDato>
+              <CampoDato label="Teléfono">
+                {selectedEmployee.usuario?.telefono || "Sin registrar"}
+              </CampoDato>
               <CampoDato label="Correo electrónico">
-                <span className="break-all">{selectedEmployee.email}</span>
+                <span className="break-all">
+                  {selectedEmployee.usuario?.correo || "Sin registrar"}
+                </span>
               </CampoDato>
               <CampoDato label="Fecha de ingreso">
                 {formatEmployeeDate(selectedEmployee.fechaIngreso)}
               </CampoDato>
-              <CampoDato label="Tipo de contrato">
-                {selectedEmployee.tipoContrato}
+              <CampoDato label="Cargo">
+                {selectedEmployee.cargo?.nombre ?? "Sin cargo"}
+              </CampoDato>
+              <CampoDato label="Rol de acceso">
+                {getRoleName(selectedEmployee.usuario?.rolId)}
+              </CampoDato>
+              <CampoDato label="Identificador de usuario">
+                {selectedEmployee.usuario?.identificador || "Sin asignar"}
               </CampoDato>
             </div>
 
-            {(selectedEmployee.contactoEmergenciaNombre ||
-              selectedEmployee.contactoEmergenciaTelefono) && (
-              <div className="border-t border-slate-200 pt-4">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Contacto de emergencia
-                </p>
-                <div className="mt-2 grid gap-4 sm:grid-cols-2">
-                  <CampoDato label="Nombre">
-                    {selectedEmployee.contactoEmergenciaNombre || "Sin registrar"}
-                  </CampoDato>
-                  <CampoDato label="Teléfono">
-                    {selectedEmployee.contactoEmergenciaTelefono || "Sin registrar"}
-                  </CampoDato>
-                </div>
-              </div>
-            )}
-
             <div className="border-t border-slate-200 pt-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold tracking-wider text-slate-400">
                 Observaciones
               </p>
               <p className="mt-2 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">
@@ -316,40 +332,22 @@ export default function EmpleadosModales({
         )}
       </ModalVer>
 
-      <Modal
-        isOpen={modalMode === "status" && Boolean(selectedEmployee)}
+      <ModalEliminar
+        isOpen={modalMode === "delete" && Boolean(selectedEmployee)}
         onClose={onClose}
-        size="md"
-        title={empleadoActivo ? "Desactivar empleado" : "Reactivar empleado"}
-        footer={
-          <>
-            <Boton
-              variant={empleadoActivo ? "peligro" : "principal"}
-              onClick={onStatusToggle}
-            >
-              {empleadoActivo ? "Desactivar" : "Reactivar"}
-            </Boton>
-            <Boton variant="secundario" onClick={onClose}>
-              Cancelar
-            </Boton>
-          </>
-        }
+        onConfirm={onDelete}
+        title="¿Eliminar empleado?"
       >
         {selectedEmployee && (
-          <div className="space-y-3">
-            <p className="text-sm leading-6 text-slate-600">
-              {empleadoActivo ? "Estás a punto de desactivar a" : "Estás a punto de reactivar a"}{" "}
-              <strong className="text-slate-800">{selectedEmployee.nombre}</strong>{" "}
-              ({selectedEmployee.codigo}).
-            </p>
-            <p className="rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
-              {empleadoActivo
-                ? "El empleado dejará de aparecer como activo en el listado. Su historial y sus datos se conservarán."
-                : "El empleado volverá a estar activo en el listado y podrá asignarse a nuevas actividades."}
-            </p>
-          </div>
+          <p className="text-sm leading-6 text-slate-600">
+            ¿Deseas eliminar a{" "}
+            <strong className="text-slate-800">
+              {selectedEmployee.usuario?.nombre ?? selectedEmployee.codigo}
+            </strong>{" "}
+            ({selectedEmployee.codigo})? Esta acción no se puede deshacer.
+          </p>
         )}
-      </Modal>
+      </ModalEliminar>
     </>
   );
 }

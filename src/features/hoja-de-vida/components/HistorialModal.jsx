@@ -31,7 +31,7 @@ export default function HistorialModal({ isOpen, equipo, reportes, onClose, onVe
             <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <table className="w-full min-w-[560px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-verde-claro/70 text-[10px] font-bold uppercase tracking-wider text-verde-oscuro">
+                  <tr className="border-b border-slate-200 bg-verde-claro/70 text-[10px] font-bold tracking-wider text-verde-oscuro">
                     <th scope="col" className="px-3 py-2">Fecha</th>
                     <th scope="col" className="px-3 py-2">Servicio</th>
                     <th scope="col" className="px-3 py-2">Técnico</th>

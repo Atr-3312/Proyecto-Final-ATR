@@ -8,15 +8,12 @@ export default function EmpleadosComponent() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[1600px] space-y-6 px-4 py-6 md:px-8 md:py-8">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <main className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 md:px-8 md:py-5">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Gestión de empleados
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Administra el personal técnico y administrativo de ATR.
-            </p>
           </div>
           <BotonCrear entidad="empleado" onClick={empleados.openCreate} />
         </header>
@@ -26,19 +23,22 @@ export default function EmpleadosComponent() {
           totalEmpleados={empleados.filteredEmployees.length}
           currentPage={empleados.currentPage}
           pageCount={empleados.pageCount}
-          empleadosPerPage={empleados.empleadosPerPage}
+          pageSize={empleados.pageSize}
+          pageSizes={empleados.pageSizes}
+          rangeStart={empleados.rangeStart}
+          rangeEnd={empleados.rangeEnd}
           onPageChange={empleados.setCurrentPage}
+          onPageSizeChange={empleados.setPageSize}
           searchTerm={empleados.searchTerm}
           onSearchChange={empleados.setSearchTerm}
-          filterArea={empleados.filterArea}
-          onAreaChange={empleados.setFilterArea}
           filterCargo={empleados.filterCargo}
           onCargoChange={empleados.setFilterCargo}
           filterStatus={empleados.filterStatus}
-          onStatusChange={empleados.setFilterStatus}
+          onFilterStatusChange={empleados.setFilterStatus}
           onView={empleados.openView}
           onEdit={empleados.openEdit}
-          onStatusToggle={empleados.openStatusChange}
+          onStatusChange={empleados.updateEmployeeStatus}
+          onDelete={empleados.openDelete}
         />
       </main>
 
@@ -46,10 +46,11 @@ export default function EmpleadosComponent() {
         modalMode={empleados.modalMode}
         selectedEmployee={empleados.selectedEmployee}
         formData={empleados.formData}
+        errores={empleados.errores}
         setFormField={empleados.setFormField}
         onClose={empleados.closeModal}
         onSave={empleados.saveEmployee}
-        onStatusToggle={empleados.toggleEmployeeStatus}
+        onDelete={empleados.deleteEmployee}
       />
 
       <Notificacion

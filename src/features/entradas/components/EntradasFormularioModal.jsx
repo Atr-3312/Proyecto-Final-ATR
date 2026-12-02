@@ -6,25 +6,29 @@ import {
   FiCheckCircle,
   FiLink,
   FiPackage,
+  FiPlus,
+  FiTrash2,
 } from "react-icons/fi";
 import { Boton, Modal } from "../../../shared/components";
 import PasosFormularioEntrada from "./PasosFormularioEntrada";
 import {
   CLIENTES_ENTRADA,
+  EQUIPOS_ENTRADA,
   ESTADOS_ENTRADA,
   ESTADOS_FISICOS,
-  TECNICOS_ENTRADA,
+  REPUESTOS_ENTRADA,
   TIPOS_ENTRADA,
-  afectaInventario,
+  USUARIOS_ENTRADA,
   getServiceOptions,
   requiereCliente,
-  requiereProveedor,
+  requiereEquipo,
+  requiereObservaciones,
 } from "../services/entradasService";
 
 const PASOS = [
   { key: "origen", label: "Origen", icon: FiCalendar },
   { key: "servicio", label: "Servicio y equipo", icon: FiLink },
-  { key: "repuesto", label: "Repuesto", icon: FiPackage },
+  { key: "repuesto", label: "Repuestos", icon: FiPackage },
   { key: "recepcion", label: "Recepción", icon: FiCheckCircle },
 ];
 
@@ -41,48 +45,83 @@ function FormField({ id, label, required = false, className = "", hint, error, c
       </label>
       {children}
       {hint && <p className="mt-1 text-[11px] text-slate-500">{hint}</p>}
-      {error && <p className="mt-1 text-[11px] font-semibold text-rose-600">{error}</p>}
+      {error && (
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1 text-[11px] font-semibold text-rose-600"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }
 
-const inputClassName =
-  "w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-verde-oscuro";
+const inputBase =
+  "w-full rounded-xl border px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2";
+
+function inputClass(error) {
+  return `${inputBase} ${
+    error
+      ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/20"
+      : "border-slate-200 focus:border-verde-oscuro focus:ring-verde-oscuro/20"
+  }`;
+}
 
 function validarPaso(clave, form) {
   const errores = {};
 
   if (clave === "origen") {
-    if (!form.fechaIngreso) errores.fechaIngreso = "Selecciona la fecha de entrada.";
-    if (!form.tipo) errores.tipo = "Selecciona el tipo de entrada.";
-
-    if (requiereCliente(form.tipo) && !form.cliente) {
-      errores.cliente = "Selecciona el cliente que entrega.";
-    }
-
-    if (requiereProveedor(form.tipo) && !form.proveedor.trim()) {
-      errores.proveedor = "Indica el proveedor.";
+    if (!form.fechaEntrada) errores.fechaEntrada = "Selecciona la fecha de entrada.";
+    if (!form.tipoEntrada) errores.tipoEntrada = "Selecciona el tipo de entrada.";
+    if (
+      requiereCliente(form.tipoEntrada) &&
+      !form.clienteOrigenId
+    ) {
+      errores.clienteOrigenId = "Selecciona el cliente que entrega el repuesto.";
     }
   }
 
-  if (clave === "repuesto") {
-    if (!form.repuesto.trim()) {
-      errores.repuesto = "Indica el repuesto o equipo recibido.";
+  if (clave === "servicio") {
+    if (requiereEquipo(form.tipoEntrada) && !form.equipoId) {
+      errores.equipoId = "Selecciona el equipo recibido.";
+    }
+  }
+
+  if (clave === "repuesto" && form.tipoEntrada !== "equipo_recibido") {
+    const detalles = form.detalles ?? [];
+
+    if (detalles.length === 0) {
+      errores.detalles = "Agrega al menos un repuesto.";
     }
 
-    const cantidad = Number(form.cantidad);
-    if (!Number.isInteger(cantidad) || cantidad <= 0) {
-      errores.cantidad = "La cantidad debe ser mayor que cero.";
-    }
+    detalles.forEach((detalle, indice) => {
+      if (!String(detalle.repuestoNombre ?? "").trim()) {
+        errores[`detalle-${indice}-repuesto`] = "Indica el repuesto.";
+      }
 
-    if (!form.estadoFisico) {
-      errores.estadoFisico = "Selecciona el estado físico.";
-    }
+      const cantidad = Number(detalle.cantidadRequerida);
+      if (!Number.isInteger(cantidad) || cantidad <= 0) {
+        errores[`detalle-${indice}-cantidad`] = "Cantidad mayor que cero.";
+      }
+
+      if (!ESTADOS_FISICOS.some((estado) => estado.value === detalle.estadoFisico)) {
+        errores[`detalle-${indice}-estadoFisico`] = "Selecciona el estado físico.";
+      }
+    });
   }
 
   if (clave === "recepcion") {
-    if (!form.recibidoPor) errores.recibidoPor = "Selecciona quién recibe.";
-    if (!form.estado) errores.estado = "Selecciona el estado.";
+    if (!form.usuarioId) errores.usuarioId = "Selecciona quién recibe.";
+    if (!form.estado) errores.estado = "Selecciona el estado de la entrada.";
+    if (
+      requiereObservaciones(form.tipoEntrada) &&
+      !String(form.observaciones ?? "").trim()
+    ) {
+      errores.observaciones =
+        "Para el tipo Otro debes indicar el origen o detalle en observaciones.";
+    }
   }
 
   return errores;
@@ -92,6 +131,9 @@ export default function EntradasFormularioModal({
   modalMode,
   formData,
   setFormField,
+  setDetalle,
+  agregarDetalle,
+  quitarDetalle,
   onClose,
   onSave,
 }) {
@@ -110,23 +152,32 @@ export default function EntradasFormularioModal({
   const parte = PASOS[indice];
   const total = PASOS.length;
   const esUltimo = indice === total - 1;
-  const mostrarCliente = formData.tipo !== "Compra a proveedor";
-  const mostrarProveedor = requiereProveedor(formData.tipo);
-  const opcionesServicio =
-    mostrarCliente && formData.cliente ? getServiceOptions(formData.cliente) : [];
-  const entradaAfectaInventario = afectaInventario(formData.tipo);
+  const mostrarCliente = formData.tipoEntrada !== "compra_proveedor";
+  const mostrarServicio = formData.tipoEntrada !== "compra_proveedor";
+  const opcionesServicio = mostrarServicio
+    ? getServiceOptions(formData.clienteOrigenId)
+    : [];
+  const detalles = formData.detalles ?? [];
+  const fieldClass = (campo) => inputClass(errores[campo]);
 
   const actualizarCampo = (campo, valor) => {
     setFormField(campo, valor);
-    setErrores((prev) => {
-      const copia = { ...prev };
-      delete copia[campo];
-      if (campo === "tipo") {
-        delete copia.cliente;
-        delete copia.proveedor;
-      }
-      return copia;
-    });
+    setErrores({});
+  };
+
+  const actualizarDetalle = (posicion, campo, valor) => {
+    setDetalle(posicion, campo, valor);
+    setErrores({});
+  };
+
+  const agregar = () => {
+    agregarDetalle();
+    setErrores({});
+  };
+
+  const quitar = (posicion) => {
+    quitarDetalle(posicion);
+    setErrores({});
   };
 
   const irA = (posicion) => {
@@ -168,7 +219,7 @@ export default function EntradasFormularioModal({
       onClose={onClose}
       size="3xl"
       title={modalMode === "create" ? "Registrar entrada" : "Editar entrada"}
-      description="Recepción de repuestos y equipos · ATR"
+      description="Cabecera de la entrada y detalle de repuestos · ATR"
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <button
@@ -202,11 +253,20 @@ export default function EntradasFormularioModal({
     >
       <PasosFormularioEntrada pasos={PASOS} indice={indice} onIr={irA} />
 
-      <form id={formId} onSubmit={enviar} className="mt-5 space-y-5">
+      <form id={formId} onSubmit={enviar} noValidate className="mt-5 space-y-5">
+        <datalist id="repuestos-maestro">
+          {REPUESTOS_ENTRADA.map((repuesto) => (
+            <option key={repuesto.id} value={repuesto.nombre}>
+              {repuesto.referencia} · {repuesto.categoria}
+            </option>
+          ))}
+        </datalist>
+
         {parte.key === "origen" && (
           <>
             <p className="text-xs leading-relaxed text-slate-500">
-              Identifica de dónde viene la entrada y a qué cliente o proveedor pertenece.
+              Identifica la procedencia de la entrada. El proveedor no se detalla:
+              el tipo Compra a proveedor funciona como origen genérico.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -216,7 +276,7 @@ export default function EntradasFormularioModal({
                   type="text"
                   disabled
                   value={formData.codigo}
-                  className={`${inputClassName} cursor-not-allowed bg-slate-100 font-mono text-slate-500 disabled:opacity-100`}
+                  className={`${inputClass()} cursor-not-allowed bg-slate-100 font-mono text-slate-500 disabled:opacity-100`}
                 />
               </FormField>
 
@@ -224,14 +284,15 @@ export default function EntradasFormularioModal({
                 id="entrada-fecha"
                 label="Fecha de entrada"
                 required
-                error={errores.fechaIngreso}
+                error={errores.fechaEntrada}
               >
                 <input
                   id="entrada-fecha"
                   type="date"
-                  value={formData.fechaIngreso}
-                  onChange={(event) => actualizarCampo("fechaIngreso", event.target.value)}
-                  className={inputClassName}
+                  value={formData.fechaEntrada}
+                  onChange={(event) => actualizarCampo("fechaEntrada", event.target.value)}
+                  aria-invalid={Boolean(errores.fechaEntrada)}
+                  className={fieldClass("fechaEntrada")}
                 />
               </FormField>
 
@@ -240,22 +301,24 @@ export default function EntradasFormularioModal({
                 label="Tipo de entrada"
                 required
                 className="sm:col-span-2"
-                error={errores.tipo}
+                error={errores.tipoEntrada}
                 hint={
-                  entradaAfectaInventario
-                    ? "Esta compra puede afectar el inventario de repuestos."
-                    : "No aumenta el inventario de ATR; se registra para custodia y trazabilidad."
+                  formData.tipoEntrada === "compra_proveedor"
+                    ? "Compra genérica a proveedor; no se solicita un proveedor específico."
+                    : formData.tipoEntrada === "otro"
+                      ? "Para Otro debes explicar el origen en las observaciones."
+                      : undefined
                 }
               >
                 <select
                   id="entrada-tipo"
-                  value={formData.tipo}
-                  onChange={(event) => actualizarCampo("tipo", event.target.value)}
-                  className={inputClassName}
+                  value={formData.tipoEntrada}
+                  onChange={(event) => actualizarCampo("tipoEntrada", event.target.value)}
+                  className={fieldClass("tipoEntrada")}
                 >
                   {TIPOS_ENTRADA.map((tipo) => (
-                    <option key={tipo} value={tipo}>
-                      {tipo}
+                    <option key={tipo.value} value={tipo.value}>
+                      {tipo.label}
                     </option>
                   ))}
                 </select>
@@ -264,41 +327,27 @@ export default function EntradasFormularioModal({
               {mostrarCliente && (
                 <FormField
                   id="entrada-cliente"
-                  label="Cliente"
-                  required={requiereCliente(formData.tipo)}
-                  error={errores.cliente}
+                  label="Cliente de origen"
+                  required={requiereCliente(formData.tipoEntrada)}
+                  className="sm:col-span-2"
+                  error={errores.clienteOrigenId}
+                  hint="Opcional salvo para repuestos suministrados por el cliente."
                 >
                   <select
                     id="entrada-cliente"
-                    value={formData.cliente}
-                    onChange={(event) => actualizarCampo("cliente", event.target.value)}
-                    className={inputClassName}
+                    value={formData.clienteOrigenId}
+                    onChange={(event) =>
+                      actualizarCampo("clienteOrigenId", event.target.value)
+                    }
+                    className={fieldClass("clienteOrigenId")}
                   >
-                    <option value="">Selecciona un cliente</option>
+                    <option value="">Sin cliente</option>
                     {CLIENTES_ENTRADA.map((cliente) => (
-                      <option key={cliente} value={cliente}>
-                        {cliente}
+                      <option key={cliente.id} value={cliente.id}>
+                        {cliente.nombre}
                       </option>
                     ))}
                   </select>
-                </FormField>
-              )}
-
-              {mostrarProveedor && (
-                <FormField
-                  id="entrada-proveedor"
-                  label="Proveedor"
-                  required
-                  error={errores.proveedor}
-                >
-                  <input
-                    id="entrada-proveedor"
-                    type="text"
-                    value={formData.proveedor}
-                    onChange={(event) => actualizarCampo("proveedor", event.target.value)}
-                    placeholder="Ej. Refrigeración Total S.A.S."
-                    className={inputClassName}
-                  />
                 </FormField>
               )}
             </div>
@@ -308,27 +357,26 @@ export default function EntradasFormularioModal({
         {parte.key === "servicio" && (
           <>
             <p className="text-xs leading-relaxed text-slate-500">
-              Asocia la entrada con el servicio o el equipo que se está atendiendo.
+              Asocia la entrada con el servicio y el equipo cuando aplique.
             </p>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              {mostrarCliente ? (
+            {mostrarServicio ? (
+              <div className="grid gap-4 sm:grid-cols-2">
                 <FormField
                   id="entrada-servicio"
                   label="Servicio asociado (opcional)"
                   className="sm:col-span-2"
                   hint={
-                    formData.cliente
-                      ? "Solo se muestran los servicios del cliente seleccionado."
-                      : "Selecciona un cliente en el paso anterior para filtrar los servicios."
+                    formData.clienteOrigenId
+                      ? "Se muestran los servicios del cliente seleccionado."
+                      : "Puedes seleccionar cualquier servicio del catálogo."
                   }
                 >
                   <select
                     id="entrada-servicio"
                     value={formData.servicioId}
                     onChange={(event) => actualizarCampo("servicioId", event.target.value)}
-                    disabled={!formData.cliente}
-                    className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500`}
+                    className={inputClass()}
                   >
                     <option value="">Sin servicio asociado</option>
                     {opcionesServicio.map((servicio) => (
@@ -338,147 +386,225 @@ export default function EntradasFormularioModal({
                     ))}
                   </select>
                 </FormField>
-              ) : (
-                <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600 sm:col-span-2">
-                  Esta es una compra a proveedor, por lo que no se asocia a un cliente ni
-                  a un servicio.
-                </p>
-              )}
 
-              <FormField id="entrada-equipo" label="Equipo o área" className="sm:col-span-2">
-                <input
+                <FormField
                   id="entrada-equipo"
-                  type="text"
-                  value={formData.equipo}
-                  onChange={(event) => actualizarCampo("equipo", event.target.value)}
-                  placeholder="Ej. Cámara de congelación 1"
-                  className={inputClassName}
-                />
-              </FormField>
-            </div>
+                  label="Equipo asociado"
+                  required={requiereEquipo(formData.tipoEntrada)}
+                  className="sm:col-span-2"
+                  error={errores.equipoId}
+                  hint={
+                    requiereEquipo(formData.tipoEntrada)
+                      ? "Para Equipo recibido debes seleccionar el equipo."
+                      : "Opcional. Puedes dejarlo sin equipo si la entrada es para almacén."
+                  }
+                >
+                  <select
+                    id="entrada-equipo"
+                    value={formData.equipoId}
+                    onChange={(event) => actualizarCampo("equipoId", event.target.value)}
+                    className={fieldClass("equipoId")}
+                  >
+                    <option value="">Sin equipo asociado</option>
+                    {EQUIPOS_ENTRADA.map((equipo) => (
+                      <option key={equipo.id} value={equipo.id}>
+                        {equipo.nombre} · {equipo.empresa}
+                      </option>
+                    ))}
+                  </select>
+                </FormField>
+              </div>
+            ) : (
+              <p className="rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
+                Compra genérica a proveedor: no requiere cliente, servicio ni equipo.
+              </p>
+            )}
           </>
         )}
 
         {parte.key === "repuesto" && (
           <>
-            <p className="text-xs leading-relaxed text-slate-500">
-              Registra la placa o identificación del repuesto o equipo recibido.
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-slate-800">
+                  {formData.tipoEntrada === "equipo_recibido"
+                    ? "Equipo recibido"
+                    : "Repuestos de la entrada"}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                  {formData.tipoEntrada === "equipo_recibido"
+                    ? "Este tipo de entrada se registra con el equipo asociado y no requiere detalle de repuestos."
+                    : "Puedes elegir un repuesto del maestro o escribir uno no registrado, por ejemplo uno suministrado por el cliente."}
+                </p>
+              </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                id="entrada-repuesto"
-                label="Repuesto o equipo recibido"
-                required
-                className="sm:col-span-2"
-                error={errores.repuesto}
-              >
-                <input
-                  id="entrada-repuesto"
-                  type="text"
-                  value={formData.repuesto}
-                  onChange={(event) => actualizarCampo("repuesto", event.target.value)}
-                  placeholder="Ej. Compresor scroll Copeland ZB114"
-                  className={inputClassName}
-                />
-              </FormField>
-
-              <FormField id="entrada-marca" label="Marca">
-                <input
-                  id="entrada-marca"
-                  type="text"
-                  value={formData.marca}
-                  onChange={(event) => actualizarCampo("marca", event.target.value)}
-                  placeholder="Ej. Copeland"
-                  className={inputClassName}
-                />
-              </FormField>
-
-              <FormField id="entrada-modelo" label="Modelo">
-                <input
-                  id="entrada-modelo"
-                  type="text"
-                  value={formData.modelo}
-                  onChange={(event) => actualizarCampo("modelo", event.target.value)}
-                  placeholder="Ej. ZB114KCE-TFD"
-                  className={inputClassName}
-                />
-              </FormField>
-
-              <FormField id="entrada-serie" label="N.º de serie">
-                <input
-                  id="entrada-serie"
-                  type="text"
-                  value={formData.numeroSerie}
-                  onChange={(event) => actualizarCampo("numeroSerie", event.target.value)}
-                  placeholder="Serie o identificación"
-                  className={inputClassName}
-                />
-              </FormField>
-
-              <FormField
-                id="entrada-cantidad"
-                label="Cantidad"
-                required
-                error={errores.cantidad}
-              >
-                <input
-                  id="entrada-cantidad"
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={formData.cantidad}
-                  onChange={(event) => actualizarCampo("cantidad", event.target.value)}
-                  className={inputClassName}
-                />
-              </FormField>
-
-              <FormField
-                id="entrada-estado-fisico"
-                label="Estado físico"
-                required
-                error={errores.estadoFisico}
-              >
-                <select
-                  id="entrada-estado-fisico"
-                  value={formData.estadoFisico}
-                  onChange={(event) => actualizarCampo("estadoFisico", event.target.value)}
-                  className={inputClassName}
-                >
-                  {ESTADOS_FISICOS.map((estado) => (
-                    <option key={estado} value={estado}>
-                      {estado}
-                    </option>
-                  ))}
-                </select>
-              </FormField>
+              {formData.tipoEntrada !== "equipo_recibido" && (
+                <Boton variant="secundario" type="button" onClick={agregar}>
+                  <FiPlus className="mr-2" aria-hidden="true" />
+                  Agregar repuesto
+                </Boton>
+              )}
             </div>
+
+            {errores.detalles && (
+              <p role="alert" className="text-[11px] font-semibold text-rose-600">
+                {errores.detalles}
+              </p>
+            )}
+
+            {formData.tipoEntrada !== "equipo_recibido" && (
+              <div className="space-y-3">
+                {detalles.map((detalle, posicion) => (
+                  <div
+                    key={detalle.id}
+                    className="rounded-xl border border-slate-200 bg-white p-3"
+                  >
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <p className="text-[11px] font-bold text-slate-700">
+                        Repuesto {posicion + 1}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => quitar(posicion)}
+                        aria-label={`Quitar repuesto ${posicion + 1}`}
+                        className="rounded-lg p-1.5 text-rose-600 transition-colors hover:bg-rose-50"
+                      >
+                        <FiTrash2 size={15} aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <FormField
+                        id={`entrada-detalle-${posicion}-repuesto`}
+                        label="Repuesto"
+                        required
+                        className="sm:col-span-2"
+                        error={errores[`detalle-${posicion}-repuesto`]}
+                        hint="Sugerencias del maestro. También puedes escribir un repuesto no registrado."
+                      >
+                        <input
+                          id={`entrada-detalle-${posicion}-repuesto`}
+                          type="text"
+                          list="repuestos-maestro"
+                          value={detalle.repuestoNombre}
+                          onChange={(event) =>
+                            actualizarDetalle(posicion, "repuestoNombre", event.target.value)
+                          }
+                          placeholder="Ej. Compresor Scroll 5HP"
+                          aria-invalid={Boolean(errores[`detalle-${posicion}-repuesto`])}
+                          className={inputClass(errores[`detalle-${posicion}-repuesto`])}
+                        />
+                      </FormField>
+
+                      <FormField
+                        id={`entrada-detalle-${posicion}-cantidad`}
+                        label="Cantidad requerida"
+                        required
+                        error={errores[`detalle-${posicion}-cantidad`]}
+                      >
+                        <input
+                          id={`entrada-detalle-${posicion}-cantidad`}
+                          type="number"
+                          min="1"
+                          step="1"
+                          value={detalle.cantidadRequerida}
+                          onChange={(event) =>
+                            actualizarDetalle(posicion, "cantidadRequerida", event.target.value)
+                          }
+                          aria-invalid={Boolean(errores[`detalle-${posicion}-cantidad`])}
+                          className={inputClass(errores[`detalle-${posicion}-cantidad`])}
+                        />
+                      </FormField>
+
+                      <FormField
+                        id={`entrada-detalle-${posicion}-estado`}
+                        label="Estado físico"
+                        required
+                        error={errores[`detalle-${posicion}-estadoFisico`]}
+                      >
+                        <select
+                          id={`entrada-detalle-${posicion}-estado`}
+                          value={detalle.estadoFisico}
+                          onChange={(event) =>
+                            actualizarDetalle(posicion, "estadoFisico", event.target.value)
+                          }
+                          aria-invalid={Boolean(errores[`detalle-${posicion}-estadoFisico`])}
+                          className={inputClass(errores[`detalle-${posicion}-estadoFisico`])}
+                        >
+                          {ESTADOS_FISICOS.map((estado) => (
+                            <option key={estado.value} value={estado.value}>
+                              {estado.label}
+                            </option>
+                          ))}
+                        </select>
+                      </FormField>
+
+                      <FormField
+                        id={`entrada-detalle-${posicion}-serie`}
+                        label="N.º de serie (opcional)"
+                      >
+                        <input
+                          id={`entrada-detalle-${posicion}-serie`}
+                          type="text"
+                          value={detalle.numeroSerie}
+                          onChange={(event) =>
+                            actualizarDetalle(posicion, "numeroSerie", event.target.value)
+                          }
+                          placeholder="Serie o identificación"
+                          className={inputClass()}
+                        />
+                      </FormField>
+
+                      <FormField
+                        id={`entrada-detalle-${posicion}-observaciones`}
+                        label="Observaciones del repuesto (opcional)"
+                      >
+                        <input
+                          id={`entrada-detalle-${posicion}-observaciones`}
+                          type="text"
+                          value={detalle.observaciones}
+                          onChange={(event) =>
+                            actualizarDetalle(posicion, "observaciones", event.target.value)
+                          }
+                          placeholder="Condición, procedencia o pendientes"
+                          className={inputClass()}
+                        />
+                      </FormField>
+
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </>
         )}
 
         {parte.key === "recepcion" && (
           <>
             <p className="text-xs leading-relaxed text-slate-500">
-              Cierra la recepción indicando quién recibe, el estado y las evidencias.
+              Registra quién recibe, el estado de la entrada y la evidencia.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
-                id="entrada-recibido-por"
+                id="entrada-usuario"
                 label="Recibido por"
                 required
-                error={errores.recibidoPor}
+                error={errores.usuarioId}
               >
                 <select
-                  id="entrada-recibido-por"
-                  value={formData.recibidoPor}
-                  onChange={(event) => actualizarCampo("recibidoPor", event.target.value)}
-                  className={inputClassName}
+                  id="entrada-usuario"
+                  value={String(formData.usuarioId)}
+                  onChange={(event) =>
+                    actualizarCampo("usuarioId", Number(event.target.value))
+                  }
+                  aria-invalid={Boolean(errores.usuarioId)}
+                  className={fieldClass("usuarioId")}
                 >
-                  <option value="">Selecciona un responsable</option>
-                  {TECNICOS_ENTRADA.map((tecnico) => (
-                    <option key={tecnico} value={tecnico}>
-                      {tecnico}
+                  <option value="">Selecciona un usuario</option>
+                  {USUARIOS_ENTRADA.map((usuario) => (
+                    <option key={usuario.id} value={usuario.id}>
+                      {usuario.nombre} · {usuario.codigo}
                     </option>
                   ))}
                 </select>
@@ -494,7 +620,8 @@ export default function EntradasFormularioModal({
                   id="entrada-estado"
                   value={formData.estado}
                   onChange={(event) => actualizarCampo("estado", event.target.value)}
-                  className={inputClassName}
+                  aria-invalid={Boolean(errores.estado)}
+                  className={fieldClass("estado")}
                 >
                   {ESTADOS_ENTRADA.map((estado) => (
                     <option key={estado} value={estado}>
@@ -506,57 +633,51 @@ export default function EntradasFormularioModal({
 
               <FormField
                 id="entrada-evidencia"
-                label="Evidencia (opcional)"
+                label="Evidencia (URL o ruta, opcional)"
                 className="sm:col-span-2"
               >
                 <input
                   id="entrada-evidencia"
                   type="text"
-                  value={formData.evidencia}
-                  onChange={(event) => actualizarCampo("evidencia", event.target.value)}
-                  placeholder="Ruta o URL de la foto o documento"
-                  className={inputClassName}
+                  value={formData.evidenciaUrl}
+                  onChange={(event) => actualizarCampo("evidenciaUrl", event.target.value)}
+                  placeholder="Ej. evidencias/ENT-2026-001.jpg"
+                  className={inputClass()}
                 />
               </FormField>
 
               <FormField
                 id="entrada-observaciones"
-                label="Observaciones (opcional)"
+                label={
+                  requiereObservaciones(formData.tipoEntrada)
+                    ? "Observaciones"
+                    : "Observaciones (opcional)"
+                }
+                required={requiereObservaciones(formData.tipoEntrada)}
                 className="sm:col-span-2"
+                error={errores.observaciones}
+                hint={
+                  requiereObservaciones(formData.tipoEntrada)
+                    ? "Para el tipo Otro debes explicar el origen de la entrada."
+                    : undefined
+                }
               >
                 <textarea
                   id="entrada-observaciones"
                   rows={3}
                   value={formData.observaciones}
                   onChange={(event) => actualizarCampo("observaciones", event.target.value)}
-                  placeholder="Condición del repuesto, acuerdos con el cliente, pendientes..."
-                  className={`${inputClassName} resize-y`}
+                  placeholder="Condición, acuerdos, procedencia o pendientes"
+                  aria-invalid={Boolean(errores.observaciones)}
+                  className={`${inputClass(errores.observaciones)} resize-y`}
                 />
               </FormField>
             </div>
-
-            <div
-              className={`rounded-xl p-3 text-xs leading-5 ${
-                entradaAfectaInventario
-                  ? "bg-blue-50 text-blue-800"
-                  : "border border-amber-200 bg-amber-50 text-amber-800"
-              }`}
-            >
-              {entradaAfectaInventario ? (
-                <>
-                  <strong>Inventario:</strong> esta compra a proveedor puede aumentar el
-                  stock de repuestos.
-                </>
-              ) : (
-                <>
-                  <strong>Inventario:</strong> esta entrada no aumenta el stock de ATR.
-                  Queda registrada para custodia y trazabilidad.
-                </>
-              )}
-            </div>
           </>
         )}
+
       </form>
     </Modal>
   );
+
 }

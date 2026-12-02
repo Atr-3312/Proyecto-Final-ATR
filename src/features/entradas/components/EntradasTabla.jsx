@@ -1,19 +1,30 @@
-import { FiEdit2, FiEye, FiInbox, FiSearch } from "react-icons/fi";
-import EntradaEstadoBadge from "./EntradaEstadoBadge";
+import { FiChevronLeft, FiChevronRight, FiEdit2, FiEye, FiInbox, FiSearch } from "react-icons/fi";
+import EstadoEntradaSelect from "./EstadoEntradaSelect";
 import {
   ESTADOS_ENTRADA,
   TIPOS_ENTRADA,
   formatEntryDate,
+  getCantidadTotal,
+  getDetalleResumen,
   getEntryOrigin,
+  getEquipoLabel,
+  getTipoEntradaLabel,
 } from "../services/entradasService";
+
+const SELECT_CLASS =
+  "rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 focus:border-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20";
 
 export default function EntradasTabla({
   entradas,
   totalEntradas,
   currentPage,
   pageCount,
-  entradasPerPage,
+  pageSize,
+  pageSizes,
+  rangeStart,
+  rangeEnd,
   onPageChange,
+  onPageSizeChange,
   searchTerm,
   onSearchChange,
   filterTipo,
@@ -22,17 +33,8 @@ export default function EntradasTabla({
   onEstadoChange,
   onView,
   onEdit,
+  onStatusChange,
 }) {
-  const firstPageInWindow = Math.max(1, Math.min(currentPage - 2, pageCount - 4));
-  const lastPageInWindow = Math.min(pageCount, firstPageInWindow + 4);
-  const visiblePages = Array.from(
-    { length: lastPageInWindow - firstPageInWindow + 1 },
-    (_, index) => firstPageInWindow + index,
-  );
-  const firstResult =
-    totalEntradas === 0 ? 0 : (currentPage - 1) * entradasPerPage + 1;
-  const lastResult = Math.min(currentPage * entradasPerPage, totalEntradas);
-
   return (
     <section
       aria-label="Listado de entradas"
@@ -48,7 +50,7 @@ export default function EntradasTabla({
             type="search"
             value={searchTerm}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Buscar por código, cliente, proveedor o repuesto..."
+            placeholder="Buscar por código, cliente, repuesto o equipo..."
             aria-label="Buscar entradas"
             className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-800 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
           />
@@ -66,8 +68,8 @@ export default function EntradasTabla({
           >
             <option value="Todos">Tipo: Todos</option>
             {TIPOS_ENTRADA.map((tipo) => (
-              <option key={tipo} value={tipo}>
-                {tipo}
+              <option key={tipo.value} value={tipo.value}>
+                {tipo.label}
               </option>
             ))}
           </select>
@@ -92,12 +94,12 @@ export default function EntradasTabla({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[980px] border-collapse text-left">
+        <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
               <th scope="col" className="px-4 py-3">Entrada</th>
               <th scope="col" className="px-4 py-3">Origen</th>
-              <th scope="col" className="px-4 py-3">Repuesto / equipo</th>
+              <th scope="col" className="px-4 py-3">Repuestos</th>
               <th scope="col" className="px-4 py-3">Tipo</th>
               <th scope="col" className="px-4 py-3">Estado</th>
               <th scope="col" className="px-4 py-3 text-center">Acciones</th>
@@ -125,19 +127,24 @@ export default function EntradasTabla({
                   </td>
                   <td className="px-4 py-3">
                     <p className="max-w-[240px] truncate font-semibold text-slate-800">
-                      {entrada.repuesto}
+                      {getDetalleResumen(entrada)}
                     </p>
                     <p className="text-[11px] text-slate-500">
-                      {entrada.cantidad} und. · {entrada.equipo || "Sin equipo"}
+                      {getCantidadTotal(entrada)} und. ·{" "}
+                      {entrada.equipoId ? getEquipoLabel(entrada.equipoId) : "Sin equipo"}
                     </p>
                   </td>
                   <td className="px-4 py-3">
                     <p className="max-w-[190px] text-xs text-slate-600">
-                      {entrada.tipo}
+                      {getTipoEntradaLabel(entrada.tipoEntrada)}
                     </p>
                   </td>
                   <td className="px-4 py-3">
-                    <EntradaEstadoBadge estado={entrada.estado} />
+                    <EstadoEntradaSelect
+                      value={entrada.estado}
+                      onChange={(estado) => onStatusChange(entrada, estado)}
+                      ariaLabel={`Cambiar estado de la entrada ${entrada.codigo}`}
+                    />
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-center justify-center gap-2">
@@ -175,72 +182,54 @@ export default function EntradasTabla({
         </table>
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:flex-row">
-        <p>
-          Mostrando {firstResult}-{lastResult} de {totalEntradas} entradas
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+        <p className="text-xs font-semibold text-slate-500" aria-live="polite">
+          Mostrando {rangeStart}–{rangeEnd} de {totalEntradas} entradas
         </p>
-        {pageCount > 1 && (
-          <nav aria-label="Paginación de entradas" className="flex items-center gap-1">
+
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+            Filas
+            <select
+              value={pageSize}
+              onChange={(event) => onPageSizeChange(event.target.value)}
+              aria-label="Entradas por página"
+              className={SELECT_CLASS}
+            >
+              {pageSizes.map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <nav className="flex items-center gap-1" aria-label="Paginación de entradas">
             <button
               type="button"
               onClick={() => onPageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro transition-colors hover:bg-verde-claro disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Página anterior"
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Anterior
+              <FiChevronLeft size={16} aria-hidden="true" />
             </button>
-            {firstPageInWindow > 1 && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Ir a la página 1"
-                  onClick={() => onPageChange(1)}
-                  className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro hover:bg-verde-claro"
-                >
-                  1
-                </button>
-                {firstPageInWindow > 2 && <span aria-hidden="true">…</span>}
-              </>
-            )}
-            {visiblePages.map((page) => (
-              <button
-                key={page}
-                type="button"
-                aria-label={`Ir a la página ${page}`}
-                aria-current={page === currentPage ? "page" : undefined}
-                onClick={() => onPageChange(page)}
-                className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
-                  page === currentPage
-                    ? "bg-verde-oscuro text-white"
-                    : "text-verde-oscuro hover:bg-verde-claro"
-                }`}
-              >
-                {page}
-              </button>
-            ))}
-            {lastPageInWindow < pageCount && (
-              <>
-                {lastPageInWindow < pageCount - 1 && <span aria-hidden="true">…</span>}
-                <button
-                  type="button"
-                  aria-label={`Ir a la página ${pageCount}`}
-                  onClick={() => onPageChange(pageCount)}
-                  className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro hover:bg-verde-claro"
-                >
-                  {pageCount}
-                </button>
-              </>
-            )}
+
+            <span className="px-2 text-xs font-bold text-slate-600">
+              Página {currentPage} de {pageCount}
+            </span>
+
             <button
               type="button"
               onClick={() => onPageChange(currentPage + 1)}
               disabled={currentPage === pageCount}
-              className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro transition-colors hover:bg-verde-claro disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Página siguiente"
+              className="rounded-lg border border-slate-200 p-1.5 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Siguiente
+              <FiChevronRight size={16} aria-hidden="true" />
             </button>
           </nav>
-        )}
+        </div>
       </div>
     </section>
   );

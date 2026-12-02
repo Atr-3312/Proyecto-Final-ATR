@@ -269,7 +269,7 @@ function NavGroup({ entry, isCollapsed, currentModule, onNavigate }) {
             onKeyDown={manejarTecladoPanel}
             className="fixed z-[70] w-60 overflow-hidden rounded-xl border border-white/15 bg-verde-oscuro p-1.5 text-white shadow-2xl ring-1 ring-black/10"
           >
-            <p className="px-3 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/50">
+            <p className="px-3 pb-1.5 pt-1 text-[10px] font-semibold tracking-[0.14em] text-white/50">
               {entry.label}
             </p>
             <div className="space-y-1">

@@ -23,7 +23,7 @@ const sections = [
   { id: 'historial-soporte', label: 'Historial y soporte', icon: FiClock },
 ]
 
-const detailLabelClass = 'text-[11px] font-extrabold uppercase tracking-[0.1em] text-sky-700'
+const detailLabelClass = 'text-[11px] font-extrabold tracking-[0.1em] text-sky-700'
 const detailCardClass = 'rounded-xl border border-slate-200 bg-white p-4 shadow-sm'
 
 export default function GarantiaDetalle({ reclamacion, onClose, onStatusChange }) {
@@ -67,7 +67,7 @@ export default function GarantiaDetalle({ reclamacion, onClose, onStatusChange }
             <p className="min-w-0 truncate text-sm text-slate-500">
               {reclamacion.sitio} · {reclamacion.cliente}
             </p>
-            <p className="shrink-0 text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-400">
+            <p className="shrink-0 text-[10px] font-extrabold tracking-[0.12em] text-slate-400">
               Sección {activeSectionNumber} de {sections.length}
             </p>
           </div>
@@ -254,7 +254,7 @@ export default function GarantiaDetalle({ reclamacion, onClose, onStatusChange }
                     <p className="mt-1 whitespace-pre-wrap text-sm leading-5 text-slate-700">{reclamacion.dictamenTecnico || 'Pendiente de dictamen técnico.'}</p>
                   </section>
                   <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                    <h3 className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-emerald-700">Solución acordada</h3>
+                    <h3 className="text-[11px] font-extrabold tracking-[0.1em] text-emerald-700">Solución acordada</h3>
                     <p className="mt-1 text-sm font-bold text-slate-800">{reclamacion.solucionAcordada || 'Sin solución acordada.'}</p>
                   </section>
                   <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">

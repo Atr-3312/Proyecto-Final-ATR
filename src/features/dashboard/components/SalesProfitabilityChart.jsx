@@ -75,15 +75,15 @@ export default function SalesProfitabilityChart({ data, grouping, onGroupingChan
 
       <div className="mb-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3">
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">Ingresos</p>
+          <p className="text-[10px] font-medium tracking-wide text-slate-500">Ingresos</p>
           <p className="mt-1 truncate text-sm font-bold text-emerald-800">{formatCurrency(totalIncome)}</p>
         </div>
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">Costos</p>
+          <p className="text-[10px] font-medium tracking-wide text-slate-500">Costos</p>
           <p className="mt-1 truncate text-sm font-bold text-slate-700">{formatCurrency(totalCosts)}</p>
         </div>
         <div>
-          <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">Rentabilidad</p>
+          <p className="text-[10px] font-medium tracking-wide text-slate-500">Rentabilidad</p>
           <p className="mt-1 truncate text-sm font-bold text-slate-800">{formatCurrency(totalIncome - totalCosts)}</p>
         </div>
       </div>

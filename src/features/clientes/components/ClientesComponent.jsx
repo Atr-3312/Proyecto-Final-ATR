@@ -218,7 +218,7 @@ export default function ClientesComponent() {
       >
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <dt className="text-xs font-bold uppercase tracking-wide text-slate-400">Cliente</dt>
+            <dt className="text-xs font-bold tracking-wide text-slate-400">Cliente</dt>
             <dd className="mt-1 font-bold text-slate-900">{draft.name}</dd>
             <dd className="mt-1 text-xs text-slate-400">{draft.id}</dd>
           </div>

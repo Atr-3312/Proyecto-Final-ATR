@@ -8,7 +8,7 @@ export default function PasosFormularioComponent({ pasos, indice, onIr }) {
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+        <p className="text-[10px] font-bold tracking-wider text-slate-500">
           Paso {indice + 1} de {total}
         </p>
         <p className="text-xs font-bold text-verde-oscuro">{pasos[indice].label}</p>

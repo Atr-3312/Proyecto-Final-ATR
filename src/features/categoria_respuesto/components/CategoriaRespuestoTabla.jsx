@@ -18,7 +18,7 @@ function CategoriaStatusSelect({ categoria, onChange }) {
         onChange={(event) => onChange(categoria.id, event.target.value)}
         aria-label={`Estado de ${categoria.name}`}
         title={`Cambiar estado de ${categoria.name}`}
-        className={`min-w-[5.5rem] cursor-pointer appearance-none rounded px-2 py-0.5 pr-5 text-[10px] font-extrabold uppercase tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-verde-oscuro focus:ring-offset-1 ${
+        className={`min-w-[5.5rem] cursor-pointer appearance-none rounded px-2 py-0.5 pr-5 text-[10px] font-extrabold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-verde-oscuro focus:ring-offset-1 ${
           isActive ? "bg-green-100 text-green-800" : "bg-rose-100 text-rose-800"
         }`}
       >

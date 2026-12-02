@@ -1,54 +1,50 @@
 import {
+  FiChevronLeft,
+  FiChevronRight,
   FiEdit2,
   FiEye,
   FiSearch,
-  FiUserCheck,
+  FiTrash2,
   FiUsers,
-  FiUserX,
 } from "react-icons/fi";
-import { StatusBadge } from "../../../shared/components";
 import {
-  AREAS_EMPLEADO,
-  CARGOS_EMPLEADO,
+  CARGOS,
   ESTADOS_EMPLEADO,
-  getEmployeeInitials,
+  getEmployeeStatusLabel,
 } from "../services/empleadosService";
+import EstadoEmpleadoSelect from "./EstadoEmpleadoSelect";
+
+const SELECT_CLASS =
+  "rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20";
 
 export default function EmpleadosTabla({
   empleados,
   totalEmpleados,
   currentPage,
   pageCount,
-  empleadosPerPage,
+  pageSize,
+  pageSizes,
+  rangeStart,
+  rangeEnd,
   onPageChange,
+  onPageSizeChange,
   searchTerm,
   onSearchChange,
-  filterArea,
-  onAreaChange,
   filterCargo,
   onCargoChange,
   filterStatus,
-  onStatusChange,
+  onFilterStatusChange,
   onView,
   onEdit,
-  onStatusToggle,
+  onStatusChange,
+  onDelete,
 }) {
-  const firstPageInWindow = Math.max(1, Math.min(currentPage - 2, pageCount - 4));
-  const lastPageInWindow = Math.min(pageCount, firstPageInWindow + 4);
-  const visiblePages = Array.from(
-    { length: lastPageInWindow - firstPageInWindow + 1 },
-    (_, index) => firstPageInWindow + index,
-  );
-  const firstResult =
-    totalEmpleados === 0 ? 0 : (currentPage - 1) * empleadosPerPage + 1;
-  const lastResult = Math.min(currentPage * empleadosPerPage, totalEmpleados);
-
   return (
     <section
       aria-label="Listado de empleados"
       className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
     >
-      <div className="flex flex-col gap-4 border-b border-slate-200 bg-verde-claro/40 p-4 xl:flex-row xl:items-center xl:justify-between">
+      <div className="flex flex-col gap-3 border-b border-slate-200 bg-verde-claro/40 p-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="relative w-full xl:w-96">
           <FiSearch
             aria-hidden="true"
@@ -65,23 +61,6 @@ export default function EmpleadosTabla({
         </div>
 
         <div className="flex w-full flex-wrap items-center gap-3 text-sm text-slate-600 xl:w-auto xl:justify-end">
-          <label htmlFor="empleados-filtro-area" className="sr-only">
-            Filtrar por área
-          </label>
-          <select
-            id="empleados-filtro-area"
-            value={filterArea}
-            onChange={(event) => onAreaChange(event.target.value)}
-            className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
-          >
-            <option value="Todas">Área: Todas</option>
-            {AREAS_EMPLEADO.map((area) => (
-              <option key={area} value={area}>
-                {area}
-              </option>
-            ))}
-          </select>
-
           <label htmlFor="empleados-filtro-cargo" className="sr-only">
             Filtrar por cargo
           </label>
@@ -92,9 +71,9 @@ export default function EmpleadosTabla({
             className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
           >
             <option value="Todos">Cargo: Todos</option>
-            {CARGOS_EMPLEADO.map((cargo) => (
-              <option key={cargo} value={cargo}>
-                {cargo}
+            {CARGOS.filter((cargo) => cargo.estado).map((cargo) => (
+              <option key={cargo.id} value={cargo.id}>
+                {cargo.nombre}
               </option>
             ))}
           </select>
@@ -105,7 +84,7 @@ export default function EmpleadosTabla({
           <select
             id="empleados-filtro-estado"
             value={filterStatus}
-            onChange={(event) => onStatusChange(event.target.value)}
+            onChange={(event) => onFilterStatusChange(event.target.value)}
             className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
           >
             <option value="Todos">Estado: Todos</option>
@@ -119,81 +98,70 @@ export default function EmpleadosTabla({
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] border-collapse text-left">
+        <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
-              <th scope="col" className="px-4 py-3">Empleado</th>
-              <th scope="col" className="px-4 py-3">Cargo / área</th>
-              <th scope="col" className="px-4 py-3">Estado</th>
-              <th scope="col" className="px-4 py-3 text-center">Acciones</th>
+              <th scope="col" className="px-4 py-2">Empleado</th>
+              <th scope="col" className="px-4 py-2">Documento</th>
+              <th scope="col" className="px-4 py-2">Cargo</th>
+              <th scope="col" className="px-4 py-2">Estado</th>
+              <th scope="col" className="px-4 py-2 text-center">Acciones</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm">
             {empleados.length > 0 ? (
               empleados.map((empleado) => (
                 <tr key={empleado.id} className="transition-colors hover:bg-verde-claro/40">
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-verde-claro text-xs font-bold text-verde-oscuro">
-                        {getEmployeeInitials(empleado.nombre)}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="truncate font-semibold text-slate-800">
-                          {empleado.nombre}
-                        </p>
-                        <p className="font-mono text-[11px] text-slate-400">
-                          {empleado.codigo}
-                        </p>
-                      </div>
-                    </div>
+                  <td className="px-4 py-2">
+                    <p className="truncate text-slate-800">
+                      {empleado.usuario?.nombre ?? "Sin usuario asignado"}
+                    </p>
                   </td>
-                  <td className="px-4 py-3">
-                    <p className="font-semibold text-slate-700">{empleado.cargo}</p>
-                    <p className="text-[11px] text-slate-500">{empleado.area}</p>
+                  <td className="px-4 py-2 text-xs text-slate-700">
+                    {empleado.documento}
                   </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={empleado.estado} dot />
+                  <td className="px-4 py-2">
+                    <p className=" text-slate-700">
+                      {empleado.cargo?.nombre ?? "Sin cargo"}
+                    </p>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center justify-center gap-1">
+                  <td className="px-4 py-2">
+                    <EstadoEmpleadoSelect
+                      value={getEmployeeStatusLabel(empleado.estado)}
+                      onChange={(estado) => onStatusChange(empleado, estado)}
+                      ariaLabel={`Cambiar estado de ${
+                        empleado.usuario?.nombre ?? empleado.codigo
+                      }`}
+                    />
+                  </td>
+                  <td className="px-4 py-2">
+                    <div className="flex items-center justify-center gap-2">
                       <button
                         type="button"
                         onClick={() => onView(empleado)}
-                        aria-label={`Ver ${empleado.nombre}`}
+                        aria-label={`Ver ${empleado.usuario?.nombre ?? empleado.codigo}`}
                         title="Ver detalle"
-                        className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+                        className="rounded-lg bg-verde-claro p-2 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
                       >
                         <FiEye aria-hidden="true" className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
                         onClick={() => onEdit(empleado)}
-                        aria-label={`Editar ${empleado.nombre}`}
+                        aria-label={`Editar ${empleado.usuario?.nombre ?? empleado.codigo}`}
                         title="Editar"
-                        className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+                        className="rounded-lg bg-verde-claro p-2 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
                       >
                         <FiEdit2 aria-hidden="true" className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
-                        onClick={() => onStatusToggle(empleado)}
-                        aria-label={
-                          empleado.estado === "Activo"
-                            ? `Desactivar ${empleado.nombre}`
-                            : `Reactivar ${empleado.nombre}`
-                        }
-                        title={empleado.estado === "Activo" ? "Desactivar" : "Reactivar"}
-                        className={`rounded-lg p-2 transition-colors focus:outline-none focus:ring-2 ${
-                          empleado.estado === "Activo"
-                            ? "text-rose-500 hover:bg-rose-50 hover:text-rose-600 focus:ring-rose-500"
-                            : "text-verde-oscuro hover:bg-verde-claro focus:ring-verde-oscuro"
-                        }`}
+                        onClick={() => onDelete(empleado)}
+                        aria-label={`Eliminar ${empleado.usuario?.nombre ?? empleado.codigo}`}
+                        title="Eliminar"
+                        className="rounded-lg bg-rose-50 p-2 text-rose-600 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
                       >
-                        {empleado.estado === "Activo" ? (
-                          <FiUserX aria-hidden="true" className="h-4 w-4" />
-                        ) : (
-                          <FiUserCheck aria-hidden="true" className="h-4 w-4" />
-                        )}
+                        <FiTrash2 aria-hidden="true" className="h-4 w-4" />
                       </button>
                     </div>
                   </td>
@@ -201,7 +169,7 @@ export default function EmpleadosTabla({
               ))
             ) : (
               <tr>
-                <td colSpan={4} className="px-4 py-12 text-center text-sm text-slate-500">
+                <td colSpan={5} className="px-4 py-12 text-center text-sm text-slate-500">
                   <FiUsers className="mx-auto mb-2 h-6 w-6 text-slate-300" aria-hidden="true" />
                   No se encontraron empleados que coincidan con los filtros.
                 </td>
@@ -211,73 +179,55 @@ export default function EmpleadosTabla({
         </table>
       </div>
 
-      <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:flex-row">
-        <p>
-          Mostrando {firstResult}-{lastResult} de {totalEmpleados} empleados
-        </p>
-        {pageCount > 1 && (
-          <nav aria-label="Paginación de empleados" className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => onPageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro transition-colors hover:bg-verde-claro disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Anterior
-            </button>
-            {firstPageInWindow > 1 && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Ir a la página 1"
-                  onClick={() => onPageChange(1)}
-                  className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro hover:bg-verde-claro"
-                >
-                  1
-                </button>
-                {firstPageInWindow > 2 && <span aria-hidden="true">…</span>}
-              </>
-            )}
-            {visiblePages.map((page) => (
-              <button
-                key={page}
-                type="button"
-                aria-label={`Ir a la página ${page}`}
-                aria-current={page === currentPage ? "page" : undefined}
-                onClick={() => onPageChange(page)}
-                className={`rounded-lg px-2.5 py-1.5 font-semibold transition-colors ${
-                  page === currentPage
-                    ? "bg-verde-oscuro text-white"
-                    : "text-verde-oscuro hover:bg-verde-claro"
-                }`}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/60 px-4 py-2 text-[11px]">
+          <p className="text-slate-500" aria-live="polite">
+            Mostrando {rangeStart}–{rangeEnd} de {totalEmpleados} empleados
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1 text-slate-500">
+              Filas
+              <select
+                value={pageSize}
+                onChange={(event) => onPageSizeChange(event.target.value)}
+                aria-label="Empleados por página"
+                className={SELECT_CLASS}
               >
-                {page}
+                {pageSizes.map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <nav className="flex items-center gap-0.5" aria-label="Paginación de empleados">
+              <button
+                type="button"
+                onClick={() => onPageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                aria-label="Página anterior"
+                className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <FiChevronLeft size={14} aria-hidden="true" />
               </button>
-            ))}
-            {lastPageInWindow < pageCount && (
-              <>
-                {lastPageInWindow < pageCount - 1 && <span aria-hidden="true">…</span>}
-                <button
-                  type="button"
-                  aria-label={`Ir a la página ${pageCount}`}
-                  onClick={() => onPageChange(pageCount)}
-                  className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro hover:bg-verde-claro"
-                >
-                  {pageCount}
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={() => onPageChange(currentPage + 1)}
-              disabled={currentPage === pageCount}
-              className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro transition-colors hover:bg-verde-claro disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Siguiente
-            </button>
-          </nav>
-        )}
-      </div>
+
+              <span className="px-1.5 text-[11px] font-medium text-slate-600">
+                Página {currentPage} de {pageCount}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => onPageChange(currentPage + 1)}
+                disabled={currentPage === pageCount}
+                aria-label="Página siguiente"
+                className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <FiChevronRight size={14} aria-hidden="true" />
+              </button>
+            </nav>
+          </div>
+        </div>
     </section>
   );
 }
