@@ -16,6 +16,7 @@ const emptyAppointment = {
   status: 'Pendiente',
   address: '',
   notes: '',
+  cancellationReason: '',
 };
 
 function loadAppointments() {
@@ -128,6 +129,11 @@ export default function useAgenda() {
   };
 
   const openDelete = (appointment) => {
+    if (appointment.status !== 'Cancelada') {
+      notify('Cancela la cita y registra el motivo antes de eliminarla.', 'error');
+      return;
+    }
+
     setSelectedId(appointment.id);
     setDraft({ ...appointment });
     setIsDeleteOpen(true);
@@ -215,19 +221,44 @@ export default function useAgenda() {
 
   const deleteAppointment = () => {
     const appointment = appointments.find((item) => item.id === selectedId);
+    if (!appointment) {
+      notify('No se puede eliminar esta cita.', 'error');
+      return;
+    }
+    if (appointment.status !== 'Cancelada') {
+      notify('Cancela la cita y registra el motivo antes de eliminarla.', 'error');
+      setIsDeleteOpen(false);
+      return;
+    }
+
     persist(appointments.filter((item) => item.id !== selectedId));
     setIsDeleteOpen(false);
     setSelectedId(null);
-    notify(appointment ? `Cita "${appointment.title}" eliminada.` : 'Cita eliminada.');
+    notify(`Cita "${appointment.title}" eliminada.`);
   };
 
-  const cancelAppointment = (appointment) => {
+  const cancelAppointment = (appointment, cancellationReason) => {
+    const reason = String(cancellationReason ?? '').trim();
+    if (!reason) {
+      notify('Escribe el motivo de cancelación.', 'error');
+      return false;
+    }
+
+    const currentAppointment = appointments.find((item) => item.id === appointment.id);
+    if (!currentAppointment || currentAppointment.status === 'Cancelada') {
+      notify('No se puede cancelar esta cita.', 'error');
+      return false;
+    }
+
     const nextAppointments = appointments.map((item) => (
-      item.id === appointment.id ? { ...item, status: 'Cancelada' } : item
+      item.id === appointment.id
+        ? { ...item, status: 'Cancelada', cancellationReason: reason }
+        : item
     ));
     persist(nextAppointments);
     setIsViewOpen(false);
-    notify(`Cita "${appointment.title}" cancelada.`);
+    notify(`Cita "${currentAppointment.title}" cancelada.`);
+    return true;
   };
 
   const clearFilters = () => {

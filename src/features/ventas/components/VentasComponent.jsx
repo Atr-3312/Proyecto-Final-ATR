@@ -3,7 +3,9 @@ import {
   FiDownload,
   FiEdit2,
   FiEye,
+  FiChevronLeft,
   FiChevronDown,
+  FiChevronRight,
   FiSearch,
   FiTrash2,
   FiX,
@@ -18,12 +20,12 @@ import {
 } from '../../../shared/components';
 import { dashboardFilterOptions } from '../../dashboard/services/dashboardService';
 import useVentas from '../hooks/useVentas';
-import { paymentMethods, saleStatuses } from '../services/ventasService';
+import { saleStatuses } from '../services/ventasService';
 
 const statusStyles = {
-  Pagada: 'bg-green-100 text-green-800',
-  Pendiente: 'bg-amber-100 text-amber-800',
-  Anulada: 'bg-rose-100 text-rose-800',
+  Pagada: 'border-verde-oscuro/30 bg-verde-claro text-verde-oscuro',
+  Pendiente: 'border-amber-200 bg-amber-50 text-amber-700',
+  Anulada: 'border-rose-200 bg-rose-50 text-rose-700',
 };
 
 const inputClassName = 'mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-verde-oscuro focus:ring-2 focus:ring-verde-oscuro/20';
@@ -45,18 +47,35 @@ const formatDate = (date) => date
 export default function VentasComponent() {
   const ventas = useVentas();
   const { draft, notification } = ventas;
+  const renderSaleActions = (sale) => (
+    <div className="flex items-center justify-center gap-1">
+      <button type="button" onClick={() => ventas.openView(sale)} aria-label={`Ver venta ${sale.id}`} title="Ver detalle" className="rounded-lg bg-verde-claro p-2 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
+        <FiEye aria-hidden="true" className="h-4 w-4" />
+      </button>
+      <button type="button" onClick={() => ventas.openEdit(sale)} aria-label={`Editar venta ${sale.id}`} title="Editar" className="rounded-lg bg-verde-claro p-2 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
+        <FiEdit2 aria-hidden="true" className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => ventas.requestCancelSale(sale)}
+        disabled={sale.status === 'Anulada'}
+        aria-label={`Anular venta ${sale.id}`}
+        title={sale.status === 'Anulada' ? 'Venta anulada' : 'Anular venta'}
+        className="rounded-lg bg-rose-50 p-2 text-rose-600 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
+      >
+        <FiTrash2 aria-hidden="true" className="h-4 w-4" />
+      </button>
+    </div>
+  );
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[1600px] space-y-6 px-4 py-6 md:px-8 md:py-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <main className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 md:px-8 md:py-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-normal tracking-tight text-slate-900 sm:text-3xl">
               Ventas
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Registra facturas de servicios y controla pagos y costos.
-            </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Boton variant="secundario" onClick={ventas.exportCsv}>
@@ -67,54 +86,46 @@ export default function VentasComponent() {
           </div>
         </div>
 
-        <section aria-label="Filtros de ventas" className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_180px_180px_auto] md:items-end">
-            <label className="text-xs font-bold text-slate-700">
-              Buscar
-              <span className="relative mt-1.5 block">
-                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-                <input
-                  type="search"
-                  value={ventas.search}
-                  onChange={(event) => ventas.setSearch(event.target.value)}
-                  placeholder="Factura, cliente o servicio"
-                  className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-verde-oscuro focus:ring-2 focus:ring-verde-oscuro/20"
-                />
-              </span>
-            </label>
-
-            <label className="text-xs font-bold text-slate-700">
-              Estado
+        <section aria-label="Ventas registradas" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-200 bg-verde-claro/40 p-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative w-full lg:max-w-md">
+              <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-verde-oscuro" aria-hidden="true" />
+              <input
+                type="search"
+                value={ventas.search}
+                onChange={(event) => ventas.setSearch(event.target.value)}
+                placeholder="Buscar factura, cliente o servicio..."
+                aria-label="Buscar ventas"
+                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-800 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+              />
+            </div>
+            <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
+              <label htmlFor="ventas-filtro-estado" className="sr-only">Filtrar por estado</label>
               <select
+                id="ventas-filtro-estado"
                 value={ventas.statusFilter}
                 onChange={(event) => ventas.setStatusFilter(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-verde-oscuro"
+                className="min-w-32 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
               >
-                <option value="">Todos</option>
+                <option value="">Estado: Todos</option>
                 {saleStatuses.map((status) => (
                   <option key={status} value={status}>{status}</option>
                 ))}
               </select>
-            </label>
-
-            <label className="text-xs font-bold text-slate-700">
-              Fecha
+              <label htmlFor="ventas-filtro-fecha" className="sr-only">Filtrar por fecha</label>
               <input
+                id="ventas-filtro-fecha"
                 type="date"
                 value={ventas.dateFilter}
                 onChange={(event) => ventas.setDateFilter(event.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-verde-oscuro"
+                aria-label="Filtrar por fecha"
+                className="min-w-36 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
               />
-            </label>
-
-            <Boton variant="secundario" onClick={ventas.clearFilters} title="Limpiar filtros">
-              <FiX className="mr-2" aria-hidden="true" />
-              Limpiar
-            </Boton>
+              <Boton variant="secundario" onClick={ventas.clearFilters} title="Limpiar filtros" aria-label="Limpiar filtros">
+                <FiX aria-hidden="true" />
+              </Boton>
+            </div>
           </div>
-        </section>
-
-        <section aria-label="Ventas registradas" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           {ventas.filteredSales.length === 0 ? (
             <div className="px-6 py-16 text-center">
               <FiDollarSign className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
@@ -122,50 +133,47 @@ export default function VentasComponent() {
               <p className="mt-1 text-sm text-slate-500">Ajusta los filtros o registra una nueva venta.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1050px] table-fixed border-collapse text-left">
+            <>
+              <div className="hidden lg:block">
+                <table className="w-full table-fixed border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
-                    <th scope="col" className="w-[12%] px-4 py-3">Factura</th>
-                    <th scope="col" className="w-[27%] px-4 py-3">Cliente / servicio</th>
-                    <th scope="col" className="w-[15%] px-4 py-3">Técnico</th>
-                    <th scope="col" className="w-[14%] px-4 py-3">Método de pago</th>
-                    <th scope="col" className="w-[12%] px-4 py-3">Total</th>
-                    <th scope="col" className="w-[12%] px-4 py-3">Estado</th>
-                    <th scope="col" className="w-[8%] px-4 py-3 text-center">Acciones</th>
+                    <th scope="col" className="w-[12%] px-3 py-2">Factura</th>
+                    <th scope="col" className="w-[17%] px-3 py-2">Cliente</th>
+                    <th scope="col" className="w-[19%] px-3 py-2">Servicio</th>
+                    <th scope="col" className="w-[14%] px-3 py-2">Técnico</th>
+                    <th scope="col" className="w-[12%] px-3 py-2">Total</th>
+                    <th scope="col" className="w-[14%] px-3 py-2">Estado</th>
+                    <th scope="col" className="w-[12%] px-3 py-2 text-center">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm">
-                  {ventas.filteredSales.map((sale) => {
+                  {ventas.pageSales.map((sale) => {
                     const total = sale.status === 'Anulada'
                       ? 0
                       : Number(sale.quantity) * Number(sale.unitPrice);
                     return (
                       <tr key={sale.id} className="transition-colors hover:bg-verde-claro/40">
-                        <td className="px-4 py-3 align-middle">
-                          <p className="font-bold text-slate-900">{sale.id}</p>
-                          <p className="mt-1 whitespace-nowrap text-xs text-slate-500">{formatDate(sale.date)}</p>
+                        <td className="px-3 py-2 align-middle">
+                          <p className="text-slate-900">{sale.id}</p>
                         </td>
-                        <td className="px-4 py-3 align-middle">
-                          <p className="truncate font-bold text-slate-900" title={sale.client}>{sale.client}</p>
-                          <p className="mt-1 truncate text-sm text-slate-500" title={sale.service}>{sale.service}</p>
+                        <td className="px-3 py-2 align-middle">
+                          <p className="break-words text-slate-900">{sale.client}</p>
                         </td>
-                        <td className="px-4 py-3 align-middle">
-                          <p className="truncate font-semibold text-slate-700" title={sale.technician}>{sale.technician}</p>
+                        <td className="px-3 py-2 align-middle">
+                          <p className="break-words text-slate-700">{sale.service}</p>
                         </td>
-                        <td className="px-4 py-3 align-middle">
-                          <p className="truncate font-medium text-slate-700" title={sale.paymentMethod}>{sale.paymentMethod}</p>
+                        <td className="px-3 py-2 align-middle"><p className="break-words text-slate-700">{sale.technician}</p></td>
+                        <td className="whitespace-nowrap px-3 py-2 align-middle">
+                          <p className="text-slate-900">{formatCurrency(total)}</p>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 align-middle">
-                          <p className="font-extrabold text-slate-900">{formatCurrency(total)}</p>
-                        </td>
-                        <td className="px-4 py-3 align-middle">
+                        <td className="px-3 py-2 align-middle">
                           <span className="relative inline-flex items-center">
                             <select
                               aria-label={`Cambiar estado de venta ${sale.id}`}
                               value={sale.status}
                               onChange={(event) => ventas.changeSaleStatus(sale.id, event.target.value)}
-                              className={`appearance-none rounded-full py-1 pl-2 pr-6 text-[10px] font-extrabold focus:outline-none focus:ring-2 focus:ring-verde-oscuro ${statusStyles[sale.status] || 'bg-slate-100 text-slate-700'}`}
+                              className={`appearance-none rounded-full border py-1 pl-2 pr-6 text-[11px] font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-verde-oscuro/30 ${statusStyles[sale.status] || 'border-slate-200 bg-slate-100 text-slate-700'}`}
                             >
                               {sale.status === 'Anulada' ? (
                                 <>
@@ -181,32 +189,66 @@ export default function VentasComponent() {
                             <FiChevronDown className="pointer-events-none absolute right-1.5 h-3 w-3" aria-hidden="true" />
                           </span>
                         </td>
-                        <td className="px-4 py-3 align-middle">
-                          <div className="flex items-center justify-center gap-1">
-                            <button type="button" onClick={() => ventas.openView(sale)} aria-label={`Ver venta ${sale.id}`} title="Ver detalle" className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
-                              <FiEye aria-hidden="true" className="h-4 w-4" />
-                            </button>
-                            <button type="button" onClick={() => ventas.openEdit(sale)} aria-label={`Editar venta ${sale.id}`} title="Editar" className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-verde-claro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
-                              <FiEdit2 aria-hidden="true" className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => ventas.requestCancelSale(sale)}
-                              disabled={sale.status === 'Anulada'}
-                              aria-label={`Eliminar venta ${sale.id}`}
-                              title={sale.status === 'Anulada' ? 'Venta anulada' : 'Eliminar venta'}
-                              className="rounded-lg p-2 text-rose-500 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent"
-                            >
-                              <FiTrash2 aria-hidden="true" className="h-4 w-4" />
-                            </button>
-                          </div>
-                        </td>
+                        <td className="px-2 py-2 align-middle">{renderSaleActions(sale)}</td>
                       </tr>
                     );
                   })}
                 </tbody>
-              </table>
-            </div>
+                </table>
+              </div>
+              <div className="grid gap-2 p-2 lg:hidden">
+                {ventas.pageSales.map((sale) => {
+                  const total = sale.status === 'Anulada'
+                    ? 0
+                    : Number(sale.quantity) * Number(sale.unitPrice);
+                  return (
+                    <article key={sale.id} className="rounded-xl border border-slate-200 p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-bold text-slate-400">Factura</p>
+                          <p className="text-slate-900">{sale.id}</p>
+                        </div>
+                        <span className={`rounded-full border px-2 py-1 text-[11px] font-semibold ${statusStyles[sale.status] || 'border-slate-200 bg-slate-100 text-slate-700'}`}>{sale.status}</span>
+                      </div>
+                      <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                        <div><dt className="text-xs font-bold text-slate-400">Cliente</dt><dd className="break-words text-slate-800">{sale.client}</dd></div>
+                        <div><dt className="text-xs font-bold text-slate-400">Servicio</dt><dd className="break-words text-slate-700">{sale.service}</dd></div>
+                        <div><dt className="text-xs font-bold text-slate-400">Técnico</dt><dd className="break-words text-slate-700">{sale.technician}</dd></div>
+                        <div><dt className="text-xs font-bold text-slate-400">Total</dt><dd className="text-slate-900">{formatCurrency(total)}</dd></div>
+                      </dl>
+                      <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
+                        <span className="text-xs font-bold text-slate-500">Acciones</span>
+                        {renderSaleActions(sale)}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+              {ventas.pageCount > 1 && (
+                <nav className="flex justify-end gap-1 border-t border-slate-200 bg-slate-50/60 px-4 py-2" aria-label="Paginación de ventas">
+                  <button
+                    type="button"
+                    title="Página anterior"
+                    aria-label="Página anterior"
+                    disabled={ventas.currentPage === 1}
+                    onClick={() => ventas.setCurrentPage(ventas.currentPage - 1)}
+                    className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <FiChevronLeft aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    title="Página siguiente"
+                    aria-label="Página siguiente"
+                    disabled={ventas.currentPage === ventas.pageCount}
+                    onClick={() => ventas.setCurrentPage(ventas.currentPage + 1)}
+                    className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <FiChevronRight aria-hidden="true" />
+                  </button>
+                </nav>
+              )}
+            </>
           )}
         </section>
       </main>
@@ -271,14 +313,6 @@ export default function VentasComponent() {
             Costo
             <input type="number" name="cost" value={draft.cost} onChange={ventas.updateDraft} min="0" step="1000" className={inputClassName} />
           </label>
-          <label className="text-xs font-bold text-slate-700">
-            Método de pago
-            <select name="paymentMethod" value={draft.paymentMethod} onChange={ventas.updateDraft} className={inputClassName}>
-              {paymentMethods.map((method) => (
-                <option key={method} value={method}>{method}</option>
-              ))}
-            </select>
-          </label>
           <label className="text-xs font-bold text-slate-700 lg:col-span-2">
             Descripción
             <input name="description" value={draft.description} onChange={ventas.updateDraft} placeholder="Descripción de la venta" className={inputClassName} />
@@ -303,8 +337,7 @@ export default function VentasComponent() {
           <div><dt className="text-xs font-bold text-slate-400">Cantidad</dt><dd className="mt-1 text-slate-700">{draft.quantity}</dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Precio unitario</dt><dd className="mt-1 text-slate-700">{formatCurrency(draft.unitPrice)}</dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Costo</dt><dd className="mt-1 text-slate-700">{formatCurrency(draft.cost)}</dd></div>
-          <div><dt className="text-xs font-bold text-slate-400">Estado</dt><dd className="mt-1"><span className={`rounded-full px-2 py-1 text-xs font-bold ${statusStyles[draft.status]}`}>{draft.status}</span></dd></div>
-          <div><dt className="text-xs font-bold text-slate-400">Método de pago</dt><dd className="mt-1 text-slate-700">{draft.paymentMethod}</dd></div>
+          <div><dt className="text-xs font-bold text-slate-400">Estado</dt><dd className="mt-1"><span className={`rounded-full border px-2 py-1 text-xs font-semibold ${statusStyles[draft.status]}`}>{draft.status}</span></dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Total</dt><dd className="mt-1 font-extrabold text-slate-900">{formatCurrency(draft.status === 'Anulada' ? 0 : Number(draft.quantity || 0) * Number(draft.unitPrice || 0))}</dd></div>
           <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-400">Observaciones</dt><dd className="mt-1 whitespace-pre-wrap text-slate-700">{draft.notes || 'Sin observaciones'}</dd></div>
         </dl>
@@ -314,11 +347,12 @@ export default function VentasComponent() {
         isOpen={ventas.isCancelOpen}
         onClose={() => ventas.setIsCancelOpen(false)}
         onConfirm={() => ventas.cancelSale(ventas.selectedId)}
-        title="Confirmar eliminación"
+        title="Confirmar anulación"
+        confirmLabel="Anular"
       >
         <p className="text-sm text-slate-600">
-          ¿Deseas eliminar la venta <strong className="text-slate-900">{draft.id}</strong>?
-          {' '}Al confirmarla, quedará anulada.
+          ¿Deseas anular la venta <strong className="text-slate-900">{draft.id}</strong>?
+          {' '}La venta se conservará en el registro con estado Anulada.
         </p>
       </ModalEliminar>
 

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { initialClients } from '../services/clientesService';
+import { clientStatuses, initialClients } from '../services/clientesService';
 
 const STORAGE_KEY = 'atr-clients';
+const CLIENTS_PER_PAGE = 5;
 
 const emptyClient = {
   name: '',
@@ -26,6 +27,7 @@ export default function useClientes() {
   const [clients, setClients] = useState(loadClients);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const [requestedPage, setRequestedPage] = useState(1);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -67,6 +69,13 @@ export default function useClientes() {
       return a.name.localeCompare(b.name, 'es');
     }),
   [clients, search, statusFilter]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredClients.length / CLIENTS_PER_PAGE));
+  const currentPage = Math.min(requestedPage, pageCount);
+  const pageClients = filteredClients.slice(
+    (currentPage - 1) * CLIENTS_PER_PAGE,
+    currentPage * CLIENTS_PER_PAGE,
+  );
 
   const openCreate = () => {
     setSelectedId(null);
@@ -138,6 +147,7 @@ export default function useClientes() {
       notify('Cliente registrado correctamente.');
     }
     setIsSaving(false);
+    setRequestedPage(1);
     setIsFormOpen(false);
   };
 
@@ -149,10 +159,22 @@ export default function useClientes() {
     notify(client ? `Cliente "${client.name}" eliminado.` : 'Cliente eliminado.');
   };
 
-  const toggleClientStatus = (client) => {
-    const status = client.status === 'Activo' ? 'Inactivo' : 'Activo';
+  const changeClientStatus = (clientId, status) => {
+    if (!clientStatuses.includes(status)) {
+      notify('El estado seleccionado no es válido.', 'error');
+      return;
+    }
+
+    const client = clients.find((item) => item.id === clientId);
+    if (!client) {
+      notify('No se puede cambiar el estado de este cliente.', 'error');
+      return;
+    }
+
+    if (client.status === status) return;
+
     persist(clients.map((item) => (
-      item.id === client.id ? { ...item, status } : item
+      item.id === clientId ? { ...item, status } : item
     )));
     notify(`Cliente "${client.name}" ahora está ${status.toLowerCase()}.`);
   };
@@ -160,15 +182,30 @@ export default function useClientes() {
   const clearFilters = () => {
     setSearch('');
     setStatusFilter('');
+    setRequestedPage(1);
+  };
+
+  const updateSearch = (value) => {
+    setSearch(value);
+    setRequestedPage(1);
+  };
+
+  const updateStatusFilter = (value) => {
+    setStatusFilter(value);
+    setRequestedPage(1);
   };
 
   return {
     clients,
     filteredClients,
+    pageClients,
+    currentPage,
+    pageCount,
+    setCurrentPage: setRequestedPage,
     search,
-    setSearch,
+    setSearch: updateSearch,
     statusFilter,
-    setStatusFilter,
+    setStatusFilter: updateStatusFilter,
     clearFilters,
     isFormOpen,
     setIsFormOpen,
@@ -188,6 +225,6 @@ export default function useClientes() {
     updateDraft,
     saveClient,
     deleteClient,
-    toggleClientStatus,
+    changeClientStatus,
   };
 }

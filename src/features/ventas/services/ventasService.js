@@ -1,6 +1,5 @@
 import { demoServices } from '../../dashboard/services/dashboardService';
 
-export const paymentMethods = ['Transferencia', 'Efectivo', 'Tarjeta', 'Crédito'];
 export const saleStatuses = ['Pagada', 'Pendiente', 'Anulada'];
 
 export const initialSales = demoServices
@@ -17,6 +16,5 @@ export const initialSales = demoServices
     unitPrice: service.billingAmount,
     cost: service.costAmount,
     status: index % 7 === 0 ? 'Pendiente' : 'Pagada',
-    paymentMethod: paymentMethods[index % paymentMethods.length],
     notes: '',
   }));
