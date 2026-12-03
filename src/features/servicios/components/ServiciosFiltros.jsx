@@ -1,5 +1,5 @@
 import { FiSearch } from 'react-icons/fi'
-import { maintenanceTypes } from '../services/serviciosService'
+import { getMaintenanceTypes } from '../services/serviciosService'
 
 export default function ServiciosFiltros({
   search,
@@ -10,7 +10,7 @@ export default function ServiciosFiltros({
   onTypeChange,
   onClearFilters,
 }) {
-  const filters = ['Todos', ...maintenanceTypes]
+  const filters = ['Todos', ...getMaintenanceTypes()]
 
   return (
     <div className="servicios-filters">
