@@ -1,4 +1,5 @@
 import { FiSearch } from 'react-icons/fi'
+
 import { PiBroomLight } from 'react-icons/pi'
 import {
   availabilityStatuses,
@@ -7,6 +8,9 @@ import {
 
 const SELECT_CLASS =
   'h-10 max-w-[180px] cursor-pointer rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-verde-oscuro focus:ring-2 focus:ring-verde-oscuro/20'
+
+import { getMaintenanceTypes } from '../services/serviciosService'
+
 
 export default function ServiciosFiltros({
   search,
@@ -17,6 +21,11 @@ export default function ServiciosFiltros({
   onDisponibilidadChange,
   onClearFilters,
 }) {
+
+
+  const filters = ['Todos', ...getMaintenanceTypes()]
+
+
   return (
     <div className="flex flex-col gap-3 border-b border-slate-200 bg-verde-claro/40 p-3 md:flex-row md:items-center">
       <label className="relative w-full md:min-w-0 md:flex-1 xl:max-w-md">

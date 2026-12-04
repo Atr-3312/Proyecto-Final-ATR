@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { FiDollarSign, FiFileText, FiList, FiX } from 'react-icons/fi'
 import { Modal } from '../../../shared/components'
-import { availabilityStatuses, maintenanceTypes } from '../services/serviciosService'
+import { availabilityStatuses, getMaintenanceTypes } from '../services/serviciosService'
 
 const inputClassName = 'servicios-modal-input'
 const labelClassName = 'servicios-modal-label'
@@ -151,7 +151,7 @@ export default function ServicioFormulario({
                     required={activeTab === 'basic'}
                     className={`${inputClassName} mt-1.5`}
                   >
-                    {maintenanceTypes.map((type) => (
+                    {getMaintenanceTypes().map((type) => (
                       <option key={type} value={type}>{type}</option>
                     ))}
                   </select>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { initialSales, saleStatuses } from '../services/ventasService';
 
 const STORAGE_KEY = 'atr-sales';
+const PAGE_SIZES = [7, 10, 25];
 
 const emptySale = {
   date: '',
@@ -13,7 +14,6 @@ const emptySale = {
   unitPrice: '',
   cost: '',
   status: 'Pendiente',
-  paymentMethod: 'Transferencia',
   notes: '',
 };
 
@@ -31,6 +31,8 @@ export default function useVentas() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [dateFilter, setDateFilter] = useState('');
+  const [requestedPage, setRequestedPage] = useState(1);
+  const [pageSize, setPageSizeState] = useState(PAGE_SIZES[0]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
@@ -64,6 +66,18 @@ export default function useVentas() {
     })
     .sort((a, b) => b.date.localeCompare(a.date)),
   [sales, search, statusFilter, dateFilter]);
+
+  const pageCount = Math.max(1, Math.ceil(filteredSales.length / pageSize));
+  const currentPage = Math.min(requestedPage, pageCount);
+  const pageSales = filteredSales.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
+  );
+
+  const setPageSize = (value) => {
+    setPageSizeState(Number(value));
+    setRequestedPage(1);
+  };
 
   const totals = useMemo(() => filteredSales.reduce((result, sale) => {
     const subtotal = sale.status === 'Anulada'
@@ -136,6 +150,7 @@ export default function useVentas() {
       notify('Venta registrada correctamente.');
     }
     setIsSaving(false);
+    setRequestedPage(1);
     setIsFormOpen(false);
   };
 
@@ -163,12 +178,8 @@ export default function useVentas() {
 
   const cancelSale = (saleId) => {
     const sale = sales.find((item) => item.id === saleId);
-    if (!sale || sale.status === 'Anulada') {
-      notify('No se puede cancelar esta venta.', 'error');
-      return;
-    }
-    if (sale.status === 'Pagada') {
-      notify('No se puede eliminar una venta pagada.', 'error');
+    if (!sale || sale.status !== 'Pendiente') {
+      notify('Solo se pueden anular ventas pendientes.', 'error');
       return;
     }
 
@@ -180,12 +191,12 @@ export default function useVentas() {
   };
 
   const requestCancelSale = (sale) => {
-    if (sale.status === 'Anulada') {
-      notify('Esta venta ya se encuentra anulada.', 'error');
+    if (sale.status === 'Pagada') {
+      notify('No se puede anular una venta pagada.', 'error');
       return;
     }
-    if (sale.status === 'Pagada') {
-      notify('No se puede eliminar una venta pagada.', 'error');
+    if (sale.status === 'Anulada') {
+      notify('Esta venta ya se encuentra anulada.', 'error');
       return;
     }
     setSelectedId(sale.id);
@@ -197,6 +208,22 @@ export default function useVentas() {
     setSearch('');
     setStatusFilter('');
     setDateFilter('');
+    setRequestedPage(1);
+  };
+
+  const updateSearch = (value) => {
+    setSearch(value);
+    setRequestedPage(1);
+  };
+
+  const updateStatusFilter = (value) => {
+    setStatusFilter(value);
+    setRequestedPage(1);
+  };
+
+  const updateDateFilter = (value) => {
+    setDateFilter(value);
+    setRequestedPage(1);
   };
 
   const exportCsv = () => {
@@ -210,7 +237,6 @@ export default function useVentas() {
       'Precio unitario',
       'Costo',
       'Estado',
-      'Método de pago',
     ];
     const rows = filteredSales.map((sale) => [
       sale.id,
@@ -222,7 +248,6 @@ export default function useVentas() {
       sale.unitPrice,
       sale.cost,
       sale.status,
-      sale.paymentMethod,
     ]);
     const csv = [headers, ...rows]
       .map((row) => row.map((value) => `"${String(value ?? '').replaceAll('"', '""')}"`).join(','))
@@ -242,13 +267,20 @@ export default function useVentas() {
   return {
     sales,
     filteredSales,
+    pageSales,
+    currentPage,
+    pageCount,
+    pageSize,
+    pageSizes: PAGE_SIZES,
+    setPageSize,
+    setCurrentPage: setRequestedPage,
     totals,
     search,
-    setSearch,
+    setSearch: updateSearch,
     statusFilter,
-    setStatusFilter,
+    setStatusFilter: updateStatusFilter,
     dateFilter,
-    setDateFilter,
+    setDateFilter: updateDateFilter,
     clearFilters,
     isFormOpen,
     setIsFormOpen,

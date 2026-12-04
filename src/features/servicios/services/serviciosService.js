@@ -1,4 +1,18 @@
 export const maintenanceTypes = ['Preventivo', 'Correctivo', 'Instalación']
+export function getMaintenanceTypes() {
+  try {
+    const stored = window.localStorage.getItem('atr-categorias-servicio-v1')
+    if (!stored) return maintenanceTypes
+    const categorias = JSON.parse(stored)
+    if (!Array.isArray(categorias)) return maintenanceTypes
+    const categoryNames = categorias
+      .map((categoria) => categoria.nombre)
+      .filter((nombre, index, names) => nombre && names.indexOf(nombre) === index)
+    return categoryNames.length ? categoryNames : maintenanceTypes
+  } catch {
+    return maintenanceTypes
+  }
+}
 export const availabilityStatuses = ['Disponible', 'No disponible']
 
 export const maintenanceTypeColors = {
@@ -225,7 +239,7 @@ function validateService(servicio, values) {
   if (servicio.herramientasRecomendadas.join('\n').length > 2000) {
     throw new Error('La lista de herramientas no puede superar 2000 caracteres.')
   }
-  if (!maintenanceTypes.includes(servicio.tipo)) throw new Error('Selecciona un tipo de mantenimiento válido.')
+  if (!getMaintenanceTypes().includes(servicio.tipo)) throw new Error('Selecciona un tipo de mantenimiento válido.')
   if (!availabilityStatuses.includes(servicio.disponibilidad)) {
     throw new Error('Selecciona un estado de disponibilidad válido.')
   }
