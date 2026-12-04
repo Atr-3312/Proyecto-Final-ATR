@@ -6,10 +6,9 @@ import {
   FiSearch,
   FiTrash2,
   FiUser,
-  FiX,
 } from 'react-icons/fi';
+import { PiBroomLight } from 'react-icons/pi';
 import {
-  Boton,
   BotonCrear,
   ModalEliminar,
   ModalFormulario,
@@ -19,6 +18,9 @@ import {
 } from '../../../shared/components';
 import useClientes from '../hooks/useClientes';
 import { clientStatuses } from '../services/clientesService';
+
+const SELECT_CLASS =
+  'rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20';
 
 const inputClassName = 'mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-verde-oscuro focus:ring-2 focus:ring-verde-oscuro/20';
 
@@ -52,7 +54,7 @@ export default function ClientesComponent() {
         onClick={() => clientes.openView(client)}
         aria-label={`Ver cliente ${client.name}`}
         title="Ver detalle"
-        className="rounded-lg bg-verde-claro p-2 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+        className="rounded-lg bg-verde-claro p-1.5 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
       >
         <FiEye aria-hidden="true" className="h-4 w-4" />
       </button>
@@ -61,7 +63,7 @@ export default function ClientesComponent() {
         onClick={() => clientes.openEdit(client)}
         aria-label={`Editar cliente ${client.name}`}
         title="Editar"
-        className="rounded-lg bg-verde-claro p-2 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+        className="rounded-lg bg-verde-claro p-1.5 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
       >
         <FiEdit2 aria-hidden="true" className="h-4 w-4" />
       </button>
@@ -70,7 +72,7 @@ export default function ClientesComponent() {
         onClick={() => clientes.openDelete(client)}
         aria-label={`Eliminar cliente ${client.name}`}
         title="Eliminar"
-        className="rounded-lg bg-rose-50 p-2 text-rose-600 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+        className="rounded-lg bg-rose-50 p-1.5 text-rose-600 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
       >
         <FiTrash2 aria-hidden="true" className="h-4 w-4" />
       </button>
@@ -80,20 +82,23 @@ export default function ClientesComponent() {
   return (
     <>
       <main className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 md:px-8 md:py-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-normal tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Clientes
             </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Consulta y administra los datos de contacto y el estado de tus clientes.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <BotonCrear entidad="cliente" onClick={clientes.openCreate} />
+            <BotonCrear entidad="cliente" onClick={clientes.openCreate} className="shrink-0 whitespace-nowrap" />
           </div>
         </div>
 
         <section aria-label="Clientes registrados" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-slate-200 bg-verde-claro/40 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="relative w-full sm:max-w-md">
+          <div className="flex flex-col gap-3 border-b border-slate-200 bg-verde-claro/40 p-3 md:flex-row md:items-center md:justify-between">
+            <div className="relative w-full md:min-w-0 md:flex-1 xl:max-w-md">
               <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-verde-oscuro" aria-hidden="true" />
               <input
                 type="search"
@@ -101,128 +106,144 @@ export default function ClientesComponent() {
                 onChange={(event) => clientes.setSearch(event.target.value)}
                 placeholder="Buscar por nombre, contacto, correo o teléfono..."
                 aria-label="Buscar clientes"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-800 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-800 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
               />
             </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
-              <label htmlFor="clientes-filtro-estado" className="sr-only">Filtrar por estado</label>
+            <div className="flex w-full flex-wrap items-center gap-2 text-sm text-slate-600 md:w-auto md:shrink-0 md:flex-nowrap md:justify-end">
               <select
                 id="clientes-filtro-estado"
                 value={clientes.statusFilter}
                 onChange={(event) => clientes.setStatusFilter(event.target.value)}
-                className="min-w-36 cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+                aria-label="Filtrar por estado"
+                className="h-10 max-w-[190px] cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
               >
                 <option value="">Estado: Todos</option>
                 {clientStatuses.map((status) => (
                   <option key={status} value={status}>{status}</option>
                 ))}
               </select>
-              <Boton variant="secundario" onClick={clientes.clearFilters} title="Limpiar filtros">
-                <FiX aria-hidden="true" />
-              </Boton>
+              <button
+                type="button"
+                onClick={clientes.clearFilters}
+                aria-label="Limpiar filtros"
+                title="Limpiar filtros"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20"
+              >
+                <PiBroomLight size={16} aria-hidden="true" />
+              </button>
             </div>
           </div>
-          <div className="hidden lg:block">
-            <table className="w-full table-fixed border-collapse text-left">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
+              <colgroup>
+                <col className="w-[25%]" />
+                <col className="w-[22%]" />
+                <col className="w-[20%]" />
+                <col className="w-[15%]" />
+                <col className="w-[18%]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
-                  <th scope="col" className="w-[23%] px-4 py-2">Cliente</th>
-                  <th scope="col" className="w-[23%] px-4 py-2">Contacto</th>
-                  <th scope="col" className="w-[25%] px-4 py-2">Teléfono / dirección</th>
-                  <th scope="col" className="w-[14%] px-4 py-2">Estado</th>
-                  <th scope="col" className="w-[15%] px-4 py-2 text-center">Acciones</th>
+                  <th scope="col" className="px-2 py-2">Cliente</th>
+                  <th scope="col" className="px-2 py-2">Contacto</th>
+                  <th scope="col" className="px-2 py-2">Teléfono / dirección</th>
+                  <th scope="col" className="px-2 py-2">Estado</th>
+                  <th scope="col" className="px-2 py-2 text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
                 {clientes.filteredClients.length > 0 ? (
                   clientes.pageClients.map((client) => (
                     <tr key={client.id} className="transition-colors hover:bg-verde-claro/40">
-                      <td className="px-4 py-2">
-                        <p className="break-words text-slate-800">{client.name}</p>
-                        <p className="font-mono text-[11px] text-slate-400">{client.id}</p>
+                      <td className="px-2 py-2">
+                        <p
+                          className="truncate text-slate-800"
+                          title={`${client.name} · ${client.id}`}
+                        >
+                          {client.name}
+                        </p>
                       </td>
-                      <td className="px-4 py-2">
-                        <p className="break-words text-slate-700">{client.contact || 'Sin contacto registrado'}</p>
-                        <p className="break-words text-xs text-slate-500">{client.email || 'Sin correo registrado'}</p>
+                      <td className="px-2 py-2">
+                        <p
+                          className="truncate text-slate-700"
+                          title={client.email || 'Sin correo registrado'}
+                        >
+                          {client.contact || 'Sin contacto'}
+                        </p>
                       </td>
-                      <td className="px-4 py-2">
-                        <p className="text-slate-700">{client.phone || 'Sin teléfono registrado'}</p>
-                        <p className="break-words text-xs text-slate-500">{client.address || 'Sin dirección registrada'}</p>
+                      <td className="px-2 py-2">
+                        <p
+                          className="truncate text-slate-700"
+                          title={client.address || 'Sin dirección registrada'}
+                        >
+                          {client.phone || 'Sin teléfono'}
+                        </p>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-2">
+                      <td className="px-2 py-2">
                         {renderClientStatus(client)}
                       </td>
-                      <td className="px-4 py-2">
+                      <td className="px-2 py-2">
                         {renderClientActions(client)}
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={5} className="px-6 py-16 text-center">
-                      <FiUser className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-                      <p className="mt-3 font-bold text-slate-700">No hay clientes para mostrar</p>
-                      <p className="mt-1 text-sm text-slate-500">Ajusta los filtros o registra un nuevo cliente.</p>
+                    <td colSpan={5} className="px-2 py-10 text-center">
+                      <FiUser className="mx-auto h-8 w-8 text-slate-300" aria-hidden="true" />
+                      <p className="mt-2 text-sm text-slate-500">No hay clientes para mostrar.</p>
                     </td>
                   </tr>
                 )}
               </tbody>
             </table>
           </div>
-          <div className="grid gap-2 p-2 lg:hidden">
-            {clientes.filteredClients.length > 0 ? (
-              clientes.pageClients.map((client) => (
-                <article key={client.id} className="rounded-xl border border-slate-200 p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="break-words text-slate-900">{client.name}</p>
-                      <p className="font-mono text-[11px] text-slate-400">{client.id}</p>
-                    </div>
-                    {renderClientStatus(client)}
-                  </div>
-                  <dl className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                    <div><dt className="text-xs font-bold text-slate-400">Contacto</dt><dd className="break-words text-slate-700">{client.contact || 'Sin contacto registrado'}</dd></div>
-                    <div><dt className="text-xs font-bold text-slate-400">Teléfono</dt><dd className="break-words text-slate-700">{client.phone || 'Sin teléfono registrado'}</dd></div>
-                    <div className="col-span-2"><dt className="text-xs font-bold text-slate-400">Correo</dt><dd className="break-all text-slate-700">{client.email || 'Sin correo registrado'}</dd></div>
-                    <div className="col-span-2"><dt className="text-xs font-bold text-slate-400">Dirección</dt><dd className="break-words text-slate-700">{client.address || 'Sin dirección registrada'}</dd></div>
-                  </dl>
-                  <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2">
-                    <span className="text-xs font-bold text-slate-500">Acciones</span>
-                    {renderClientActions(client)}
-                  </div>
-                </article>
-              ))
-            ) : (
-              <div className="px-6 py-16 text-center">
-                <FiUser className="mx-auto h-10 w-10 text-slate-300" aria-hidden="true" />
-                <p className="mt-3 font-bold text-slate-700">No hay clientes para mostrar</p>
-                <p className="mt-1 text-sm text-slate-500">Ajusta los filtros o registra un nuevo cliente.</p>
+          {clientes.pageCount > 0 && (
+            <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/60 px-4 py-2 text-[11px]">
+              <p className="text-slate-500" aria-live="polite">
+                Mostrando {clientes.rangeStart ?? 0}–{clientes.rangeEnd ?? 0} de {clientes.filteredClients.length} clientes
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex items-center gap-1 text-slate-500">
+                  Filas
+                  <select
+                    value={clientes.pageSize}
+                    onChange={(event) => clientes.setPageSize(event.target.value)}
+                    aria-label="Clientes por página"
+                    className={SELECT_CLASS}
+                  >
+                    {clientes.pageSizes.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <nav className="flex items-center gap-0.5" aria-label="Paginación de clientes">
+                  <button
+                    type="button"
+                    onClick={() => clientes.setCurrentPage(clientes.currentPage - 1)}
+                    disabled={clientes.currentPage === 1}
+                    aria-label="Página anterior"
+                    className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <FiChevronLeft size={14} aria-hidden="true" />
+                  </button>
+                  <span className="px-1.5 text-[11px] font-medium text-slate-600">
+                    Página {clientes.currentPage} de {clientes.pageCount}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => clientes.setCurrentPage(clientes.currentPage + 1)}
+                    disabled={clientes.currentPage === clientes.pageCount}
+                    aria-label="Página siguiente"
+                    className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <FiChevronRight size={14} aria-hidden="true" />
+                  </button>
+                </nav>
               </div>
-            )}
-          </div>
-          {clientes.pageCount > 1 && (
-            <nav className="flex justify-end gap-1 border-t border-slate-200 bg-slate-50/60 px-4 py-2" aria-label="Paginación de clientes">
-                <button
-                  type="button"
-                  title="Página anterior"
-                  aria-label="Página anterior"
-                  disabled={clientes.currentPage === 1}
-                  onClick={() => clientes.setCurrentPage(clientes.currentPage - 1)}
-                  className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <FiChevronLeft aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  title="Página siguiente"
-                  aria-label="Página siguiente"
-                  disabled={clientes.currentPage === clientes.pageCount}
-                  onClick={() => clientes.setCurrentPage(clientes.currentPage + 1)}
-                  className="rounded-md border border-slate-200 bg-white p-1.5 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <FiChevronRight aria-hidden="true" />
-                </button>
-            </nav>
+            </footer>
           )}
         </section>
       </main>

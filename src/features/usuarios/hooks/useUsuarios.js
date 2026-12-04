@@ -6,7 +6,7 @@ import {
   ROLES_USUARIO,
 } from "../services/usuariosService";
 
-const USERS_PER_PAGE = 10;
+const PAGE_SIZES = [7, 10, 25];
 
 const createEmptyForm = () => ({
   name: "",
@@ -21,6 +21,7 @@ export default function useUsuarios() {
   const [filterStatus, setFilterStatusState] = useState("Todos");
   const [filterRole, setFilterRoleState] = useState("Todos");
   const [requestedPage, setRequestedPage] = useState(1);
+  const [usersPerPage, setUsersPerPageState] = useState(PAGE_SIZES[0]);
   const [selectedUser, setSelectedUser] = useState(null);
   const [modalMode, setModalMode] = useState(null);
   const [formData, setFormData] = useState(createEmptyForm);
@@ -43,13 +44,13 @@ export default function useUsuarios() {
 
   const pageCount = Math.max(
     1,
-    Math.ceil(filteredUsers.length / USERS_PER_PAGE),
+    Math.ceil(filteredUsers.length / usersPerPage),
   );
   const currentPage = Math.min(requestedPage, pageCount);
   const paginatedUsers = useMemo(() => {
-    const startIndex = (currentPage - 1) * USERS_PER_PAGE;
-    return filteredUsers.slice(startIndex, startIndex + USERS_PER_PAGE);
-  }, [filteredUsers, currentPage]);
+    const startIndex = (currentPage - 1) * usersPerPage;
+    return filteredUsers.slice(startIndex, startIndex + usersPerPage);
+  }, [filteredUsers, currentPage, usersPerPage]);
 
   useEffect(() => {
     if (requestedPage !== currentPage) setRequestedPage(currentPage);
@@ -67,6 +68,11 @@ export default function useUsuarios() {
 
   const setFilterRole = (value) => {
     setFilterRoleState(value);
+    setRequestedPage(1);
+  };
+
+  const setUsersPerPage = (value) => {
+    setUsersPerPageState(Number(value));
     setRequestedPage(1);
   };
 
@@ -188,7 +194,9 @@ export default function useUsuarios() {
     paginatedUsers,
     currentPage,
     pageCount,
-    usersPerPage: USERS_PER_PAGE,
+    usersPerPage,
+    pageSizes: PAGE_SIZES,
+    setUsersPerPage,
     setCurrentPage: setRequestedPage,
     searchTerm,
     setSearchTerm,

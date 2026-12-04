@@ -24,6 +24,9 @@ export default function EquipoFichaModal({
       size="4xl"
       title="Ficha del equipo"
       noScroll
+      headerClassName="sticky top-0 z-10 shrink-0 border-b border-slate-200 bg-white px-4 py-3 sm:px-6"
+      bodyClassName="min-w-0 px-4 py-3 sm:px-6"
+      footerClassName="sticky bottom-0 z-10 flex shrink-0 justify-end gap-3 border-t border-slate-200 bg-white px-4 py-2 sm:px-6"
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">

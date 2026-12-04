@@ -15,6 +15,7 @@ export default function CampoTexto({
   placeholder,
   sufijo,
   type = "text",
+  disabled = false,
 }) {
   return (
     <div>
@@ -34,10 +35,11 @@ export default function CampoTexto({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
+          disabled={disabled}
           aria-invalid={Boolean(error)}
           className={`${BASE} ${type === "number" ? NUMERO : ""} ${sufijo ? "pr-9" : ""} ${
             error ? "border-rose-400 focus:border-rose-500" : "border-slate-200 focus:border-verde-oscuro"
-          }`}
+          } disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500`}
         />
         {sufijo && (
           <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">

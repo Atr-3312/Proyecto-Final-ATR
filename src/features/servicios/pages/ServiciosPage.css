@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800&display=swap');
-
 .servicios-layout {
   min-height: 100vh;
 }
@@ -17,7 +15,7 @@
   flex-direction: column;
   background: #fff;
   color: #1c2a24;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .servicios-page-content {
@@ -40,7 +38,7 @@
 .servicios-page-heading h1 {
   margin: 0;
   color: #1c2a24;
-  font-family: Montserrat, Inter, Arial, sans-serif;
+  font-family: var(--font-heading);
   font-size: 26px;
   font-weight: 800;
   line-height: 1.2;
@@ -94,7 +92,7 @@
 .servicios-filters-heading h2 {
   margin: 0;
   color: #1c2a24;
-  font-family: Montserrat, Inter, Arial, sans-serif;
+  font-family: var(--font-heading);
   font-size: 15px;
   font-weight: 800;
   line-height: 1.4;
@@ -473,7 +471,7 @@
   background: #fff;
   padding: 0 12px;
   color: #1c2a24;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 400;
   outline: none;
@@ -518,7 +516,7 @@
   background: #fff;
   padding: 0 11px;
   color: #1c2a24;
-  font-family: Inter, Arial, sans-serif;
+  font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;

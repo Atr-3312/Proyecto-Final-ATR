@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { clientStatuses, initialClients } from '../services/clientesService';
 
 const STORAGE_KEY = 'atr-clients';
-const CLIENTS_PER_PAGE = 5;
+const PAGE_SIZES = [7, 10, 25];
 
 const emptyClient = {
   name: '',
@@ -28,6 +28,7 @@ export default function useClientes() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [requestedPage, setRequestedPage] = useState(1);
+  const [pageSize, setPageSizeState] = useState(PAGE_SIZES[0]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
@@ -70,12 +71,21 @@ export default function useClientes() {
     }),
   [clients, search, statusFilter]);
 
-  const pageCount = Math.max(1, Math.ceil(filteredClients.length / CLIENTS_PER_PAGE));
+  const pageCount = Math.max(1, Math.ceil(filteredClients.length / pageSize));
   const currentPage = Math.min(requestedPage, pageCount);
   const pageClients = filteredClients.slice(
-    (currentPage - 1) * CLIENTS_PER_PAGE,
-    currentPage * CLIENTS_PER_PAGE,
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   );
+  const rangeStart = filteredClients.length
+    ? (currentPage - 1) * pageSize + 1
+    : 0;
+  const rangeEnd = Math.min(currentPage * pageSize, filteredClients.length);
+
+  const setPageSize = (value) => {
+    setPageSizeState(Number(value));
+    setRequestedPage(1);
+  };
 
   const openCreate = () => {
     setSelectedId(null);
@@ -201,6 +211,11 @@ export default function useClientes() {
     pageClients,
     currentPage,
     pageCount,
+    pageSize,
+    pageSizes: PAGE_SIZES,
+    setPageSize,
+    rangeStart,
+    rangeEnd,
     setCurrentPage: setRequestedPage,
     search,
     setSearch: updateSearch,

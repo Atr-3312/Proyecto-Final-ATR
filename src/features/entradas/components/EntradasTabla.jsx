@@ -1,4 +1,12 @@
-import { FiChevronLeft, FiChevronRight, FiEdit2, FiEye, FiInbox, FiSearch } from "react-icons/fi";
+import {
+  FiChevronLeft,
+  FiChevronRight,
+  FiEdit2,
+  FiEye,
+  FiInbox,
+  FiSearch,
+} from "react-icons/fi";
+import { PiBroomLight } from "react-icons/pi";
 import EstadoEntradaSelect from "./EstadoEntradaSelect";
 import {
   ESTADOS_ENTRADA,
@@ -29,6 +37,7 @@ export default function EntradasTabla({
   onTipoChange,
   filterEstado,
   onEstadoChange,
+  onClear,
   onView,
   onEdit,
   onStatusChange,
@@ -62,6 +71,7 @@ export default function EntradasTabla({
             id="entradas-filtro-tipo"
             value={filterTipo}
             onChange={(event) => onTipoChange(event.target.value)}
+            aria-label="Filtrar por tipo"
             className="h-10 max-w-[190px] cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
           >
             <option value="Todos">Tipo: Todos</option>
@@ -79,6 +89,7 @@ export default function EntradasTabla({
             id="entradas-filtro-estado"
             value={filterEstado}
             onChange={(event) => onEstadoChange(event.target.value)}
+            aria-label="Filtrar por estado"
             className="h-10 max-w-[190px] cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
           >
             <option value="Todos">Estado: Todos</option>
@@ -88,6 +99,16 @@ export default function EntradasTabla({
               </option>
             ))}
           </select>
+
+          <button
+            type="button"
+            onClick={onClear}
+            aria-label="Limpiar filtros"
+            title="Limpiar filtros"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20"
+          >
+            <PiBroomLight size={16} aria-hidden="true" />
+          </button>
         </div>
       </div>
 

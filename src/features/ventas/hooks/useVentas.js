@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { initialSales, saleStatuses } from '../services/ventasService';
 
 const STORAGE_KEY = 'atr-sales';
-const SALES_PER_PAGE = 5;
+const PAGE_SIZES = [7, 10, 25];
 
 const emptySale = {
   date: '',
@@ -32,6 +32,7 @@ export default function useVentas() {
   const [statusFilter, setStatusFilter] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [requestedPage, setRequestedPage] = useState(1);
+  const [pageSize, setPageSizeState] = useState(PAGE_SIZES[0]);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isViewOpen, setIsViewOpen] = useState(false);
   const [isCancelOpen, setIsCancelOpen] = useState(false);
@@ -66,12 +67,17 @@ export default function useVentas() {
     .sort((a, b) => b.date.localeCompare(a.date)),
   [sales, search, statusFilter, dateFilter]);
 
-  const pageCount = Math.max(1, Math.ceil(filteredSales.length / SALES_PER_PAGE));
+  const pageCount = Math.max(1, Math.ceil(filteredSales.length / pageSize));
   const currentPage = Math.min(requestedPage, pageCount);
   const pageSales = filteredSales.slice(
-    (currentPage - 1) * SALES_PER_PAGE,
-    currentPage * SALES_PER_PAGE,
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   );
+
+  const setPageSize = (value) => {
+    setPageSizeState(Number(value));
+    setRequestedPage(1);
+  };
 
   const totals = useMemo(() => filteredSales.reduce((result, sale) => {
     const subtotal = sale.status === 'Anulada'
@@ -264,6 +270,9 @@ export default function useVentas() {
     pageSales,
     currentPage,
     pageCount,
+    pageSize,
+    pageSizes: PAGE_SIZES,
+    setPageSize,
     setCurrentPage: setRequestedPage,
     totals,
     search,

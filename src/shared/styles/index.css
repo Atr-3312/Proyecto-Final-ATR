@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @theme{
+  --font-sans: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --color-verde-oscuro: #3B6D34;
   --color-lima: #8CC540;
   --color-verde-claro:#F3F9EC;
@@ -10,6 +12,28 @@
 }
 
 @layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']),
   select:not(:disabled),

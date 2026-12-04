@@ -1,11 +1,18 @@
 export const ESTADOS_CATEGORIA_SERVICIO = ['Activo', 'Inactivo']
 
-const STORAGE_KEY = 'atr-categorias-servicio-v1'
+const STORAGE_KEY = 'atr-categorias-servicio-v2'
 
 const categoriasIniciales = [
   { id: 'CS-1', nombre: 'Preventivo', descripcion: 'Servicios destinados a prevenir fallas y conservar los equipos.', estado: 'Activo' },
   { id: 'CS-2', nombre: 'Correctivo', descripcion: 'Servicios orientados al diagnóstico y reparación de fallas.', estado: 'Activo' },
   { id: 'CS-3', nombre: 'Instalación', descripcion: 'Servicios de montaje, puesta en marcha e instalación.', estado: 'Activo' },
+  { id: 'CS-4', nombre: 'Mantenimiento eléctrico', descripcion: 'Revisión de tableros, protecciones y circuitos eléctricos.', estado: 'Activo' },
+  { id: 'CS-5', nombre: 'Automatización', descripcion: 'Configuración de controles, sensores y sistemas automáticos.', estado: 'Activo' },
+  { id: 'CS-6', nombre: 'Refrigeración industrial', descripcion: 'Intervenciones en sistemas de refrigeración de alta capacidad.', estado: 'Activo' },
+  { id: 'CS-7', nombre: 'Aire acondicionado', descripcion: 'Mantenimiento y reparación de equipos de climatización.', estado: 'Activo' },
+  { id: 'CS-8', nombre: 'Cámaras frigoríficas', descripcion: 'Servicios especializados en cámaras de conservación y congelación.', estado: 'Inactivo' },
+  { id: 'CS-9', nombre: 'Soldadura', descripcion: 'Trabajos de unión y reparación de componentes metálicos.', estado: 'Activo' },
+  { id: 'CS-10', nombre: 'Diagnóstico', descripcion: 'Evaluación técnica y detección de fallas en equipos.', estado: 'Activo' },
 ]
 
 function readCategorias() {

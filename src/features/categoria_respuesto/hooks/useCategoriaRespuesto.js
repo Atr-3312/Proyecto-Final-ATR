@@ -4,7 +4,7 @@ import {
   getInitialCategorias,
 } from "../services/categoriaRespuestoService";
 
-const CATEGORIAS_PER_PAGE = 8;
+const PAGE_SIZES = [7, 10, 25];
 
 const createEmptyForm = () => ({
   name: "",
@@ -16,6 +16,7 @@ export default function useCategoriaRespuesto() {
   const [searchTerm, setSearchTermState] = useState("");
   const [filterStatus, setFilterStatusState] = useState("Todos");
   const [requestedPage, setRequestedPage] = useState(1);
+  const [pageSize, setPageSizeState] = useState(PAGE_SIZES[0]);
   const [modalMode, setModalMode] = useState(null);
   const [selectedCategoria, setSelectedCategoria] = useState(null);
   const [formData, setFormData] = useState(createEmptyForm);
@@ -38,16 +39,13 @@ export default function useCategoriaRespuesto() {
 
   const pageCount = Math.max(
     1,
-    Math.ceil(filteredCategorias.length / CATEGORIAS_PER_PAGE),
+    Math.ceil(filteredCategorias.length / pageSize),
   );
   const currentPage = Math.min(requestedPage, pageCount);
   const paginatedCategorias = useMemo(() => {
-    const startIndex = (currentPage - 1) * CATEGORIAS_PER_PAGE;
-    return filteredCategorias.slice(
-      startIndex,
-      startIndex + CATEGORIAS_PER_PAGE,
-    );
-  }, [filteredCategorias, currentPage]);
+    const startIndex = (currentPage - 1) * pageSize;
+    return filteredCategorias.slice(startIndex, startIndex + pageSize);
+  }, [filteredCategorias, currentPage, pageSize]);
 
   useEffect(() => {
     if (requestedPage !== currentPage) setRequestedPage(currentPage);
@@ -60,6 +58,17 @@ export default function useCategoriaRespuesto() {
 
   const setFilterStatus = (value) => {
     setFilterStatusState(value);
+    setRequestedPage(1);
+  };
+
+  const setPageSize = (value) => {
+    setPageSizeState(Number(value));
+    setRequestedPage(1);
+  };
+
+  const clearFilters = () => {
+    setSearchTermState("");
+    setFilterStatusState("Todos");
     setRequestedPage(1);
   };
 
@@ -202,12 +211,16 @@ export default function useCategoriaRespuesto() {
     paginatedCategorias,
     currentPage,
     pageCount,
-    categoriasPerPage: CATEGORIAS_PER_PAGE,
+    pageSize,
+    pageSizes: PAGE_SIZES,
+    setPageSize,
+    categoriasPerPage: pageSize,
     setCurrentPage: setRequestedPage,
     searchTerm,
     setSearchTerm,
     filterStatus,
     setFilterStatus,
+    clearFilters,
     modalMode,
     selectedCategoria,
     formData,

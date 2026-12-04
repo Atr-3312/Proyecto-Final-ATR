@@ -7,7 +7,7 @@ import {
   updateCategoriaServicio,
 } from '../services/categoriaServicioService'
 
-const CATEGORIAS_PER_PAGE = 8
+const PAGE_SIZES = [7, 10, 25]
 
 const emptyForm = { nombre: '', descripcion: '', estado: 'Activo' }
 
@@ -17,6 +17,7 @@ export default function useCategoriaServicio() {
   const [searchTerm, setSearchTerm] = useState('')
   const [filterStatus, setFilterStatus] = useState('Todos')
   const [requestedPage, setRequestedPage] = useState(1)
+  const [pageSize, setPageSizeState] = useState(PAGE_SIZES[0])
   const [modalMode, setModalMode] = useState(null)
   const [selectedCategoria, setSelectedCategoria] = useState(null)
   const [formData, setFormData] = useState(emptyForm)
@@ -38,12 +39,23 @@ export default function useCategoriaServicio() {
     ))
   }, [categorias, filterStatus, searchTerm])
 
-  const pageCount = Math.max(1, Math.ceil(filteredCategorias.length / CATEGORIAS_PER_PAGE))
+  const pageCount = Math.max(1, Math.ceil(filteredCategorias.length / pageSize))
   const currentPage = Math.min(requestedPage, pageCount)
   const paginatedCategorias = filteredCategorias.slice(
-    (currentPage - 1) * CATEGORIAS_PER_PAGE,
-    currentPage * CATEGORIAS_PER_PAGE,
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   )
+
+  const setPageSize = (value) => {
+    setPageSizeState(Number(value))
+    setRequestedPage(1)
+  }
+
+  const clearFilters = () => {
+    setSearchTerm('')
+    setFilterStatus('Todos')
+    setRequestedPage(1)
+  }
 
   const notify = (message, variant = 'success') => {
     setNotification({ id: Date.now(), message, variant })
@@ -137,12 +149,15 @@ export default function useCategoriaServicio() {
     filteredCategorias,
     currentPage,
     pageCount,
-    categoriasPerPage: CATEGORIAS_PER_PAGE,
+    pageSize,
+    pageSizes: PAGE_SIZES,
+    setPageSize,
     setCurrentPage: setRequestedPage,
     searchTerm,
     setSearchTerm,
     filterStatus,
     setFilterStatus,
+    clearFilters,
     serviceCounts,
     modalMode,
     selectedCategoria,

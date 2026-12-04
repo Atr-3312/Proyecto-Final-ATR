@@ -1,5 +1,14 @@
 import { useEffect, useRef } from 'react'
-import { FiChevronDown, FiEdit2, FiEye, FiSearch, FiTrash2 } from 'react-icons/fi'
+import {
+  FiChevronDown,
+  FiChevronLeft,
+  FiChevronRight,
+  FiEdit2,
+  FiEye,
+  FiSearch,
+  FiTrash2,
+} from 'react-icons/fi'
+import { PiBroomLight } from 'react-icons/pi'
 import {
   BotonCrear,
   ModalEliminar,
@@ -10,6 +19,9 @@ import {
 } from '../../../shared/components'
 import useCategoriaServicio from '../hooks/useCategoriaServicio'
 import { ESTADOS_CATEGORIA_SERVICIO } from '../services/categoriaServicioService'
+
+const SELECT_CLASS =
+  'rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20'
 
 const inputClassName =
   'w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-verde-oscuro'
@@ -27,28 +39,32 @@ export default function CategoriaServicioComponent() {
 
   const firstResult = categorias.filteredCategorias.length === 0
     ? 0
-    : (categorias.currentPage - 1) * categorias.categoriasPerPage + 1
+    : (categorias.currentPage - 1) * categorias.pageSize + 1
   const lastResult = Math.min(
-    categorias.currentPage * categorias.categoriasPerPage,
+    categorias.currentPage * categorias.pageSize,
     categorias.filteredCategorias.length,
   )
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[1600px] space-y-6 px-4 py-6 md:px-8 md:py-8">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <main className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 md:px-8 md:py-5">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Categorías de servicios</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Categorías de servicios</h1>
             <p className="mt-1 text-sm text-slate-500">
               Organiza el catálogo según el tipo de mantenimiento y consulta los servicios asociados.
             </p>
           </div>
-          <BotonCrear entidad="categoría" onClick={categorias.openCreate} />
+          <BotonCrear
+            entidad="categoría"
+            onClick={categorias.openCreate}
+            className="shrink-0 whitespace-nowrap"
+          />
         </header>
 
         <section aria-label="Listado de categorías de servicios" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col items-center justify-between gap-4 border-b border-slate-200 bg-verde-claro/40 p-4 sm:flex-row">
-            <div className="relative w-full sm:w-96">
+          <div className="flex flex-col gap-3 border-b border-slate-200 bg-verde-claro/40 p-3 md:flex-row md:items-center md:justify-between">
+            <div className="relative w-full md:min-w-0 md:flex-1 xl:max-w-md">
               <FiSearch aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-verde-oscuro" />
               <input
                 type="search"
@@ -56,34 +72,51 @@ export default function CategoriaServicioComponent() {
                 onChange={(event) => categorias.setSearchTerm(event.target.value)}
                 placeholder="Buscar por nombre o descripción..."
                 aria-label="Buscar categorías de servicios"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-4 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
               />
             </div>
-            <div className="flex w-full items-center justify-end gap-2 text-sm text-slate-600 sm:w-auto">
-              <label htmlFor="categoria-servicio-estado">Estado:</label>
+            <div className="flex w-full flex-wrap items-center gap-2 text-sm text-slate-600 md:w-auto md:shrink-0 md:flex-nowrap md:justify-end">
               <select
                 id="categoria-servicio-estado"
                 value={categorias.filterStatus}
                 onChange={(event) => categorias.setFilterStatus(event.target.value)}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                aria-label="Filtrar por estado"
+                className="h-10 max-w-[190px] cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
               >
-                <option value="Todos">Todos</option>
+                <option value="Todos">Estado: Todos</option>
                 {ESTADOS_CATEGORIA_SERVICIO.map((estado) => (
                   <option key={estado} value={estado}>{estado}</option>
                 ))}
               </select>
+
+              <button
+                type="button"
+                onClick={categorias.clearFilters}
+                aria-label="Limpiar filtros"
+                title="Limpiar filtros"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20"
+              >
+                <PiBroomLight size={16} aria-hidden="true" />
+              </button>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-left">
+            <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
+              <colgroup>
+                <col className="w-[22%]" />
+                <col className="w-[34%]" />
+                <col className="w-[8%]" />
+                <col className="w-[18%]" />
+                <col className="w-[18%]" />
+              </colgroup>
               <thead>
                 <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
-                  <th className="px-4 py-3">Categoría</th>
-                  <th className="px-4 py-3">Descripción</th>
-                  <th className="px-4 py-3 text-center">Servicios</th>
-                  <th className="px-4 py-3">Estado</th>
-                  <th className="px-4 py-3 text-center">Acciones</th>
+                  <th className="px-2 py-2">Categoría</th>
+                  <th className="px-2 py-2">Descripción</th>
+                  <th className="px-2 py-2 text-center">Servicios</th>
+                  <th className="px-2 py-2">Estado</th>
+                  <th className="px-2 py-2 text-center">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
@@ -91,16 +124,16 @@ export default function CategoriaServicioComponent() {
                   const count = categorias.serviceCounts.get(categoria.nombre) ?? 0
                   return (
                     <tr key={categoria.id} className="transition-colors hover:bg-verde-claro/40">
-                      <td className="px-4 py-3 font-semibold text-slate-900">{categoria.nombre}</td>
-                      <td className="max-w-md px-4 py-3 text-slate-500">
+                      <td className="truncate px-2 py-2 text-slate-700" title={categoria.nombre}>{categoria.nombre}</td>
+                      <td className="px-2 py-2 text-xs text-slate-500">
                         <span className="block truncate" title={categoria.descripcion}>{categoria.descripcion || 'Sin descripción'}</span>
                       </td>
-                      <td className="px-4 py-3 text-center">
-                        <span className="rounded-full bg-verde-claro px-2.5 py-1 text-xs font-bold text-verde-oscuro">
+                      <td className="px-2 py-2 text-center">
+                        <span className="rounded-full bg-verde-claro px-2.5 py-1 text-[11px] font-medium text-verde-oscuro">
                           {count}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3">
+                      <td className="px-2 py-2">
                         <span className="relative inline-flex shrink-0 items-center">
                           <select
                             value={categoria.estado}
@@ -120,16 +153,16 @@ export default function CategoriaServicioComponent() {
                           <FiChevronDown aria-hidden="true" className="pointer-events-none absolute right-1.5 h-3 w-3" />
                         </span>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-center gap-2">
-                          <button type="button" onClick={() => categorias.openView(categoria)} aria-label={`Ver ${categoria.nombre}`} className="rounded-lg bg-verde-claro p-2 text-verde-oscuro hover:bg-verde-oscuro hover:text-white">
-                            <FiEye />
+                      <td className="px-2 py-2">
+                        <div className="flex items-center justify-center gap-1">
+                          <button type="button" onClick={() => categorias.openView(categoria)} aria-label={`Ver ${categoria.nombre}`} title="Ver detalle" className="rounded-lg bg-verde-claro p-1.5 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
+                            <FiEye className="h-4 w-4" />
                           </button>
-                          <button type="button" onClick={() => categorias.openEdit(categoria)} aria-label={`Editar ${categoria.nombre}`} className="rounded-lg bg-verde-claro p-2 text-verde-oscuro hover:bg-verde-oscuro hover:text-white">
-                            <FiEdit2 />
+                          <button type="button" onClick={() => categorias.openEdit(categoria)} aria-label={`Editar ${categoria.nombre}`} title="Editar" className="rounded-lg bg-verde-claro p-1.5 text-verde-oscuro transition-colors hover:bg-verde-oscuro hover:text-white focus:outline-none focus:ring-2 focus:ring-verde-oscuro">
+                            <FiEdit2 className="h-4 w-4" />
                           </button>
-                          <button type="button" onClick={() => categorias.openDelete(categoria)} aria-label={`Eliminar ${categoria.nombre}`} className="rounded-lg bg-rose-50 p-2 text-rose-600 hover:bg-rose-600 hover:text-white">
-                            <FiTrash2 />
+                          <button type="button" onClick={() => categorias.openDelete(categoria)} aria-label={`Eliminar ${categoria.nombre}`} title="Eliminar" className="rounded-lg bg-rose-50 p-1.5 text-rose-600 transition-colors hover:bg-rose-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                            <FiTrash2 className="h-4 w-4" />
                           </button>
                         </div>
                       </td>
@@ -137,7 +170,7 @@ export default function CategoriaServicioComponent() {
                   )
                 }) : (
                   <tr>
-                    <td colSpan={5} className="px-4 py-12 text-center text-sm text-slate-500">
+                    <td colSpan={5} className="px-2 py-10 text-center text-sm text-slate-500">
                       No se encontraron categorías que coincidan con la búsqueda.
                     </td>
                   </tr>
@@ -146,25 +179,50 @@ export default function CategoriaServicioComponent() {
             </table>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:flex-row">
-            <p>Mostrando {firstResult}-{lastResult} de {categorias.filteredCategorias.length} categorías</p>
-            {categorias.pageCount > 1 && (
-              <nav aria-label="Paginación de categorías de servicios" className="flex gap-1">
-                <button type="button" onClick={() => categorias.setCurrentPage(categorias.currentPage - 1)} disabled={categorias.currentPage === 1} className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro disabled:opacity-40">Anterior</button>
-                {Array.from({ length: categorias.pageCount }, (_, index) => index + 1).map((page) => (
-                  <button
-                    key={page}
-                    type="button"
-                    onClick={() => categorias.setCurrentPage(page)}
-                    aria-current={page === categorias.currentPage ? 'page' : undefined}
-                    className={`rounded-lg px-2.5 py-1.5 font-semibold ${page === categorias.currentPage ? 'bg-verde-oscuro text-white' : 'text-verde-oscuro hover:bg-verde-claro'}`}
-                  >
-                    {page}
-                  </button>
-                ))}
-                <button type="button" onClick={() => categorias.setCurrentPage(categorias.currentPage + 1)} disabled={categorias.currentPage === categorias.pageCount} className="rounded-lg px-2.5 py-1.5 font-semibold text-verde-oscuro disabled:opacity-40">Siguiente</button>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/60 px-4 py-2 text-[11px]">
+            <p className="text-slate-500" aria-live="polite">
+              Mostrando {firstResult}–{lastResult} de {categorias.filteredCategorias.length} categorías
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="flex items-center gap-1 text-slate-500">
+                Filas
+                <select
+                  value={categorias.pageSize}
+                  onChange={(event) => categorias.setPageSize(event.target.value)}
+                  aria-label="Categorías por página"
+                  className={SELECT_CLASS}
+                >
+                  {categorias.pageSizes.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <nav className="flex items-center gap-0.5" aria-label="Paginación de categorías de servicios">
+                <button
+                  type="button"
+                  onClick={() => categorias.setCurrentPage(categorias.currentPage - 1)}
+                  disabled={categorias.currentPage === 1}
+                  aria-label="Página anterior"
+                  className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <FiChevronLeft size={14} aria-hidden="true" />
+                </button>
+                <span className="px-1.5 text-[11px] font-medium text-slate-600">
+                  Página {categorias.currentPage} de {categorias.pageCount}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => categorias.setCurrentPage(categorias.currentPage + 1)}
+                  disabled={categorias.currentPage === categorias.pageCount}
+                  aria-label="Página siguiente"
+                  className="rounded-md border border-slate-200 bg-white p-1 text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <FiChevronRight size={14} aria-hidden="true" />
+                </button>
               </nav>
-            )}
+            </div>
           </div>
         </section>
       </main>

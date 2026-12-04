@@ -40,7 +40,7 @@ export default function EquipoDetalleComponent({
   const irA = (posicion) => setIndice(Math.min(Math.max(posicion, 0), total - 1));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <header className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
           <EstadoEquipoSelect
@@ -52,10 +52,10 @@ export default function EquipoDetalleComponent({
           <p className="text-xs font-semibold text-slate-500">ID: {record.id}</p>
         </div>
 
-        <h2 className="mt-2 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+        <h2 className="mt-1 text-lg font-black tracking-tight text-slate-900 sm:text-xl">
           {record.nombre}
         </h2>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
+        <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
           {record.descripcion}
         </p>
       </header>
@@ -67,7 +67,7 @@ export default function EquipoDetalleComponent({
         ariaLabel="Partes de la ficha del equipo"
       />
 
-      <div role="tabpanel" aria-label={parte.label} className="space-y-4">
+      <div role="tabpanel" aria-label={parte.label} className="space-y-2">
         <div className="flex items-center gap-2">
           <Icono size={16} className="text-verde-oscuro" aria-hidden="true" />
           <h3 className="text-sm font-bold text-slate-900">{parte.label}</h3>
@@ -104,8 +104,8 @@ export default function EquipoDetalleComponent({
 
 function ContenidoEspecificaciones({ especificaciones, notasTecnicas }) {
   return (
-    <Tarjeta>
-      <div className="grid gap-5 sm:grid-cols-3">
+    <Tarjeta bodyClassName="p-3">
+      <div className="grid gap-3 sm:grid-cols-4">
         <CampoDato label="Marca">{especificaciones.marca}</CampoDato>
         <CampoDato label="Modelo">{especificaciones.modelo}</CampoDato>
         <CampoDato label="Tipo de equipo">{especificaciones.tipoEquipo || "—"}</CampoDato>
@@ -115,11 +115,11 @@ function ContenidoEspecificaciones({ especificaciones, notasTecnicas }) {
         <CampoDato label="Voltaje">{especificaciones.voltaje}</CampoDato>
       </div>
 
-      <div className="mt-5 border-t border-slate-200 pt-4">
+      <div className="mt-3 border-t border-slate-200 pt-3">
         <p className="text-[10px] font-bold tracking-wider text-slate-400">
           Notas técnicas
         </p>
-        <p className="mt-2 rounded-xl bg-verde-claro/60 p-4 text-sm leading-relaxed text-slate-700">
+        <p className="mt-1.5 rounded-lg bg-verde-claro/60 p-3 text-xs leading-relaxed text-slate-700">
           {notasTecnicas}
         </p>
       </div>
@@ -169,8 +169,8 @@ function ContenidoComponentes({
   };
 
   return (
-    <Tarjeta>
-      <div className="grid gap-3 sm:grid-cols-2">
+    <Tarjeta bodyClassName="p-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         <CampoSeleccion
           id="familia-componente-ficha"
           label="Tipo de componente"
@@ -202,7 +202,7 @@ function ContenidoComponentes({
         />
       </div>
 
-      <div className="mt-4">
+      <div className="mt-3">
         {seleccionado ? (
           <DetalleComponente familia={familia} componente={seleccionado} />
         ) : (
@@ -227,7 +227,7 @@ function DetalleComponente({ familia, componente }) {
       "Sin marca ni modelo";
 
   return (
-    <div className="rounded-xl border border-slate-200 p-4">
+    <div className="rounded-xl border border-slate-200 p-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-bold text-slate-900">{titulo}</p>
@@ -294,6 +294,7 @@ function ContenidoHistorial({ reportes, onVerReporte, onVerHistorial }) {
 
   return (
     <Tarjeta
+      bodyClassName="p-3"
       description={`${reportes.length} reporte${reportes.length === 1 ? "" : "s"} técnico${
         reportes.length === 1 ? "" : "s"
       }`}
