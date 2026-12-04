@@ -2,11 +2,10 @@ import React, { useState } from 'react'
 import GarantiaConfirmacionEliminar from './GarantiaConfirmacionEliminar'
 import GarantiaDetalle from './GarantiaDetalle'
 import GarantiaFormulario from './GarantiaFormulario'
-import GarantiasAlerta from './GarantiasAlerta'
 import GarantiasFiltros from './GarantiasFiltros'
 import GarantiasHeader from './GarantiasHeader'
 import GarantiasTabla from './GarantiasTabla'
-import GarantiasTopbar from './GarantiasTopbar'
+import DashboardHeader from '../../dashboard/components/DashboardHeader'
 import Notificacion from '../../../shared/components/Notificacion'
 import useGarantias from '../hooks/useGarantias'
 
@@ -16,19 +15,19 @@ export default function GarantiasComponent() {
     filteredReclamaciones,
     visibleReclamaciones,
     filters,
-    overdueCount,
     isLoading,
     error,
     notification,
     page,
     pageCount,
     pageSize,
+    pageSizes,
     setPage,
+    setPageSize,
     setSearch,
     setStatusFilter,
     setCategoryFilter,
     setDateRange,
-    viewOverdue,
     clearFilters,
     createReclamacion,
     updateReclamacion,
@@ -82,24 +81,20 @@ export default function GarantiasComponent() {
 
   return (
     <div className="min-h-screen flex-1 bg-white">
-      <GarantiasTopbar onViewOverdue={viewOverdue} />
+      <DashboardHeader />
       <div className="mx-auto max-w-[1600px] px-4 sm:px-7">
-        {overdueCount > 0 && (
-          <GarantiasAlerta overdueCount={overdueCount} onViewOverdue={viewOverdue} />
-        )}
-
-        <main className="space-y-4 pb-6 pt-6 sm:pt-7">
+        <main className="space-y-4 pb-4 pt-4 sm:pt-5">
           <GarantiasHeader onCreate={openCreateForm} />
-          <GarantiasFiltros
-            filters={filters}
-            onSearchChange={setSearch}
-            onStatusChange={setStatusFilter}
-            onCategoryChange={setCategoryFilter}
-            onDateRangeChange={setDateRange}
-            onClear={clearFilters}
-          />
 
-          <section aria-label="Reclamaciones de garantía" className="overflow-hidden rounded-[22px] border border-slate-200 bg-white">
+          <section aria-label="Reclamaciones de garantía" className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <GarantiasFiltros
+              filters={filters}
+              onSearchChange={setSearch}
+              onStatusChange={setStatusFilter}
+              onCategoryChange={setCategoryFilter}
+              onDateRangeChange={setDateRange}
+              onClear={clearFilters}
+            />
             {error && (
               <p role="alert" className="m-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
                 {error}
@@ -116,7 +111,12 @@ export default function GarantiasComponent() {
                 page={page}
                 pageCount={pageCount}
                 pageSize={pageSize}
+                pageSizes={pageSizes}
                 onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                onStatusChange={(reclamacion, estado) =>
+                  updateReclamacion(reclamacion.id, { ...reclamacion, estado })
+                }
                 onView={setViewingReclamacion}
                 onEdit={openEditForm}
                 onDelete={openDeleteConfirmation}

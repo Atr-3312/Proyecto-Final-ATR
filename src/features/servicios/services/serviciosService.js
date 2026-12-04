@@ -7,7 +7,7 @@ export const maintenanceTypeColors = {
   Instalación: 'servicios-badge--instalacion',
 }
 
-const STORAGE_KEY = 'atr-servicios-catalogo-v3'
+const STORAGE_KEY = 'atr-servicios-catalogo-v4'
 const LEGACY_STORAGE_KEY = 'atr-servicios-catalogo-v2'
 
 const initialServices = [
@@ -83,6 +83,25 @@ const initialServices = [
     horas: 16,
     minutos: 0,
   },
+  {
+    id: 'SRV-1009',
+    nombre: 'Mantenimiento Preventivo de Chiller',
+    tipo: 'Preventivo',
+    disponibilidad: 'Disponible',
+    precioBase: 420000,
+    horas: 4,
+    minutos: 0,
+  },
+  {
+    id: 'SRV-1010',
+    nombre: 'Reparación de Tablero Eléctrico',
+    tipo: 'Correctivo',
+    disponibilidad: 'No disponible',
+    precioBase: 380000,
+    horas: 3,
+    minutos: 30,
+  },
+
 ]
 
 const previousSeedNames = {

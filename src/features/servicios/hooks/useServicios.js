@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import {
+  availabilityStatuses,
   createServicioRecord,
   deleteServicioRecord,
   getServicios,
@@ -7,7 +8,7 @@ import {
 } from '../services/serviciosService'
 import { initialServiciosState, serviciosReducer } from '../slices/serviciosSlice'
 
-const SERVICIOS_PER_PAGE = 5
+const PAGE_SIZES = [7, 10, 25]
 
 const getErrorMessage = (error) => (
   error instanceof Error ? error.message : 'Ocurrió un error al procesar los servicios.'
@@ -17,7 +18,9 @@ export default function useServicios() {
   const [state, dispatch] = useReducer(serviciosReducer, initialServiciosState)
   const [search, setSearch] = useState('')
   const [tipoFilter, setTipoFilter] = useState('')
+  const [disponibilidadFilter, setDisponibilidadFilter] = useState('')
   const [requestedPage, setRequestedPage] = useState(1)
+  const [pageSize, setPageSizeState] = useState(PAGE_SIZES[0])
 
   useEffect(() => {
     try {
@@ -72,16 +75,17 @@ export default function useServicios() {
     const normalizedSearch = search.trim().toLocaleLowerCase('es')
     return state.servicios.filter((servicio) => (
       (!tipoFilter || servicio.tipo === tipoFilter)
+      && (!disponibilidadFilter || servicio.disponibilidad === disponibilidadFilter)
       && servicio.nombre.toLocaleLowerCase('es').includes(normalizedSearch)
     ))
-  }, [search, state.servicios, tipoFilter])
+  }, [search, state.servicios, tipoFilter, disponibilidadFilter])
 
-  const pageCount = Math.max(1, Math.ceil(filteredServices.length / SERVICIOS_PER_PAGE))
+  const pageCount = Math.max(1, Math.ceil(filteredServices.length / pageSize))
   const currentPage = Math.min(requestedPage, pageCount)
   const paginatedServices = useMemo(() => {
-    const startIndex = (currentPage - 1) * SERVICIOS_PER_PAGE
-    return filteredServices.slice(startIndex, startIndex + SERVICIOS_PER_PAGE)
-  }, [currentPage, filteredServices])
+    const startIndex = (currentPage - 1) * pageSize
+    return filteredServices.slice(startIndex, startIndex + pageSize)
+  }, [currentPage, filteredServices, pageSize])
 
   useEffect(() => {
     if (requestedPage !== currentPage) setRequestedPage(currentPage)
@@ -97,11 +101,43 @@ export default function useServicios() {
     setRequestedPage(1)
   }, [])
 
+  const setDisponibilidadFilterValue = useCallback((value) => {
+    setDisponibilidadFilter(value)
+    setRequestedPage(1)
+  }, [])
+
+  const setPageSize = useCallback((value) => {
+    setPageSizeState(Number(value))
+    setRequestedPage(1)
+  }, [])
+
   const clearFilters = useCallback(() => {
     setSearch('')
     setTipoFilter('')
+    setDisponibilidadFilter('')
     setRequestedPage(1)
   }, [])
+
+  const changeServiceAvailability = useCallback((servicio, status) => {
+    if (
+      !servicio
+      || !availabilityStatuses.includes(status)
+      || servicio.disponibilidad === status
+    ) {
+      return
+    }
+
+    try {
+      const updated = updateServicioRecord(servicio.id, {
+        ...servicio,
+        disponibilidad: status,
+      })
+      dispatch({ type: 'updated', payload: updated })
+      notify(`Disponibilidad de "${servicio.nombre}" actualizada a ${status.toLowerCase()}.`)
+    } catch (error) {
+      notify(getErrorMessage(error), 'error')
+    }
+  }, [notify])
 
   return {
     servicios: state.servicios,
@@ -109,19 +145,25 @@ export default function useServicios() {
     paginatedServices,
     currentPage,
     pageCount,
-    serviciosPerPage: SERVICIOS_PER_PAGE,
+    pageSize,
+    pageSizes: PAGE_SIZES,
+    serviciosPerPage: pageSize,
     setCurrentPage: setRequestedPage,
+    setPageSize,
     isLoading: state.isLoading,
     error: state.error,
     notification: state.notification,
     search,
     tipoFilter,
+    disponibilidadFilter,
     setSearch: setSearchFilter,
     setTipoFilter: setTypeFilter,
+    setDisponibilidadFilter: setDisponibilidadFilterValue,
     clearFilters,
     createServicio,
     updateServicio,
     deleteServicio,
+    changeServiceAvailability,
     clearNotification: () => dispatch({ type: 'notificationChanged', payload: null }),
   }
 }

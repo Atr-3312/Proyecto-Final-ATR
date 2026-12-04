@@ -14,7 +14,7 @@ const getErrorMessage = (error) => (
   error instanceof Error ? error.message : 'Ocurrió un error al procesar las reclamaciones.'
 )
 
-const PAGE_SIZE = 5
+const PAGE_SIZES = [7, 10, 25]
 
 const formatLocalDate = (date) => {
   const year = date.getFullYear()
@@ -44,6 +44,7 @@ export default function useGarantias() {
     overdueOnly: false,
   })
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSizeState] = useState(PAGE_SIZES[0])
 
   useEffect(() => {
     try {
@@ -154,12 +155,17 @@ export default function useGarantias() {
       })
   }, [filters, state.reclamaciones])
 
-  const pageCount = Math.max(1, Math.ceil(filteredReclamaciones.length / PAGE_SIZE))
-  const visibleReclamaciones = filteredReclamaciones.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const pageCount = Math.max(1, Math.ceil(filteredReclamaciones.length / pageSize))
+  const visibleReclamaciones = filteredReclamaciones.slice((page - 1) * pageSize, page * pageSize)
 
   const updateFilters = (changes) => {
     setPage(1)
     setFilters((current) => ({ ...current, ...changes }))
+  }
+
+  const setPageSize = (value) => {
+    setPageSizeState(Number(value))
+    setPage(1)
   }
 
   return {
@@ -173,8 +179,10 @@ export default function useGarantias() {
     notification: state.notification,
     page,
     pageCount,
-    pageSize: PAGE_SIZE,
+    pageSize,
+    pageSizes: PAGE_SIZES,
     setPage,
+    setPageSize,
     setSearch: (search) => updateFilters({ search }),
     setStatusFilter: (status) => updateFilters({ status, overdueOnly: false }),
     setCategoryFilter: (category) => updateFilters({ category }),
