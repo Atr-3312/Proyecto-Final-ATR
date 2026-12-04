@@ -14,6 +14,9 @@ export default function EmpleadosComponent() {
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Gestión de empleados
             </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Consulta el cargo, el estado y la información de contacto del personal.
+            </p>
           </div>
           <BotonCrear entidad="empleado" onClick={empleados.openCreate} />
         </header>
@@ -35,6 +38,11 @@ export default function EmpleadosComponent() {
           onCargoChange={empleados.setFilterCargo}
           filterStatus={empleados.filterStatus}
           onFilterStatusChange={empleados.setFilterStatus}
+          onClear={() => {
+            empleados.setSearchTerm("");
+            empleados.setFilterCargo("Todos");
+            empleados.setFilterStatus("Todos");
+          }}
           onView={empleados.openView}
           onEdit={empleados.openEdit}
           onStatusChange={empleados.updateEmployeeStatus}

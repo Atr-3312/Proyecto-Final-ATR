@@ -370,6 +370,156 @@ const EQUIPOS = [
         'Sin lectura de presiones: equipo fuera de servicio desde el 03 Oct 2023, a la espera de aprobación.',
     },
   },
+  {
+    id: 'ART-2025-3310',
+    nombre: 'Condensador Remoto Bohn MDS90',
+    descripcion:
+      'Condensador remoto para cámara de refrigeración de productos lácteos, con control de presión y ventiladores axiales.',
+    estado: 'Operativo',
+    especificaciones: {
+      marca: 'Bohn',
+      modelo: 'MDS90-2T',
+      tipoEquipo: 'Refrigeración comercial',
+      numeroSerie: 'BH3310-2025',
+      tipoGas: 'R-449A',
+      capacidad: '8 HP',
+      voltaje: '380-420V / 3Ph / 50Hz',
+    },
+    compresores: [
+      {
+        id: 1,
+        marca: 'Copeland',
+        modelo: 'ZB38KQE-TFD',
+        numeroSerie: 'CP3310-1',
+        tipoGas: 'R-449A',
+        capacidad: '4 HP',
+      },
+    ],
+    evaporadores: [
+      {
+        id: 1,
+        marca: 'Bohn',
+        modelo: 'ADT-90',
+        numeroSerie: 'BH3310-E1',
+        tipoGas: 'R-449A',
+        capacidad: '4 HP',
+      },
+    ],
+    condensadores: [
+      {
+        id: 1,
+        marca: 'Bohn',
+        modelo: 'MDS90-C',
+        numeroSerie: 'BH3310-C1',
+        tipoGas: 'R-449A',
+        capacidad: '8 HP',
+        tipoVentilador: 'Axial',
+        numeroVentiladores: 2,
+      },
+    ],
+    valvulas: [],
+    tableros: [
+      {
+        id: 1,
+        nombre: 'Tablero de fuerza del condensador',
+        tipo: 'Fuerza',
+        ubicacion: 'Cuarto técnico',
+        estado: 'Operativo',
+        fechaRegistro: '2025-01-18',
+        observaciones: 'Controla los ventiladores del condensador remoto.',
+      },
+    ],
+    notasTecnicas: 'Mantenimiento preventivo programado cada cuatro meses.',
+    asignacion: {
+      empresa: 'Lácteos La Sabana S.A.',
+      planta: 'Planta de Frío 1',
+      ubicacion: 'Calle 80 # 45-20, Bogotá.',
+      contacto: {
+        nombre: 'Ing. Paula Méndez',
+        telefono: '+57 310 555 1201',
+      },
+    },
+    salud: {
+      vidaUtil: 92,
+      proximoMantenimiento: { porcentaje: 25, etiqueta: 'Programado' },
+      observacion: 'Equipo estable, sin novedades en la última inspección.',
+    },
+  },
+  {
+    id: 'ART-2025-3311',
+    nombre: 'Evaporador Industrial Bohn ADT-160',
+    descripcion:
+      'Evaporador de alta capacidad para cámara de conservación de alimentos refrigerados.',
+    estado: 'En mantenimiento',
+    especificaciones: {
+      marca: 'Bohn',
+      modelo: 'ADT-160',
+      tipoEquipo: 'Refrigeración industrial',
+      numeroSerie: 'BH3311-2025',
+      tipoGas: 'R-404A',
+      capacidad: '12 HP',
+      voltaje: '220-240V / 3Ph / 60Hz',
+    },
+    compresores: [
+      {
+        id: 1,
+        marca: 'Copeland',
+        modelo: 'ZB58KQE-TFD',
+        numeroSerie: 'CP3311-1',
+        tipoGas: 'R-404A',
+        capacidad: '9 HP',
+      },
+    ],
+    evaporadores: [
+      {
+        id: 1,
+        marca: 'Bohn',
+        modelo: 'ADT-160',
+        numeroSerie: 'BH3311-E1',
+        tipoGas: 'R-404A',
+        capacidad: '12 HP',
+      },
+    ],
+    condensadores: [],
+    valvulas: [
+      {
+        id: 1,
+        tipoValvula: 'Expansión termostática',
+        marca: 'Danfoss',
+        modelo: 'TEX-5',
+        numeroSerie: 'DF3311-V1',
+        tipoGas: 'R-404A',
+        capacidad: '5 TR',
+      },
+    ],
+    tableros: [
+      {
+        id: 1,
+        nombre: 'Tablero de control del evaporador',
+        tipo: 'Control',
+        ubicacion: 'Cuarto de máquinas',
+        estado: 'En revisión',
+        fechaRegistro: '2025-02-03',
+        observaciones: 'Pendiente cambio de contactor.',
+      },
+    ],
+    notasTecnicas: 'Equipo en revisión por consumo elevado del motoventilador.',
+    asignacion: {
+      empresa: 'Alimentos del Caribe S.A.S.',
+      planta: 'Planta de Conservación 2',
+      ubicacion: 'Zona Franca, Bodega 14. Barranquilla.',
+      contacto: {
+        nombre: 'Jefe de mantenimiento Luis Rojas',
+        telefono: '+57 301 444 7812',
+      },
+    },
+    salud: {
+      vidaUtil: 74,
+      proximoMantenimiento: { porcentaje: 78, etiqueta: 'Próximo a vencer' },
+      observacion: 'Se recomienda intervención preventiva durante esta semana.',
+    },
+  },
+
 ];
 
 /**

@@ -1,11 +1,13 @@
 import {
   FiChevronLeft,
   FiChevronRight,
+  FiEdit2,
   FiEye,
   FiSearch,
   FiSettings,
   FiTrash2,
 } from "react-icons/fi";
+import { PiBroomLight } from "react-icons/pi";
 import { BotonCrear } from "@/shared/components";
 import EstadoEquipoSelect from "./EstadoEquipoSelect";
 
@@ -69,21 +71,27 @@ export default function EquiposListadoComponent({
   onPageChange,
   onPageSizeChange,
   onSelect,
+  onEditar,
   onEliminar,
   onLimpiar,
   onNuevoEquipo,
   onConfigurarListas,
 }) {
   return (
-    <div className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 md:px-8 md:py-5">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mx-auto w-full max-w-[1600px] space-y-2 px-4 py-3 md:px-8 md:py-4">
+      <header className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
             Hoja de vida de equipos
           </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Consulta el estado, la ubicación y el historial de mantenimiento de los equipos.
+          </p>
         </div>
 
-        <BotonCrear entidad="equipo" onClick={onNuevoEquipo} />
+        <div className="flex shrink-0 justify-end">
+          <BotonCrear entidad="equipo" onClick={onNuevoEquipo} />
+        </div>
       </header>
 
       <section
@@ -91,17 +99,6 @@ export default function EquiposListadoComponent({
         className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
       >
         <div className="flex flex-col gap-3 border-b border-slate-200 bg-verde-claro/40 p-3 md:flex-row md:items-center">
-          <button
-            type="button"
-            onClick={onConfigurarListas}
-            aria-label="Configurar estados y tipos de equipo"
-            title="Configurar listas"
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 transition-colors hover:border-verde-oscuro hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20"
-          >
-            <FiSettings size={16} aria-hidden="true" />
-            <span className="hidden xl:inline">Configurar</span>
-          </button>
-
           <div className="relative w-full md:min-w-0 md:flex-1 xl:max-w-md">
             <FiSearch
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -149,21 +146,33 @@ export default function EquiposListadoComponent({
             <button
               type="button"
               onClick={onLimpiar}
-              className="px-1 py-1 text-xs font-medium text-verde-oscuro transition-colors hover:text-verde-trans hover:underline"
+              aria-label="Limpiar filtros"
+              title="Limpiar filtros"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20"
             >
-              Limpiar
+              <PiBroomLight size={16} aria-hidden="true" />
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={onConfigurarListas}
+            aria-label="Configurar estados y tipos de equipo"
+            title="Configurar listas"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-xl border border-transparent text-slate-500 transition-colors hover:border-slate-200 hover:bg-white hover:text-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20 md:-mr-2 md:self-auto"
+          >
+            <FiSettings size={16} aria-hidden="true" />
+          </button>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] table-fixed border-collapse text-left">
             <colgroup>
-              <col className="w-[29%]" />
-              <col className="w-[25%]" />
+              <col className="w-[24%]" />
+              <col className="w-[20%]" />
               <col className="w-[22%]" />
               <col className="w-[12%]" />
-              <col className="w-[12%]" />
+              <col className="w-[22%]" />
             </colgroup>
             <thead>
               <tr className="border-b border-slate-200 bg-verde-claro/70 text-xs font-bold text-verde-oscuro">
@@ -233,6 +242,16 @@ export default function EquiposListadoComponent({
                           className={ICON_BUTTON}
                         >
                           <FiEye size={16} aria-hidden="true" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => onEditar(record)}
+                          aria-label={`Editar ${record.nombre}`}
+                          title="Editar equipo"
+                          className={ICON_BUTTON}
+                        >
+                          <FiEdit2 size={16} aria-hidden="true" />
                         </button>
 
                         <button

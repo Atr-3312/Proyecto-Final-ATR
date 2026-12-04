@@ -12,7 +12,7 @@ import {
   normalizeEmployeeDocument,
 } from "../services/empleadosService";
 
-const PAGE_SIZES = [5, 10, 25];
+const PAGE_SIZES = [7, 10, 25];
 
 function todayISO() {
   const hoy = new Date();

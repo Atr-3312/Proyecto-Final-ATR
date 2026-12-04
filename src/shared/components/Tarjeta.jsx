@@ -4,6 +4,7 @@ export default function Tarjeta({
   actions,
   children,
   className = '',
+  bodyClassName = 'p-5 sm:p-6',
 }) {
   return (
     <section
@@ -24,7 +25,7 @@ export default function Tarjeta({
           {actions}
         </header>
       )}
-      <div className="p-5 sm:p-6">{children}</div>
+      <div className={bodyClassName}>{children}</div>
     </section>
   );
 }

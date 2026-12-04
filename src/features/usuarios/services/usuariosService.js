@@ -30,6 +30,49 @@ const initialUsers = [
     role: "Administrador",
     status: "Activo",
   },
+  {
+    id: 5,
+    name: "Andrés Salcedo",
+    email: "andres.s@artefrio.com",
+    role: "Técnico",
+    status: "Activo",
+  },
+  {
+    id: 6,
+    name: "Paula Méndez",
+    email: "paula.m@artefrio.com",
+    role: "Administrador",
+    status: "Activo",
+  },
+  {
+    id: 7,
+    name: "Jorge Salazar",
+    email: "jorge.s@artefrio.com",
+    role: "Técnico",
+    status: "Inactivo",
+  },
+  {
+    id: 8,
+    name: "Diana Restrepo",
+    email: "diana.r@artefrio.com",
+    role: "Administrador",
+    status: "Activo",
+  },
+  {
+    id: 9,
+    name: "Camilo Duarte",
+    email: "camilo.d@artefrio.com",
+    role: "Técnico",
+    status: "Activo",
+  },
+  {
+    id: 10,
+    name: "Natalia Peña",
+    email: "natalia.p@artefrio.com",
+    role: "Técnico",
+    status: "Inactivo",
+  },
+
 ];
 
 export function getInitialUsers() {

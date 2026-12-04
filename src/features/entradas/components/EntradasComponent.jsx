@@ -14,6 +14,9 @@ export default function EntradasComponent() {
             <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Entradas
             </h1>
+            <p className="mt-1 text-sm text-slate-500">
+              Consulta y da seguimiento a las entradas de repuestos, equipos y materiales.
+            </p>
           </div>
           <BotonCrear entidad="entrada" onClick={entradas.openCreate} />
         </header>
@@ -35,6 +38,11 @@ export default function EntradasComponent() {
           onTipoChange={entradas.setFilterTipo}
           filterEstado={entradas.filterEstado}
           onEstadoChange={entradas.setFilterEstado}
+          onClear={() => {
+            entradas.setSearchTerm("");
+            entradas.setFilterTipo("Todos");
+            entradas.setFilterEstado("Todos");
+          }}
           onView={entradas.openView}
           onEdit={entradas.openEdit}
           onStatusChange={entradas.updateEntryStatus}

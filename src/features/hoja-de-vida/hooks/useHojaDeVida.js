@@ -12,7 +12,7 @@ import {
   resumirReporte,
 } from "../services/hojaDeVidaService";
 
-const PAGE_SIZES = [5, 10, 25];
+const PAGE_SIZES = [10, 25, 50];
 
 function normalizarNombre(valor) {
   return String(valor ?? "").trim().replace(/\s+/g, " ");
@@ -27,6 +27,7 @@ function existeNombre(lista, valor) {
 // equipo seleccionado, reporte técnico abierto y altas de la sesión.
 export default function useHojaDeVida() {
   const [equiposNuevos, setEquiposNuevos] = useState([]);
+  const [equiposEditados, setEquiposEditados] = useState([]);
   const [reportesNuevos, setReportesNuevos] = useState([]);
   const [eliminados, setEliminados] = useState([]);
   const [estadosPorEquipo, setEstadosPorEquipo] = useState({});
@@ -34,7 +35,20 @@ export default function useHojaDeVida() {
   const [tiposEquipoCatalogo, setTiposEquipoCatalogo] = useState(() => [...TIPOS_EQUIPO]);
 
   const records = useMemo(() => {
-    const base = [...equiposNuevos.map(resumirEquipo), ...getHojaVidaRecords()]
+    const editadosPorId = new Map(
+      equiposEditados.map((equipo) => [equipo.id, equipo]),
+    );
+
+    const base = [
+      ...equiposNuevos.map((equipo) =>
+        resumirEquipo(editadosPorId.get(equipo.id) ?? equipo),
+      ),
+      ...getHojaVidaRecords().map((record) =>
+        editadosPorId.has(record.id)
+          ? resumirEquipo(editadosPorId.get(record.id))
+          : record,
+      ),
+    ]
       .filter((record) => !eliminados.includes(record.id))
       .map((record) => ({
         ...record,
@@ -56,7 +70,7 @@ export default function useHojaDeVida() {
         intervenciones: record.intervenciones + delEquipo.length,
       };
     });
-  }, [equiposNuevos, reportesNuevos, eliminados, estadosPorEquipo]);
+  }, [equiposNuevos, equiposEditados, reportesNuevos, eliminados, estadosPorEquipo]);
 
   const [searchTerm, setSearchTermState] = useState("");
   const [estadoFiltro, setEstadoFiltroState] = useState("");
@@ -160,6 +174,7 @@ export default function useHojaDeVida() {
     if (!selectedId || eliminados.includes(selectedId)) return null;
 
     const base =
+      equiposEditados.find((equipo) => equipo.id === selectedId) ??
       equiposNuevos.find((equipo) => equipo.id === selectedId) ??
       getHojaVidaRegistro(selectedId);
 
@@ -194,6 +209,38 @@ export default function useHojaDeVida() {
     setPage(1);
     return nuevo;
   }, []);
+
+  const obtenerEquipo = useCallback(
+    (id) =>
+      equiposEditados.find((equipo) => equipo.id === id) ??
+      equiposNuevos.find((equipo) => equipo.id === id) ??
+      getHojaVidaRegistro(id),
+    [equiposEditados, equiposNuevos],
+  );
+
+  const editarEquipo = useCallback(
+    (datos) => {
+      const actualizado = crearEquipo(datos);
+      const id = actualizado.id;
+
+      setEquiposEditados((prev) => [
+        actualizado,
+        ...prev.filter((equipo) => equipo.id !== id),
+      ]);
+      setEquiposNuevos((prev) =>
+        prev.map((equipo) => (equipo.id === id ? actualizado : equipo)),
+      );
+      setEstadosPorEquipo((prev) => {
+        if (!(id in prev)) return prev;
+        const siguiente = { ...prev };
+        delete siguiente[id];
+        return siguiente;
+      });
+
+      return actualizado;
+    },
+    [],
+  );
 
   const cambiarEstadoEquipo = useCallback(
     (id, estado) => {
@@ -394,6 +441,8 @@ export default function useHojaDeVida() {
     registrarMantenimiento,
     idsEquipos,
     registrarEquipo,
+    obtenerEquipo,
+    editarEquipo,
     cambiarEstadoEquipo,
     eliminarEquipo,
     reporte,

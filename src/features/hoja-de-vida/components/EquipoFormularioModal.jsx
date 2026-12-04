@@ -125,8 +125,55 @@ function crearFormularioInicial() {
   };
 }
 
+function normalizarListaFormulario(lista, crearInicial) {
+  if (!Array.isArray(lista) || lista.length === 0) return [];
+  return lista.map((item) => ({ ...crearInicial(), ...item }));
+}
+
+function formularioDesdeEquipo(equipo) {
+  const inicial = crearFormularioInicial();
+  const especificaciones = equipo.especificaciones ?? {};
+  const asignacion = equipo.asignacion ?? {};
+  const salud = equipo.salud ?? {};
+  const etiqueta = salud.proximoMantenimiento?.etiqueta;
+
+  return {
+    ...inicial,
+    id: equipo.id ?? "",
+    nombre: equipo.nombre ?? "",
+    descripcion: equipo.descripcion ?? "",
+    estado: equipo.estado ?? ESTADOS_EQUIPO[0],
+    tipoEquipo: especificaciones.tipoEquipo ?? "",
+    marca: especificaciones.marca ?? "",
+    modelo: especificaciones.modelo ?? "",
+    numeroSerie: especificaciones.numeroSerie ?? "",
+    tipoGas: especificaciones.tipoGas ?? "",
+    capacidad: especificaciones.capacidad ?? "",
+    voltaje: especificaciones.voltaje ?? "",
+    compresores: normalizarListaFormulario(equipo.compresores, crearCompresorInicial),
+    evaporadores: normalizarListaFormulario(equipo.evaporadores, crearEvaporadorInicial),
+    condensadores: normalizarListaFormulario(equipo.condensadores, crearCondensadorInicial),
+    valvulas: normalizarListaFormulario(equipo.valvulas, crearValvulaInicial),
+    tableros: normalizarListaFormulario(equipo.tableros, crearTableroInicial),
+    notasTecnicas: equipo.notasTecnicas ?? "",
+    empresa: asignacion.empresa ?? "",
+    planta: asignacion.planta ?? "",
+    ubicacion: asignacion.ubicacion ?? "",
+    contactoNombre: asignacion.contacto?.nombre ?? "",
+    contactoTelefono: asignacion.contacto?.telefono ?? "",
+    vidaUtil: String(salud.vidaUtil ?? 100),
+    proximoMantenimientoPorcentaje: String(
+      salud.proximoMantenimiento?.porcentaje ?? 100,
+    ),
+    etiquetaProximoMantenimiento: ESTADOS_PROXIMO_MANTENIMIENTO.includes(etiqueta)
+      ? etiqueta
+      : ESTADOS_PROXIMO_MANTENIMIENTO[0],
+    observacionSalud: salud.observacion ?? "",
+  };
+}
+
 // Valida solo el paso actual (o el paso indicado).
-function validarPaso(clave, form, idsExistentes) {
+function validarPaso(clave, form, idsExistentes, esEdicion = false) {
   const errores = {};
 
   if (clave === "identificacion") {
@@ -160,20 +207,20 @@ function validarPaso(clave, form, idsExistentes) {
   }
 
   if (clave === "especificaciones") {
-    validarComponentes(form.compresores ?? [], "compresores", errores, "compresor");
-    validarComponentes(form.evaporadores ?? [], "evaporadores", errores, "evaporador");
-    validarComponentes(form.condensadores ?? [], "condensadores", errores, "condensador");
-    validarComponentes(form.valvulas ?? [], "valvulas", errores, "válvula");
-    validarTableros(form.tableros ?? [], errores);
+    validarComponentes(form.compresores ?? [], "compresores", errores, "compresor", esEdicion);
+    validarComponentes(form.evaporadores ?? [], "evaporadores", errores, "evaporador", esEdicion);
+    validarComponentes(form.condensadores ?? [], "condensadores", errores, "condensador", esEdicion);
+    validarComponentes(form.valvulas ?? [], "valvulas", errores, "válvula", esEdicion);
+    validarTableros(form.tableros ?? [], errores, esEdicion);
   }
 
   return errores;
 }
 
 // Valida la placa de cada compresor/evaporador (al menos uno y campos completos).
-function validarComponentes(componentes, prefijo, errores, etiqueta) {
+function validarComponentes(componentes, prefijo, errores, etiqueta, esEdicion = false) {
   if (componentes.length === 0) {
-    errores[prefijo] = `Agrega al menos un ${etiqueta}.`;
+    if (!esEdicion) errores[prefijo] = `Agrega al menos un ${etiqueta}.`;
     return;
   }
 
@@ -191,9 +238,9 @@ function validarComponentes(componentes, prefijo, errores, etiqueta) {
 }
 
 // Lista repetible de tableros del formulario de alta.
-function validarTableros(tableros, errores) {
+function validarTableros(tableros, errores, esEdicion = false) {
   if (tableros.length === 0) {
-    errores.tableros = "Agrega al menos un tablero.";
+    if (!esEdicion) errores.tableros = "Agrega al menos un tablero.";
     return;
   }
 
@@ -430,11 +477,15 @@ export default function EquipoFormularioModal({
   idsExistentes = [],
   estados = ESTADOS_EQUIPO,
   tiposEquipo = TIPOS_EQUIPO,
+  equipo = null,
   onClose,
   onRegistrar,
   onNotify,
 }) {
-  const [form, setForm] = useState(crearFormularioInicial);
+  const esEdicion = Boolean(equipo);
+  const [form, setForm] = useState(() =>
+    equipo ? formularioDesdeEquipo(equipo) : crearFormularioInicial(),
+  );
   const [indice, setIndice] = useState(0);
   const [errores, setErrores] = useState({});
   const formId = useId();
@@ -651,7 +702,7 @@ export default function EquipoFormularioModal({
   };
 
   const siguiente = () => {
-    const encontrados = validarPaso(parte.key, form, idsExistentes);
+    const encontrados = validarPaso(parte.key, form, idsExistentes, esEdicion);
     setErrores(encontrados);
     if (Object.keys(encontrados).length > 0) return;
 
@@ -666,12 +717,12 @@ export default function EquipoFormularioModal({
   const enviar = (event) => {
     event.preventDefault();
     const invalido = PASOS.findIndex(
-      (paso) => Object.keys(validarPaso(paso.key, form, idsExistentes)).length > 0,
+      (paso) => Object.keys(validarPaso(paso.key, form, idsExistentes, esEdicion)).length > 0,
     );
 
     if (invalido >= 0) {
       setIndice(invalido);
-      setErrores(validarPaso(PASOS[invalido].key, form, idsExistentes));
+      setErrores(validarPaso(PASOS[invalido].key, form, idsExistentes, esEdicion));
       return;
     }
 
@@ -684,8 +735,12 @@ export default function EquipoFormularioModal({
 
     onNotify(
       nuevo
-        ? `Equipo ${nuevo.id} registrado en la hoja de vida.`
-        : "No fue posible registrar el equipo.",
+        ? esEdicion
+          ? `Equipo ${nuevo.id} actualizado en la hoja de vida.`
+          : `Equipo ${nuevo.id} registrado en la hoja de vida.`
+        : esEdicion
+          ? "No fue posible actualizar el equipo."
+          : "No fue posible registrar el equipo.",
     );
     onClose();
   };
@@ -695,8 +750,8 @@ export default function EquipoFormularioModal({
       isOpen
       onClose={onClose}
       size="3xl"
-      title="Registrar nuevo equipo"
-      description="Hoja de vida del equipo · ATR"
+      title={esEdicion ? "Editar equipo" : "Registrar nuevo equipo"}
+      description={esEdicion ? "Actualiza la hoja de vida del equipo · ATR" : "Hoja de vida del equipo · ATR"}
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <button
@@ -716,7 +771,7 @@ export default function EquipoFormularioModal({
 
             {esUltimo ? (
               <Boton type="submit" form={formId}>
-                Registrar equipo
+                {esEdicion ? "Guardar cambios" : "Registrar equipo"}
               </Boton>
             ) : (
               <Boton type="button" onClick={siguiente}>
@@ -738,8 +793,10 @@ export default function EquipoFormularioModal({
               <span className="font-mono font-bold text-slate-700">ART-AAAA-0000</span>.
             </p>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <CampoTexto id="equipo-id" label="Código del equipo" requerido value={form.id} onChange={(v) => setCampo("id", v)} placeholder="ART-2024-1180" error={errores.id} />
+            <div className={esEdicion ? "" : "grid gap-4 sm:grid-cols-2"}>
+              {!esEdicion && (
+                <CampoTexto id="equipo-id" label="Código del equipo" requerido value={form.id} onChange={(v) => setCampo("id", v)} placeholder="ART-2024-1180" error={errores.id} />
+              )}
               <CampoSeleccion id="equipo-estado" label="Estado" requerido value={form.estado} onChange={(v) => setCampo("estado", v)} opciones={opcionesEstado} error={errores.estado} />
             </div>
 

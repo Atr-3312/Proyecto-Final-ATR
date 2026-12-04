@@ -10,6 +10,8 @@ export default function UsuariosComponent() {
     currentPage,
     pageCount,
     usersPerPage,
+    pageSizes,
+    setUsersPerPage,
     setCurrentPage,
     searchTerm,
     setSearchTerm,
@@ -36,10 +38,10 @@ export default function UsuariosComponent() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[1600px] space-y-6 px-4 py-6 md:px-8 md:py-8">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <main className="mx-auto w-full max-w-[1600px] space-y-4 px-4 py-4 md:px-8 md:py-5">
+        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
               Gestión de usuarios
             </h1>
             <p className="mt-1 text-sm text-slate-500">
@@ -55,13 +57,20 @@ export default function UsuariosComponent() {
           currentPage={currentPage}
           pageCount={pageCount}
           usersPerPage={usersPerPage}
+          pageSizes={pageSizes}
           onPageChange={setCurrentPage}
+          onPageSizeChange={setUsersPerPage}
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
           filterStatus={filterStatus}
           onStatusChange={setFilterStatus}
           filterRole={filterRole}
           onRoleChange={setFilterRole}
+          onClear={() => {
+            setSearchTerm("");
+            setFilterStatus("Todos");
+            setFilterRole("Todos");
+          }}
           onUserStatusChange={changeUserStatus}
           onView={openView}
           onEdit={openEdit}

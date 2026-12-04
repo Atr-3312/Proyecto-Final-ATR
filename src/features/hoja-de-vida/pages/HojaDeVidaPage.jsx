@@ -16,6 +16,7 @@ import { descargarReporteTecnicoPdf } from "../services/reporteTecnicoPdfService
 export default function HojaDeVidaPage() {
   const hv = useHojaDeVida();
   const [creandoEquipo, setCreandoEquipo] = useState(false);
+  const [equipoEditando, setEquipoEditando] = useState(null);
   const [equipoMantenimiento, setEquipoMantenimiento] = useState(null);
   const [equipoAEliminar, setEquipoAEliminar] = useState(null);
   const [historialAbierto, setHistorialAbierto] = useState(false);
@@ -82,6 +83,7 @@ export default function HojaDeVidaPage() {
           onPageChange={hv.goToPage}
           onPageSizeChange={hv.setPageSize}
           onSelect={hv.openRecord}
+          onEditar={(record) => setEquipoEditando(hv.obtenerEquipo(record.id))}
           onEliminar={setEquipoAEliminar}
           onLimpiar={hv.clearFiltros}
           onNuevoEquipo={() => setCreandoEquipo(true)}
@@ -153,6 +155,23 @@ export default function HojaDeVidaPage() {
             const nuevo = hv.registrarEquipo(datos);
             hv.openRecord(nuevo.id);
             return nuevo;
+          }}
+          onNotify={hv.notify}
+        />
+      )}
+
+      {equipoEditando && (
+        <EquipoFormularioModal
+          key={equipoEditando.id}
+          equipo={equipoEditando}
+          idsExistentes={hv.idsEquipos.filter((id) => id !== equipoEditando.id)}
+          estados={hv.estados}
+          tiposEquipo={hv.tiposEquipo}
+          onClose={() => setEquipoEditando(null)}
+          onRegistrar={(datos) => {
+            const actualizado = hv.editarEquipo(datos);
+            hv.openRecord(actualizado.id);
+            return actualizado;
           }}
           onNotify={hv.notify}
         />
