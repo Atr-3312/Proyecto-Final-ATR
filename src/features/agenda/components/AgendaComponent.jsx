@@ -38,6 +38,7 @@ const statusStyles = {
 };
 
 const inputClassName = 'mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-verde-oscuro focus:ring-2 focus:ring-verde-oscuro/20';
+const DAY_SLOT_HEIGHT = 34;
 
 function formatDate(date) {
   if (!date) return '';
@@ -62,6 +63,8 @@ export default function AgendaComponent() {
   );
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState('Día');
+  const [cancellationTarget, setCancellationTarget] = useState(null);
+  const [cancellationReason, setCancellationReason] = useState('');
   const [currentMonth, setCurrentMonth] = useState(() => {
     const firstDate = agenda.appointments[0]?.date;
     return firstDate ? new Date(`${firstDate}T12:00:00`) : new Date();
@@ -69,6 +72,22 @@ export default function AgendaComponent() {
   const [selectedDate, setSelectedDate] = useState(
     agenda.appointments[0]?.date || new Date().toISOString().slice(0, 10),
   );
+
+  const requestCancellation = (appointment, closeDetails = false) => {
+    if (closeDetails) agenda.setIsViewOpen(false);
+    setCancellationTarget(appointment);
+    setCancellationReason('');
+  };
+
+  const submitCancellation = (event) => {
+    event.preventDefault();
+    if (!cancellationTarget) return;
+
+    if (agenda.cancelAppointment(cancellationTarget, cancellationReason)) {
+      setCancellationTarget(null);
+      setCancellationReason('');
+    }
+  };
 
   const monthLabel = new Intl.DateTimeFormat('es-CO', {
     month: 'long',
@@ -149,8 +168,8 @@ export default function AgendaComponent() {
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[1600px] px-4 py-5 md:px-8">
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <main className="mx-auto w-full max-w-[1600px] px-4 py-3 md:px-8 md:py-4">
+        <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-[28px] font-extrabold tracking-tight text-slate-900">
               Agenda Operativa
@@ -171,7 +190,7 @@ export default function AgendaComponent() {
             <button
               type="button"
               onClick={() => agenda.openCreate(selectedDate)}
-              className="flex h-9 items-center gap-2 rounded-lg bg-emerald-700 px-3 text-xs font-bold text-white shadow-sm hover:bg-emerald-800"
+              className="flex h-9 items-center gap-2 rounded-lg bg-verde-oscuro px-3 text-xs font-bold text-white shadow-sm hover:bg-verde-trans"
             >
               <span className="text-base leading-none">+</span>
               Nueva cita
@@ -242,9 +261,9 @@ export default function AgendaComponent() {
         </section>
         )}
 
-        <div className="grid min-h-[590px] grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2.35fr)_250px]">
+        <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2.35fr)_250px]">
           <section aria-label="Calendario operativo" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="flex h-12 items-center justify-between border-b border-slate-200 px-4">
+            <div className="flex h-11 items-center justify-between border-b border-slate-200 px-4">
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => movePeriod(-1)} aria-label="Periodo anterior" className="p-1 text-slate-500 hover:text-slate-800">
                   <FiChevronLeft aria-hidden="true" />
@@ -271,26 +290,26 @@ export default function AgendaComponent() {
             </div>
 
             {viewMode === 'Día' && (
-            <div className="grid grid-cols-[62px_minmax(0,1fr)]">
+            <div className="grid grid-cols-[52px_minmax(0,1fr)]">
               <div className="border-r border-slate-100 pt-3">
                 {Array.from({ length: 9 }, (_, index) => (
-                  <div key={index} className="h-[52px] pr-2 text-right text-[10px] text-slate-400">
+                  <div key={index} className="h-[34px] pr-2 text-right text-[10px] text-slate-400">
                     {`${String(index + 8).padStart(2, '0')}:00`}
                   </div>
                 ))}
               </div>
-              <div className="relative h-[468px]">
+              <div className="relative h-[340px]">
                 {Array.from({ length: 9 }, (_, index) => (
-                  <div key={index} className="h-[52px] border-b border-slate-100" />
+                  <div key={index} className="h-[34px] border-b border-slate-100" />
                 ))}
-                <div className="pointer-events-none absolute left-0 right-0 top-[156px] z-10 flex items-center">
+                <div className="pointer-events-none absolute left-0 right-0 top-[102px] z-10 flex items-center">
                   <span className="h-2 w-2 -translate-x-1 rounded-full bg-rose-500" />
                   <span className="h-px flex-1 bg-rose-400" />
                 </div>
 
                 {dayAppointments.map((appointment, index) => {
                   const [hour, minute] = appointment.time.split(':').map(Number);
-                  const top = ((hour - 8) + minute / 60) * 52 + 8;
+                  const top = ((hour - 8) + minute / 60) * DAY_SLOT_HEIGHT + 6;
                   const isPending = appointment.status === 'Pendiente';
                   const isCompleted = appointment.status === 'Completada';
                   const isCancelled = appointment.status === 'Cancelada';
@@ -300,7 +319,7 @@ export default function AgendaComponent() {
                     <article
                       key={appointment.id}
                       style={{ top, left, width }}
-                      className={`absolute z-20 min-h-[82px] rounded-r-md border-l-2 px-3 py-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
+                      className={`absolute z-20 min-h-[72px] rounded-r-md border-l-2 px-2 py-1 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
                         isCancelled
                           ? 'border-rose-400 bg-rose-50'
                           : isCompleted
@@ -328,7 +347,7 @@ export default function AgendaComponent() {
                           <FiEdit2 className="h-3 w-3" aria-hidden="true" />
                         </button>
                         {appointment.status !== 'Cancelada' && (
-                          <button type="button" onClick={() => agenda.cancelAppointment(appointment)} title="Cancelar cita" aria-label={`Cancelar ${appointment.title}`} className="rounded p-1 text-slate-500 hover:bg-white hover:text-amber-700">
+                          <button type="button" onClick={() => requestCancellation(appointment)} title="Cancelar cita" aria-label={`Cancelar ${appointment.title}`} className="rounded p-1 text-slate-500 hover:bg-white hover:text-amber-700">
                             <FiX className="h-3 w-3" aria-hidden="true" />
                           </button>
                         )}
@@ -344,7 +363,7 @@ export default function AgendaComponent() {
             )}
 
             {viewMode === 'Semana' && (
-              <div className="grid h-[468px] grid-cols-7 divide-x divide-slate-100">
+              <div className="grid h-[340px] grid-cols-7 divide-x divide-slate-100">
                 {weekDates.map((date) => {
                   const dateKey = toDateKey(date);
                   const appointments = agenda.filteredAppointments.filter(
@@ -394,7 +413,7 @@ export default function AgendaComponent() {
                     <div key={day} className="py-2 text-center text-[9px] font-extrabold text-slate-400">{day}</div>
                   ))}
                 </div>
-                <div className="grid h-[420px] grid-cols-7 grid-rows-6">
+                <div className="grid h-[270px] grid-cols-7 grid-rows-6">
                   {monthGrid.map((date) => {
                     const dateKey = toDateKey(date);
                     const appointments = agenda.filteredAppointments.filter(
@@ -568,9 +587,11 @@ export default function AgendaComponent() {
           <label className="text-xs font-bold text-slate-700">
             Estado
             <select name="status" value={draft.status} onChange={agenda.updateDraft} className={inputClassName}>
-              {appointmentStatuses.map((status) => (
+              {appointmentStatuses
+                .filter((status) => status !== 'Cancelada' || draft.status === 'Cancelada')
+                .map((status) => (
                 <option key={status} value={status}>{status}</option>
-              ))}
+                ))}
             </select>
           </label>
           <label className="text-xs font-bold text-slate-700 sm:col-span-2">
@@ -600,6 +621,12 @@ export default function AgendaComponent() {
           <div><dt className="text-xs font-bold text-slate-400">Fecha y hora</dt><dd className="mt-1 text-slate-700">{formatDate(draft.date)} - {draft.time}</dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Estado</dt><dd className="mt-1"><span className={`rounded-full px-2 py-1 text-xs font-bold ${statusStyles[draft.status]}`}>{draft.status}</span></dd></div>
           <div><dt className="text-xs font-bold text-slate-400">Tipo</dt><dd className="mt-1 text-slate-700">{draft.type}</dd></div>
+          {draft.status === 'Cancelada' && draft.cancellationReason && (
+            <div className="sm:col-span-2">
+              <dt className="text-xs font-bold text-slate-400">Motivo de cancelación</dt>
+              <dd className="mt-1 whitespace-pre-wrap text-slate-700">{draft.cancellationReason}</dd>
+            </div>
+          )}
           <div><dt className="text-xs font-bold text-slate-400">Dirección</dt><dd className="mt-1 flex gap-2 text-slate-700"><FiMapPin className="mt-0.5 shrink-0 text-verde-oscuro" aria-hidden="true" />{draft.address || 'No registrada'}</dd></div>
           <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-400">Notas</dt><dd className="mt-1 whitespace-pre-wrap text-slate-700">{draft.notes || 'Sin notas'}</dd></div>
         </dl>
@@ -617,7 +644,7 @@ export default function AgendaComponent() {
           {draft.status !== 'Cancelada' && (
             <button
               type="button"
-              onClick={() => agenda.cancelAppointment(draft)}
+              onClick={() => requestCancellation(draft, true)}
               className="rounded-lg border border-amber-200 px-3 py-2 text-xs font-bold text-amber-700 hover:bg-amber-50"
             >
               Cancelar
@@ -635,6 +662,29 @@ export default function AgendaComponent() {
           </button>
         </div>
       </ModalVer>
+
+      <ModalFormulario
+        isOpen={Boolean(cancellationTarget)}
+        onClose={() => {
+          setCancellationTarget(null);
+          setCancellationReason('');
+        }}
+        onSubmit={submitCancellation}
+        title="Cancelar cita"
+      >
+        <label className="block text-xs font-bold text-slate-700">
+          Motivo de cancelación *
+          <textarea
+            value={cancellationReason}
+            onChange={(event) => setCancellationReason(event.target.value)}
+            required
+            rows="4"
+            maxLength={500}
+            placeholder="Describe por qué se cancela esta cita"
+            className={inputClassName}
+          />
+        </label>
+      </ModalFormulario>
 
       <ModalEliminar
         isOpen={agenda.isDeleteOpen}

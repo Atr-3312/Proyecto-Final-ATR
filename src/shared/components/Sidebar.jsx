@@ -46,7 +46,7 @@ const NAV_ENTRIES = [
         id: 'Servicios',
         label: 'Servicios',
         icon: MdOutlineHomeRepairService,
-        path: '/Servicios',
+        path: '/servicios',
       },
       {
         id: 'Categoria_Servicios',
