@@ -12,3 +12,4 @@ export { default as StatusBadge } from './StatusBadge';
 export { default as ProgressBar } from './ProgressBar';
 export { default as CampoDato } from './CampoDato';
 export { default as CampoBooleano } from './CampoBooleano';
+export { default as FormSteps } from './FormSteps';

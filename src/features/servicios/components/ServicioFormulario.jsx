@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { FiDollarSign, FiFileText, FiList, FiX } from 'react-icons/fi'
-import { Modal } from '../../../shared/components'
+import { FiDollarSign, FiFileText, FiList } from 'react-icons/fi'
+import { Boton, Modal } from '../../../shared/components'
 import { availabilityStatuses, getMaintenanceTypes } from '../services/serviciosService'
 
-const inputClassName = 'servicios-modal-input'
-const labelClassName = 'servicios-modal-label'
+const inputClassName =
+  'mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-800 transition placeholder:text-slate-400 focus:border-verde-oscuro focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20'
+const labelClassName = 'block text-sm font-semibold text-slate-700'
 const serviceFormTabs = [
   { id: 'basic', label: 'Datos básicos', Icon: FiFileText },
   { id: 'procedure', label: 'Procedimiento', Icon: FiList },
@@ -47,41 +48,23 @@ export default function ServicioFormulario({
         isOpen={isOpen}
         onClose={onCancel}
         title={isEditing ? 'Editar servicio' : 'Registrar servicio'}
-        description="Registra la información y las condiciones del servicio."
-        size="lg"
-        className="servicios-modal !max-w-[480px]"
-        headerClassName="border-b border-[#e4e8e6] bg-white px-6 pb-3 pt-5"
-        titleClassName="text-[18px] font-semibold text-[#1c2a24]"
-        bodyClassName="px-6 py-4"
-        footerClassName="flex items-center gap-3 border-t border-[#e4e8e6] bg-white px-6 py-4"
-        footer={(
+        size="2xl"
+        footer={
           <>
-            <button
-              type="button"
-              onClick={onCancel}
-              className="h-11 flex-1 rounded-[10px] border border-[#b9c9c1] bg-white text-sm font-semibold text-[#1c2a24] transition-colors hover:bg-[#f6f8f7] focus:outline-none focus:ring-2 focus:ring-[#0f5d3a]"
-            >
+            <Boton type="submit" form={formId}>
+              Guardar
+            </Boton>
+            <Boton variant="secundario" onClick={onCancel}>
               Cancelar
-            </button>
-            <button
-              type="submit"
-              form={formId}
-              className="h-11 flex-[2] rounded-[10px] bg-[#0f5d3a] text-sm font-semibold text-white transition-colors hover:bg-[#0b4a2e] focus:outline-none focus:ring-2 focus:ring-[#0f5d3a] focus:ring-offset-2"
-            >
-              {isEditing ? 'Guardar cambios' : 'Guardar servicio'}
-            </button>
+            </Boton>
           </>
-        )}
+        }
       >
-        <button
-          type="button"
-          onClick={onCancel}
-          aria-label="Cerrar formulario"
-          className="absolute right-4 top-4 z-20 inline-flex h-11 w-11 items-center justify-center rounded-lg text-[#5d6b65] hover:bg-[#f6f8f7] hover:text-[#1c2a24] focus:outline-none focus:ring-2 focus:ring-[#0f5d3a]"
-        >
-          <FiX className="h-5 w-5" aria-hidden="true" />
-        </button>
         <form id={formId} onSubmit={onSubmit}>
+          <p className="mb-4 text-sm text-slate-500">
+            Completa la información del servicio. Los campos con{' '}
+            <span className="font-semibold text-rose-500">*</span> son obligatorios.
+          </p>
           <div className="servicios-form-tabs" role="tablist" aria-label="Secciones del servicio">
             {serviceFormTabs.map(({ id, label, Icon }, index) => (
               <button
@@ -115,9 +98,10 @@ export default function ServicioFormulario({
                 <FiFileText aria-hidden="true" />
                 <h3>Datos básicos</h3>
               </div>
-              <div className="space-y-3">
-                <label className={labelClassName}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className={`${labelClassName} sm:col-span-2`}>
                   Nombre del servicio
+                  <span className="ml-1 text-rose-500" aria-hidden="true">*</span>
                   <input
                     name="nombre"
                     value={draft.nombre}
@@ -125,11 +109,11 @@ export default function ServicioFormulario({
                     required={activeTab === 'basic'}
                     maxLength={100}
                     placeholder="Ej. Mantenimiento Preventivo Cava"
-                    className={`${inputClassName} mt-1.5`}
+                    className={inputClassName}
                   />
                 </label>
 
-                <label className={labelClassName}>
+                <label className={`${labelClassName} sm:col-span-2`}>
                   Descripción del procedimiento
                   <textarea
                     name="descripcion"
@@ -138,18 +122,19 @@ export default function ServicioFormulario({
                     maxLength={2000}
                     rows={4}
                     placeholder="Describe las actividades incluidas en el servicio."
-                    className={`${inputClassName} servicios-modal-textarea mt-1.5`}
+                    className={`${inputClassName} resize-y`}
                   />
                 </label>
 
                 <label className={labelClassName}>
                   Tipo de mantenimiento
+                  <span className="ml-1 text-rose-500" aria-hidden="true">*</span>
                   <select
                     name="tipo"
                     value={draft.tipo}
                     onChange={onChange}
                     required={activeTab === 'basic'}
-                    className={`${inputClassName} mt-1.5`}
+                    className={inputClassName}
                   >
                     {getMaintenanceTypes().map((type) => (
                       <option key={type} value={type}>{type}</option>
@@ -159,12 +144,13 @@ export default function ServicioFormulario({
 
                 <label className={labelClassName}>
                   Disponibilidad
+                  <span className="ml-1 text-rose-500" aria-hidden="true">*</span>
                   <select
                     name="disponibilidad"
                     value={draft.disponibilidad}
                     onChange={onChange}
                     required={activeTab === 'basic'}
-                    className={`${inputClassName} mt-1.5`}
+                    className={inputClassName}
                   >
                     {availabilityStatuses.map((status) => (
                       <option key={status} value={status}>{status}</option>
@@ -186,7 +172,7 @@ export default function ServicioFormulario({
                 <FiList aria-hidden="true" />
                 <h3>Procedimiento</h3>
               </div>
-              <div className="space-y-3">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <label className={labelClassName}>
                   Protocolo de pasos del técnico
                   <textarea
@@ -196,9 +182,9 @@ export default function ServicioFormulario({
                     maxLength={4000}
                     rows={5}
                     placeholder="Un paso por línea"
-                    className={`${inputClassName} servicios-modal-textarea mt-1.5`}
+                    className={`${inputClassName} resize-y`}
                   />
-                  <span className="mt-1 block text-xs font-normal text-[#5d6b65]">
+                  <span className="mt-1 block text-xs font-normal text-slate-500">
                     Registra los pasos aprobados por tu organización, uno por línea.
                   </span>
                 </label>
@@ -212,7 +198,7 @@ export default function ServicioFormulario({
                     maxLength={2000}
                     rows={4}
                     placeholder="Una herramienta por línea"
-                    className={`${inputClassName} servicios-modal-textarea mt-1.5`}
+                    className={`${inputClassName} resize-y`}
                   />
                 </label>
               </div>
@@ -230,9 +216,10 @@ export default function ServicioFormulario({
                 <FiDollarSign aria-hidden="true" />
                 <h3>Costos y tiempo</h3>
               </div>
-              <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <label className={labelClassName}>
                   Tarifa base (COP)
+                  <span className="ml-1 text-rose-500" aria-hidden="true">*</span>
                   <input
                     type="number"
                     name="precioBase"
@@ -242,12 +229,15 @@ export default function ServicioFormulario({
                     step="1000"
                     required={activeTab === 'costs'}
                     placeholder="$ 0"
-                    className={`${inputClassName} mt-1.5`}
+                    className={inputClassName}
                   />
                 </label>
 
                 <fieldset>
-                  <legend className={labelClassName}>Tiempo de mano de obra</legend>
+                  <legend className={labelClassName}>
+                    Tiempo de mano de obra
+                    <span className="ml-1 text-rose-500" aria-hidden="true">*</span>
+                  </legend>
                   <div className="mt-1.5 grid grid-cols-2 gap-3">
                     <label className={labelClassName}>
                       Horas
@@ -260,7 +250,7 @@ export default function ServicioFormulario({
                         step="1"
                         required={activeTab === 'costs'}
                         placeholder="Horas"
-                        className={`${inputClassName} mt-1.5`}
+                        className={inputClassName}
                       />
                     </label>
                     <label className={labelClassName}>
@@ -275,7 +265,7 @@ export default function ServicioFormulario({
                         step="1"
                         required={activeTab === 'costs'}
                         placeholder="Minutos"
-                        className={`${inputClassName} mt-1.5`}
+                        className={inputClassName}
                       />
                     </label>
                   </div>

@@ -9,8 +9,7 @@ import {
   FiPlus,
   FiTrash2,
 } from "react-icons/fi";
-import { Boton, Modal } from "../../../shared/components";
-import PasosFormularioEntrada from "./PasosFormularioEntrada";
+import { Boton, FormSteps, Modal } from "../../../shared/components";
 import {
   CLIENTES_ENTRADA,
   EQUIPOS_ENTRADA,
@@ -251,7 +250,7 @@ export default function EntradasFormularioModal({
         </div>
       }
     >
-      <PasosFormularioEntrada pasos={PASOS} indice={indice} onIr={irA} />
+      <FormSteps pasos={PASOS} indice={indice} onIr={irA} />
 
       <form id={formId} onSubmit={enviar} noValidate className="mt-5 space-y-5">
         <datalist id="repuestos-maestro">
@@ -270,20 +269,11 @@ export default function EntradasFormularioModal({
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormField id="entrada-codigo" label="Código">
-                <input
-                  id="entrada-codigo"
-                  type="text"
-                  disabled
-                  value={formData.codigo}
-                  className={`${inputClass()} cursor-not-allowed bg-slate-100 font-mono text-slate-500 disabled:opacity-100`}
-                />
-              </FormField>
-
               <FormField
                 id="entrada-fecha"
                 label="Fecha de entrada"
                 required
+                className="sm:col-span-2"
                 error={errores.fechaEntrada}
               >
                 <input

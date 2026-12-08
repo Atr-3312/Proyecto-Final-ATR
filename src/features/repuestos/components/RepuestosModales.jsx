@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
+import { FiPackage } from "react-icons/fi";
 import {
+  CampoDato,
   ModalEliminar,
   ModalFormulario,
   ModalVer,
@@ -112,54 +114,73 @@ export default function RepuestosModales({
       <ModalVer
         isOpen={modalMode === "view" && Boolean(selectedRepuesto)}
         onClose={onClose}
-        title="Detalles del repuesto"
-        details={
-          selectedRepuesto
-            ? [
-                {
-                  label: "Nombre",
-                  value: selectedRepuesto.name,
-                  valueClassName: "font-semibold",
-                },
-                {
-                  label: "Referencia",
-                  value: selectedRepuesto.ref,
-                  valueClassName: "font-mono",
-                },
-                {
-                  label: "Categoría",
-                  value: (
-                    <span className="inline-flex rounded-full border border-verde-oscuro/10 bg-verde-claro px-2.5 py-1 text-xs font-semibold text-verde-oscuro">
-                      {selectedRepuesto.category}
-                    </span>
-                  ),
-                },
-                {
-                  label: "Descripción",
-                  value:
-                    selectedRepuesto.description || "Sin descripción adicional.",
-                  fullWidth: true,
-                  title: selectedRepuesto.description,
-                },
-                ...(selectedRepuesto.image
-                  ? [
-                      {
-                        label: "Imagen",
-                        value: (
-                          <img
-                            src={selectedRepuesto.image}
-                            alt={selectedRepuesto.name}
-                            className="h-36 w-full rounded-xl border border-slate-100 bg-white object-contain p-2"
-                          />
-                        ),
-                        fullWidth: true,
-                      },
-                    ]
-                  : []),
-              ]
-            : []
-        }
-      />
+        title="Ficha del repuesto"
+      >
+        {selectedRepuesto && (
+          <div className="space-y-5">
+            <div className="flex items-start gap-4 rounded-2xl bg-verde-claro/60 p-4">
+              {selectedRepuesto.image ? (
+                <img
+                  src={selectedRepuesto.image}
+                  alt={selectedRepuesto.name}
+                  className="h-14 w-14 shrink-0 rounded-2xl border border-verde-oscuro/10 bg-white object-cover"
+                />
+              ) : (
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-verde-oscuro text-white">
+                  <FiPackage aria-hidden="true" className="h-6 w-6" />
+                </span>
+              )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-base font-bold text-slate-900">
+                    {selectedRepuesto.name}
+                  </p>
+                  <span className="inline-flex rounded-full border border-verde-oscuro/10 bg-white px-2.5 py-1 text-[11px] font-semibold text-verde-oscuro">
+                    {selectedRepuesto.category}
+                  </span>
+                </div>
+                <p className="font-mono text-xs text-slate-500">
+                  {selectedRepuesto.ref}
+                </p>
+                <p className="mt-1 text-xs font-semibold text-slate-600">
+                  Repuesto del catálogo
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <CampoDato label="Código de referencia">
+                <span className="font-mono">{selectedRepuesto.ref}</span>
+              </CampoDato>
+              <CampoDato label="Categoría">
+                {selectedRepuesto.category}
+              </CampoDato>
+            </div>
+
+            <div className="border-t border-slate-200 pt-4">
+              <p className="text-[10px] font-bold tracking-wider text-slate-400">
+                Descripción
+              </p>
+              <p className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">
+                {selectedRepuesto.description || "Sin descripción adicional."}
+              </p>
+            </div>
+
+            {selectedRepuesto.image && (
+              <div className="border-t border-slate-200 pt-4">
+                <p className="text-[10px] font-bold tracking-wider text-slate-400">
+                  Imagen del repuesto
+                </p>
+                <img
+                  src={selectedRepuesto.image}
+                  alt={selectedRepuesto.name}
+                  className="mt-2 h-40 w-full rounded-xl border border-slate-100 bg-white object-contain p-2"
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </ModalVer>
 
       <ModalEliminar
         isOpen={modalMode === "delete" && Boolean(selectedRepuesto)}

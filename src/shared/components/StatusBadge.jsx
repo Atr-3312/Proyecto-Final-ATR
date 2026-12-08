@@ -12,6 +12,10 @@ const TONES = {
   cancelada: "bg-slate-100 text-slate-600 ring-slate-200",
   activo: "bg-verde-claro text-verde-oscuro ring-verde-oscuro/20",
   inactivo: "bg-slate-100 text-slate-500 ring-slate-200",
+  disponible: "bg-verde-claro text-verde-oscuro ring-verde-oscuro/20",
+  "no disponible": "bg-rose-50 text-rose-700 ring-rose-200",
+  pagada: "bg-verde-claro text-verde-oscuro ring-verde-oscuro/20",
+  anulada: "bg-rose-50 text-rose-700 ring-rose-200",
 };
 
 // Etiqueta de estado reutilizable (equipos, reportes, roles, etc.).

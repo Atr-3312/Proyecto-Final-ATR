@@ -6,11 +6,13 @@ import {
   FiEdit2,
   FiEye,
   FiSearch,
+  FiTag,
   FiTrash2,
 } from 'react-icons/fi'
 import { PiBroomLight } from 'react-icons/pi'
 import {
   BotonCrear,
+  CampoDato,
   ModalEliminar,
   ModalFormulario,
   ModalVer,
@@ -257,14 +259,50 @@ export default function CategoriaServicioComponent() {
       <ModalVer
         isOpen={categorias.modalMode === 'view' && Boolean(categorias.selectedCategoria)}
         onClose={categorias.closeModal}
-        title="Detalles de la categoría"
-        details={categorias.selectedCategoria ? [
-          { label: 'Nombre', value: categorias.selectedCategoria.nombre, valueClassName: 'font-semibold' },
-          { label: 'Estado', value: <StatusBadge status={categorias.selectedCategoria.estado} dot /> },
-          { label: 'Servicios asociados', value: String(categorias.serviceCounts.get(categorias.selectedCategoria.nombre) ?? 0) },
-          { label: 'Descripción', value: categorias.selectedCategoria.descripcion || 'Sin descripción adicional.', fullWidth: true },
-        ] : []}
-      />
+        title="Ficha de la categoría"
+      >
+        {categorias.selectedCategoria && (
+          <div className="space-y-5">
+            <div className="flex items-start gap-4 rounded-2xl bg-verde-claro/60 p-4">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-verde-oscuro text-white">
+                <FiTag aria-hidden="true" className="h-6 w-6" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-base font-bold text-slate-900">
+                    {categorias.selectedCategoria.nombre}
+                  </p>
+                  <StatusBadge status={categorias.selectedCategoria.estado} dot />
+                </div>
+                <p className="font-mono text-xs text-slate-500">
+                  {categorias.selectedCategoria.id}
+                </p>
+                <p className="mt-1 text-xs font-semibold text-slate-600">
+                  Categoría de servicio
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <CampoDato label="Servicios asociados">
+                {categorias.serviceCounts.get(categorias.selectedCategoria.nombre) ?? 0}
+              </CampoDato>
+              <CampoDato label="Estado de la categoría">
+                <StatusBadge status={categorias.selectedCategoria.estado} dot />
+              </CampoDato>
+            </div>
+
+            <div className="border-t border-slate-200 pt-4">
+              <p className="text-[10px] font-bold tracking-wider text-slate-400">
+                Descripción
+              </p>
+              <p className="mt-2 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">
+                {categorias.selectedCategoria.descripcion || 'Sin descripción adicional.'}
+              </p>
+            </div>
+          </div>
+        )}
+      </ModalVer>
 
       <ModalEliminar
         isOpen={categorias.modalMode === 'delete' && Boolean(categorias.selectedCategoria)}

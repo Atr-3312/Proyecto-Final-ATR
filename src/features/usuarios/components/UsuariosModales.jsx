@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import {
+  CampoDato,
   ModalEliminar,
   ModalFormulario,
   ModalVer,
+  StatusBadge,
 } from "../../../shared/components";
-import { ROLES_USUARIO } from "../services/usuariosService";
+import { getUserInitials, ROLES_USUARIO } from "../services/usuariosService";
 
 function FormField({ id, label, required = false, children }) {
   return (
@@ -64,64 +66,56 @@ function PasswordInput({ id, value, onChange }) {
   );
 }
 
-function DetailCard({ label, className = "", valueClassName = "", children }) {
-  return (
-    <div
-      className={`rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 shadow-sm ${className}`}
-    >
-      <dt className="text-sm font-semibold text-slate-700">{label}</dt>
-      <dd className={`mt-1 text-sm text-slate-800 ${valueClassName}`}>
-        {children}
-      </dd>
-    </div>
-  );
-}
-
 function UserViewDetails({ user }) {
   const [showTemporaryPassword, setShowTemporaryPassword] = useState(false);
   const hasTemporaryPassword = Boolean(user.temporaryPassword);
-  const isActive = user.status === "Activo";
+  const userCode = `USR-${String(user.id).padStart(4, "0")}`;
 
   return (
-    <div className="space-y-3 text-sm text-slate-700">
-      <dl className="grid gap-2 sm:grid-cols-2">
-        <DetailCard label="Nombre" valueClassName="font-semibold">
-          {user.name}
-        </DetailCard>
-        <DetailCard label="Correo" className="sm:col-span-2">
+    <div className="space-y-5">
+      <div className="flex items-start gap-4 rounded-2xl bg-verde-claro/60 p-4">
+        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-verde-oscuro text-lg font-bold text-white">
+          {getUserInitials(user.name)}
+        </span>
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-base font-bold text-slate-900">{user.name}</p>
+            <StatusBadge status={user.status} dot />
+          </div>
+          <p className="font-mono text-xs text-slate-500">{userCode}</p>
+          <p className="mt-1 text-xs font-semibold text-slate-600">{user.role}</p>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <CampoDato label="Correo electrónico" className="sm:col-span-2">
           <span className="break-all">{user.email}</span>
-        </DetailCard>
-        <DetailCard label="Rol">{user.role}</DetailCard>
-        <DetailCard label="Estado">
-          <span
-            className={`inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold ${
-              isActive
-                ? "bg-green-100 text-green-800"
-                : "bg-slate-100 text-slate-600"
-            }`}
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                isActive ? "bg-green-700" : "bg-slate-400"
-              }`}
-            />
-            {user.status}
-          </span>
-        </DetailCard>
-        <DetailCard label="Contraseña" className="sm:col-span-2">
+        </CampoDato>
+        <CampoDato label="Rol de acceso">{user.role}</CampoDato>
+        <CampoDato label="Identificador de usuario">{userCode}</CampoDato>
+      </div>
+
+      <div className="border-t border-slate-200 pt-4">
+        <p className="text-[10px] font-bold tracking-wider text-slate-400">
+          Contraseña temporal
+        </p>
+        <div className="mt-2 rounded-xl bg-slate-50 p-3 text-sm leading-relaxed text-slate-700">
           {hasTemporaryPassword ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-3">
               <span className="font-mono tracking-wider">
-                {showTemporaryPassword
-                  ? user.temporaryPassword
-                  : "••••••••"}
+                {showTemporaryPassword ? user.temporaryPassword : "••••••••"}
               </span>
               <button
                 type="button"
                 onClick={() =>
                   setShowTemporaryPassword((currentValue) => !currentValue)
                 }
-                className="cursor-pointer rounded text-xs font-semibold text-verde-oscuro underline-offset-2 hover:underline focus:outline-none focus:ring-2 focus:ring-verde-oscuro"
+                aria-label={
+                  showTemporaryPassword
+                    ? "Ocultar contraseña temporal"
+                    : "Mostrar contraseña temporal"
+                }
+                className="rounded-lg px-2 py-1 text-xs font-semibold text-verde-oscuro underline-offset-2 transition-colors hover:bg-verde-claro hover:underline focus:outline-none focus:ring-2 focus:ring-verde-oscuro/20"
               >
                 {showTemporaryPassword ? "Ocultar" : "Mostrar"}
               </button>
@@ -129,14 +123,13 @@ function UserViewDetails({ user }) {
           ) : (
             "No aplica"
           )}
-        </DetailCard>
-      </dl>
-
-      {hasTemporaryPassword && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
-          Comparte esta contraseña con el usuario.
-        </p>
-      )}
+        </div>
+        {hasTemporaryPassword && (
+          <p className="mt-2 text-xs leading-5 text-amber-700">
+            Comparte esta contraseña con el usuario.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
@@ -231,7 +224,7 @@ export default function UsuariosModales({
       <ModalVer
         isOpen={modalMode === "view" && Boolean(selectedUser)}
         onClose={onClose}
-        title="Detalles del usuario"
+        title="Ficha del usuario"
       >
         {selectedUser && <UserViewDetails user={selectedUser} />}
       </ModalVer>
